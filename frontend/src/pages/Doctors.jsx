@@ -13,6 +13,7 @@ import {
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getDoctors } from "../services/doctorService.js";
+import { resolveBannerImageUrl } from "../services/heroBannerService.js";
 
 import "./doctor-directory.css";
 
@@ -30,12 +31,14 @@ const getDoctorSpeciality = (doctor) =>
   "";
 
 const getDoctorPhoto = (doctor) =>
-  doctor?.doctorImage ||
-  doctor?.imageUrl ||
-  doctor?.image ||
-  doctor?.photo ||
-  doctor?.profileImage ||
-  "";
+  resolveBannerImageUrl(
+    doctor?.imageUrl ||
+      doctor?.doctorImage ||
+      doctor?.image ||
+      doctor?.photo ||
+      doctor?.profileImage ||
+      ""
+  );
 
 const getDoctorExperience = (doctor) => {
   const experience = doctor?.experience;
@@ -287,7 +290,16 @@ export default function Doctors() {
                       >
                         <div className="doctor-directory-card-top">
                           <div className="doctor-directory-avatar">
-                            {photo && <img src={photo} alt={name} loading="lazy" />}
+                            {photo && (
+                              <img
+                                src={photo}
+                                alt={name}
+                                loading="lazy"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
+                            )}
                           </div>
 
                           <span className="doctor-directory-number">
