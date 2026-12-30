@@ -3437,3 +3437,55 @@ video {
     padding-bottom: 6px !important;
   }
 }
+
+/* =========================================================
+   LIVE FIXES — HERO EDGE PADDING & LARGER NAVBAR LOGO
+========================================================= */
+.home-page .hero-ref-grid,
+.home-page .hero-ref-highlights {
+  width: min(1280px, calc(100% - 48px)) !important;
+  max-width: calc(100% - 48px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: clamp(8px, 1.5vw, 24px) !important;
+  padding-right: clamp(8px, 1.5vw, 24px) !important;
+  box-sizing: border-box !important;
+}
+
+.sticky-nav-slot .brand img,
+.primary-nav-shell .brand img,
+.site-header .brand img {
+  height: 60px !important;
+  max-height: 60px !important;
+  max-width: 240px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 1024px) {
+  .sticky-nav-slot .brand img,
+  .primary-nav-shell .brand img,
+  .site-header .brand img {
+    height: 50px !important;
+    max-height: 50px !important;
+    max-width: 200px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-page .hero-ref-grid,
+  .home-page .hero-ref-highlights {
+    width: calc(100% - 32px) !important;
+    max-width: calc(100% - 32px) !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .sticky-nav-slot .brand img,
+  .primary-nav-shell .brand img,
+  .site-header .brand img {
+    height: 42px !important;
+    max-height: 42px !important;
+    max-width: 175px !important;
+  }
+}

@@ -443,6 +443,11 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               src={backgroundImage}
               alt={content?.backgroundImageAlt || "Cardiologist caring for heart health"}
               fetchPriority="high"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src =
+                  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85";
+              }}
             />
             <div className="hero-ref-ecg-overlay" aria-hidden="true">
               <svg viewBox="0 0 420 110" fill="none">
