@@ -308,7 +308,7 @@ function Home() {
         doctor.showOnCareTeam !== false &&
         doctor.showOnHome !== false;
 
-      return isActive && isVisible;
+      return isActive;
     });
 
     const preparedDoctors = activeDoctors.map((doctor) => ({
