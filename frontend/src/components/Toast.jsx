@@ -1,0 +1,20 @@
+import { useEffect } from "react";
+
+export default function Toast({ toast, onClose }) {
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(onClose, 3500);
+    return () => clearTimeout(timer);
+  }, [toast, onClose]);
+
+  if (!toast) return null;
+
+  return (
+    <div
+      className={`panel-toast ${toast.type === "error" ? "error" : "success"}`}
+      role="status"
+    >
+      {toast.message}
+    </div>
+  );
+}

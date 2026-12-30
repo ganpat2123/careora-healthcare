@@ -1,0 +1,431 @@
+
+.how-page {
+  background: #fff;
+  color: #173b4a;
+  overflow: hidden;
+}
+
+.how-container {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.how-hero {
+  padding: 85px 0;
+  background: #f0f8f8;
+}
+
+.how-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 65px;
+}
+
+.how-eyebrow,
+.how-section-heading > span,
+.how-cta-section > .how-container > span {
+  color: #168d91;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.how-hero-content h1 {
+  margin: 20px 0;
+  color: #173b4a;
+  font-size: clamp(42px, 5vw, 66px);
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.how-hero-content h1 span {
+  display: block;
+  color: #159b9b;
+}
+
+.how-hero-content > p,
+.how-experience-content > p {
+  color: #637982;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.how-hero-actions,
+.how-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.how-primary-btn,
+.how-secondary-btn,
+.how-cta-white-btn,
+.how-cta-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 23px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: 0.25s ease;
+}
+
+.how-primary-btn {
+  background: #159b9b;
+  color: #fff;
+}
+
+.how-primary-btn:hover {
+  background: #117d82;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.how-secondary-btn {
+  border: 1px solid #159b9b;
+  color: #159b9b;
+}
+
+.how-secondary-btn:hover {
+  background: #159b9b;
+  color: #fff;
+}
+
+.how-trust-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 28px;
+  color: #526e77;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.how-trust-points span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.how-trust-points svg {
+  color: #159b9b;
+}
+
+.how-hero-visual {
+  position: relative;
+}
+
+.how-hero-visual > img {
+  width: 100%;
+  height: 470px;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 20px 55px rgba(22, 66, 77, 0.15);
+}
+
+.how-floating-card {
+  position: absolute;
+  bottom: 25px;
+  left: -35px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(22, 66, 77, 0.14);
+}
+
+.how-floating-card > span {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #e7f7f5;
+  color: #159b9b;
+  font-size: 21px;
+}
+
+.how-floating-card strong,
+.how-floating-card small {
+  display: block;
+}
+
+.how-floating-card strong {
+  color: #173b4a;
+  font-size: 14px;
+}
+
+.how-floating-card small {
+  margin-top: 4px;
+  color: #758990;
+  font-size: 12px;
+}
+
+.how-process-section {
+  padding: 90px 0;
+}
+
+.how-section-heading {
+  max-width: 680px;
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+.how-section-heading h2,
+.how-experience-content h2 {
+  margin: 14px 0;
+  color: #173b4a;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 800;
+}
+
+.how-section-heading p {
+  color: #71838a;
+  line-height: 1.8;
+}
+
+.how-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.how-step-card {
+  padding: 27px 23px;
+  border: 1px solid #e4eeee;
+  border-radius: 13px;
+  background: #fff;
+  transition: 0.25s ease;
+}
+
+.how-step-card:hover {
+  transform: translateY(-7px);
+  border-color: #9bd8d5;
+  box-shadow: 0 15px 35px rgba(22, 66, 77, 0.09);
+}
+
+.how-step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.how-step-number {
+  color: #b8d9d8;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.how-step-icon {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 13px;
+  background: #eaf7f6;
+  color: #159b9b;
+  font-size: 22px;
+}
+
+.how-step-card h3 {
+  color: #173b4a;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.how-step-card p {
+  margin-top: 12px;
+  color: #72858c;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.how-step-line {
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin-top: 22px;
+  border-radius: 5px;
+  background: #159b9b;
+}
+
+.how-experience-section {
+  padding: 85px 0;
+  background: #f1f8f8;
+}
+
+.how-experience-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr;
+  align-items: center;
+  gap: 65px;
+}
+
+.how-experience-image img {
+  width: 100%;
+  height: 450px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.how-experience-content ul {
+  display: grid;
+  gap: 16px;
+  margin: 25px 0 30px;
+  padding: 0;
+  list-style: none;
+}
+
+.how-experience-content li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #526e77;
+  font-size: 14px;
+}
+
+.how-experience-content li svg {
+  flex-shrink: 0;
+  color: #159b9b;
+}
+
+.how-cta-section {
+  padding: 85px 0;
+  background: #173b4a;
+  text-align: center;
+}
+
+.how-cta-section h2 {
+  max-width: 750px;
+  margin: 17px auto;
+  color: #fff;
+  font-size: clamp(30px, 4vw, 45px);
+  font-weight: 800;
+}
+
+.how-cta-section p {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #d0e0e3;
+  line-height: 1.8;
+}
+
+.how-cta-actions {
+  justify-content: center;
+}
+
+.how-cta-white-btn {
+  background: #fff;
+  color: #173b4a;
+}
+
+.how-cta-white-btn:hover {
+  background: #e7f7f5;
+  color: #173b4a;
+}
+
+.how-cta-outline-btn {
+  border: 1px solid #b8d9d8;
+  color: #fff;
+}
+
+.how-cta-outline-btn:hover {
+  background: #fff;
+  color: #173b4a;
+}
+
+@media (max-width: 991px) {
+  .how-hero-grid,
+  .how-experience-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .how-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .how-hero-visual > img {
+    height: 400px;
+  }
+
+  .how-floating-card {
+    left: 15px;
+  }
+}
+
+@media (max-width: 575px) {
+  .how-container {
+    width: min(100% - 30px, 1180px);
+  }
+
+  .how-hero,
+  .how-process-section,
+  .how-experience-section,
+  .how-cta-section {
+    padding: 60px 0;
+  }
+
+  .how-steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .how-hero-visual > img,
+  .how-experience-image img {
+    height: 300px;
+  }
+
+  .how-floating-card {
+    bottom: 12px;
+    left: 10px;
+    padding: 12px;
+  }
+
+  .how-hero-actions > a,
+  .how-cta-actions > a {
+    width: 100%;
+  }
+}
+
+.how-loading {
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 30px;
+  text-align: center;
+  color: #173b4a;
+}
+
+.how-loader {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #e5f2ef;
+  border-top-color: #159b9b;
+  border-radius: 50%;
+  animation: how-spin 0.8s linear infinite;
+}
+
+@keyframes how-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.how-error h2 {
+  color: #173b4a;
+}
+
+.how-error p {
+  color: #637982;
+}

@@ -1,0 +1,239 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap");
+
+/* Language selector */
+
+.google-language-control {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.google-language-control select {
+  min-width: 105px;
+  max-width: 145px;
+  min-height: 44px;
+  padding: 9px 28px 9px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #263746;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.google-language-control select:focus {
+  border-color: #159b91;
+}
+
+/* Hide Google Translate toolbar */
+
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+}
+
+html {
+  margin-top: 0 !important;
+}
+
+body {
+  top: 0 !important;
+  margin-top: 0 !important;
+}
+
+body > .skiptranslate {
+  display: none !important;
+}
+
+/* Hide Google Translate branding inside hidden widget */
+
+.google-translate-hidden {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Hindi / Devanagari typography */
+
+body.translated-ltr,
+body.translated-rtl {
+  font-family:
+    "Noto Sans Devanagari",
+    "Nirmala UI",
+    "Mangal",
+    sans-serif;
+}
+
+body.translated-ltr :is(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  a,
+  button,
+  label,
+  li,
+  strong,
+  small,
+  input,
+  textarea,
+  select
+),
+body.translated-rtl :is(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  a,
+  button,
+  label,
+  li,
+  strong,
+  small,
+  input,
+  textarea,
+  select
+) {
+  font-family:
+    "Noto Sans Devanagari",
+    "Nirmala UI",
+    "Mangal",
+    sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Better Hindi readability */
+
+body.translated-ltr :is(h1, h2, h3, h4, p, li),
+body.translated-rtl :is(h1, h2, h3, h4, p, li) {
+  line-height: 1.65;
+}
+
+/* Buttons */
+
+body.translated-ltr button,
+body.translated-rtl button {
+  line-height: 1.5;
+  white-space: normal;
+}
+
+/* Mobile language selector */
+
+@media (max-width: 768px) {
+  .google-language-control select {
+    min-width: 95px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
+/* Improved Hindi text spacing */
+body.translated-ltr :is(
+  h1, h2, h3, h4, h5, h6, p, a, button, li, label, span, strong
+),
+body.translated-rtl :is(
+  h1, h2, h3, h4, h5, h6, p, a, button, li, label, span, strong
+) {
+  letter-spacing: 0.15px !important;
+  word-spacing: 2px !important;
+  line-height: 1.8 !important;
+}
+
+/* Better readability for Hindi paragraphs */
+body.translated-ltr p,
+body.translated-rtl p {
+  line-height: 1.9 !important;
+  margin-bottom: 16px;
+}
+
+
+/* ===== Bundelkhand Hindi Typography Improvement ===== */
+
+body.translated-ltr,
+body.translated-rtl {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif !important;
+}
+
+/* Hindi headings */
+body.translated-ltr h1,
+body.translated-ltr h2,
+body.translated-ltr h3,
+body.translated-ltr h4,
+body.translated-rtl h1,
+body.translated-rtl h2,
+body.translated-rtl h3,
+body.translated-rtl h4 {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 3px !important;
+  line-height: 1.65 !important;
+}
+
+/* Hindi paragraphs and normal text */
+body.translated-ltr p,
+body.translated-ltr li,
+body.translated-ltr a,
+body.translated-ltr label,
+body.translated-rtl p,
+body.translated-rtl li,
+body.translated-rtl a,
+body.translated-rtl label {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 2px !important;
+  line-height: 1.85 !important;
+}
+
+/* Hindi buttons */
+body.translated-ltr button,
+body.translated-rtl button {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif !important;
+  letter-spacing: 0 !important;
+  word-spacing: 2px !important;
+  line-height: 1.6 !important;
+}
+
+/* Prevent Hindi text from getting clipped */
+body.translated-ltr *,
+body.translated-rtl * {
+  text-rendering: optimizeLegibility;
+}
+
+/* Mobile Hindi readability */
+@media (max-width: 768px) {
+  body.translated-ltr h1,
+  body.translated-rtl h1 {
+    line-height: 1.55 !important;
+  }
+
+  body.translated-ltr p,
+  body.translated-rtl p {
+    line-height: 1.8 !important;
+  }
+}

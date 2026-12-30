@@ -1,0 +1,223 @@
+{
+  "key": "home",
+  "hero": {
+    "toplineLeft": "Careora / your health, in good company",
+    "toplineRight": "Thoughtful care for real life",
+    "eyebrow": "A better kind of healthcare",
+    "titleLineOne": "Exceptional Care.",
+    "titleLineTwo": "Better Health.",
+    "titleAccent": "Brighter Tomorrows.",
+    "description": "Expert clinicians, thoughtful guidance, and care that keeps every step clear, connected, and personal.",
+    "primaryButtonLabel": "Book an appointment",
+    "secondaryButtonLabel": "Explore our services",
+    "secondaryButtonHref": "#services",
+    "reassuranceOne": "Experienced doctors",
+    "reassuranceTwo": "Patient-focused care",
+    "visualLabel": "Meet the Careora care team",
+    "backgroundImageUrl": "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=2200&q=88",
+    "backgroundImageAlt": "",
+    "bottomline": "Small steps. Clear choices. Care that sees the whole person.",
+    "bottomLinkLabel": "Find your starting point",
+    "bottomLinkHref": "#care-finder",
+    "doctors": [
+      {
+        "className": "hero-doctor-layer--main",
+        "depth": 1,
+        "delay": "0.12s",
+        "src": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=950&h=1250&q=88",
+        "alt": "A Careora physician in a white coat"
+      },
+      {
+        "className": "hero-doctor-layer--left",
+        "depth": 0.52,
+        "delay": "0.34s",
+        "src": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=760&h=1050&q=85",
+        "alt": "A Careora doctor ready to welcome a patient"
+      },
+      {
+        "className": "hero-doctor-layer--right",
+        "depth": 0.72,
+        "delay": "0.5s",
+        "src": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=760&h=1050&q=85",
+        "alt": "A Careora physician smiling"
+      }
+    ]
+  },
+  "whyChoose": {
+    "imageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1100&q=88",
+    "imageAlt": "A clinician talking through a care plan with a patient",
+    "imageNote": "Care, without the rush",
+    "imageStatement": "Time to listen.",
+    "imageAccent": "Space to choose.",
+    "imageLabel": "CAREORA / PEOPLE FIRST",
+    "eyebrow": "A DIFFERENT KIND OF CARE",
+    "title": "You're more than",
+    "accent": "a list of symptoms.",
+    "description": "Careora brings people and care options together around what matters to you. No noise, no pressure—just a clearer way to move forward.",
+    "values": [
+      {
+        "title": "Care that starts with listening",
+        "description": "Find options shaped around your questions and priorities.",
+        "icon": "comments"
+      },
+      {
+        "title": "Clinicians you can learn about",
+        "description": "Compare experience, specialty, and clinic location.",
+        "icon": "doctor"
+      },
+      {
+        "title": "A simpler way to get started",
+        "description": "Move from searching to booking without unnecessary steps.",
+        "icon": "calendar"
+      },
+      {
+        "title": "Support beyond the first visit",
+        "description": "Clear follow-up information helps you understand what comes next.",
+        "icon": "heart"
+      }
+    ],
+    "linkHref": "#how-it-works",
+    "linkLabel": "Get to know our approach"
+  },
+  "services": {
+    "eyebrow": "CARE THAT CONNECTS",
+    "title": "Care for every",
+    "accent": "part of your life.",
+    "description": "From a quick question to ongoing support, find the kind of care that meets you where you are.",
+    "actionHref": "#how-it-works",
+    "actionLabel": "See how Careora works",
+    "cards": [
+      { "title": "Appointments", "description": "Find a clinician and choose a time that works for you.", "icon": "calendar", "href": "#doctors", "number": "01", "linkLabel": "Explore" },
+      { "title": "Virtual visits", "description": "Talk with a care professional from wherever you are.", "icon": "video", "href": "#how-it-works", "number": "02", "linkLabel": "Explore" },
+      { "title": "Clinics & hospitals", "description": "Explore trusted teams and facilities close to home.", "icon": "hospital", "href": "#how-it-works", "number": "03", "linkLabel": "Explore" },
+      { "title": "Everyday health", "description": "Get support for checkups, questions, and ongoing care.", "icon": "heart", "href": "#how-it-works", "number": "04", "linkLabel": "Explore" },
+      { "title": "Lab testing", "description": "Understand common tests and what to do next.", "icon": "flask", "href": "#how-it-works", "number": "05", "linkLabel": "Explore" },
+      { "title": "Home support", "description": "Bring practical health support into your routine.", "icon": "house", "href": "#how-it-works", "number": "06", "linkLabel": "Explore" },
+      { "title": "Medicine guidance", "description": "Keep treatment conversations clear and personal.", "icon": "pills", "href": "#how-it-works", "number": "07", "linkLabel": "Explore" }
+    ]
+  },
+  "specialities": {
+    "eyebrow": "EXPLORE THE PRACTICE",
+    "title": "Many kinds of care.",
+    "accent": "One place to start.",
+    "description": "Find focused support from clinicians who understand your needs and make room for your questions.",
+    "centered": false,
+    "cards": [
+      { "title": "Cardiology", "detail": "Heart & circulation", "icon": "heart", "imageUrl": "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "01" },
+      { "title": "Dentistry", "detail": "Oral health", "icon": "tooth", "imageUrl": "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "02" },
+      { "title": "Neurology", "detail": "Brain & nerves", "icon": "brain", "imageUrl": "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "03" },
+      { "title": "Orthopedics", "detail": "Bones & movement", "icon": "bone", "imageUrl": "https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "04" },
+      { "title": "Diagnostics", "detail": "Lab & imaging", "icon": "microscope", "imageUrl": "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "05" },
+      { "title": "Eye care", "detail": "Vision & wellness", "icon": "eye", "imageUrl": "https://images.unsplash.com/photo-1511174511562-5f7f18b874f8?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "06" },
+      { "title": "Primary care", "detail": "Your first point of care", "icon": "stethoscope", "imageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "07" },
+      { "title": "Urology", "detail": "Personal, expert support", "icon": "doctor", "imageUrl": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=720&q=85", "imageAlt": "", "href": "#doctors", "number": "08" }
+    ]
+  },
+  "careFinder": {
+    "eyebrow": "FIND CARE / YOUR WAY",
+    "title": "Where would",
+    "accent": "you like to begin?",
+    "description": "Search the directory by person, place, or the kind of care you need.",
+    "nameLabel": "CLINICIAN OR KEYWORD",
+    "namePlaceholder": "A name or area of care",
+    "specialtyLabel": "SPECIALTY",
+    "specialtyPlaceholder": "Any speciality",
+    "locationLabel": "LOCATION",
+    "locationPlaceholder": "Any location",
+    "buttonLabel": "Find a clinician",
+    "note": "Search results are illustrative and for preview only.",
+    "locations": ["Downtown", "Northside", "West End"]
+  },
+  "doctorsSection": {
+    "eyebrow": "MEET THE PEOPLE WHO CARE",
+    "title": "A good connection",
+    "accent": "changes everything.",
+    "description": "Explore example clinician profiles, get to know their areas of focus, and decide who you would like to meet.",
+    "carouselLabel": "Find a clinician whose approach feels right for you.",
+    "linkLabel": "Explore all care areas",
+    "note": "Illustrative clinician profiles only; no real providers or schedules are represented.",
+    "profileLinkLabel": "Meet your clinician",
+    "requestButtonLabel": "Request a visit",
+    "locationLabel": "Location",
+    "emptyTitle": "No matching clinicians yet",
+    "emptyDescription": "Try another name, specialty, or location.",
+    "emptyButtonLabel": "Show all clinicians",
+    "cards": [
+      { "id": "elena-morris", "name": "Dr. Elena Morris", "specialty": "Cardiology", "experience": "12 years in practice", "location": "Downtown", "qualifications": "", "imageUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=85" },
+      { "id": "marcus-chen", "name": "Dr. Marcus Chen", "specialty": "Neurology", "experience": "9 years in practice", "location": "Northside", "qualifications": "", "imageUrl": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=85" },
+      { "id": "sophia-patel", "name": "Dr. Sophia Patel", "specialty": "Dentistry", "experience": "11 years in practice", "location": "West End", "qualifications": "", "imageUrl": "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=800&q=85" },
+      { "id": "james-walker", "name": "Dr. James Walker", "specialty": "Orthopedics", "experience": "15 years in practice", "location": "Downtown", "qualifications": "", "imageUrl": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=85" }
+    ]
+  },
+  "statistics": {
+    "ariaLabel": "Careora at a glance",
+    "note": "Counts reflect the example directory on this page, not organization-wide figures.",
+    "cards": [
+      { "value": 7, "label": "Care services listed", "icon": "calendar", "number": "01" },
+      { "value": 8, "label": "Speciality areas", "icon": "heart", "number": "02" },
+      { "value": 4, "label": "Sample clinician profiles", "icon": "doctor", "number": "03" },
+      { "value": 3, "label": "Example clinic locations", "icon": "hospital", "number": "04" }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "A SIMPLE WAY THROUGH",
+    "title": "One clear step",
+    "accent": "at a time.",
+    "description": "A few simple steps can make getting care feel much more manageable.",
+    "centered": true,
+    "steps": [
+      { "number": "01", "title": "Tell us what you need", "description": "Search by specialty, clinician, or location.", "icon": "stethoscope" },
+      { "number": "02", "title": "Explore your options", "description": "Review profiles and find the right fit.", "icon": "doctor" },
+      { "number": "03", "title": "Choose a time", "description": "Select an appointment that fits your day.", "icon": "calendar" },
+      { "number": "04", "title": "Meet your care team", "description": "Start a conversation and plan the next step.", "icon": "heart" }
+    ]
+  },
+  "testimonials": {
+    "eyebrow": "KIND WORDS, REAL PEOPLE",
+    "title": "Care, in their",
+    "accent": "own words.",
+    "description": "Illustrative perspectives on the kind of thoughtful, clear care Careora is designed to support.",
+    "centered": false,
+    "cards": [
+      { "name": "Olivia Bennett", "detail": "Careora patient", "quote": "I finally felt like I had time to ask all of my questions. The whole experience was calm, clear, and genuinely personal.", "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=85", "imageAlt": "", "number": "01" },
+      { "name": "Noah Williams", "detail": "Careora patient", "quote": "Comparing my options made it easier to find someone who understood what I was looking for.", "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=85", "imageAlt": "", "number": "02" },
+      { "name": "Amara Johnson", "detail": "Careora patient", "quote": "The follow-up details gave me confidence about what to do after my visit.", "imageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=85", "imageAlt": "", "number": "03" }
+    ]
+  },
+  "blog": {
+    "eyebrow": "NOTES FOR EVERYDAY HEALTH",
+    "title": "Small notes for",
+    "accent": "the bigger picture.",
+    "description": "Thoughtful perspectives to help you feel informed and ready for your next conversation.",
+    "centered": false,
+    "note": "Illustrative article previews for the Careora design concept.",
+    "articles": [
+      { "category": "HEART HEALTH", "date": "December 14, 2026", "title": "Small habits that support your heart", "description": "A few everyday routines can help you build a heart-friendly lifestyle over time.", "more": "Start with small, sustainable choices: add movement you enjoy, make room for restful sleep, and ask your clinician which checks make sense for you.", "moreLabel": "Read note", "linkLabel": "Read Small habits that support your heart", "href": "#contact", "imageUrl": "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?auto=format&fit=crop&w=900&q=85", "imageAlt": "" },
+      { "category": "PATIENT GUIDE", "date": "December 06, 2026", "title": "Make the most of your next doctor visit", "description": "Simple ways to prepare questions and feel more confident during an appointment.", "more": "Before your visit, write down your top questions and bring a current medication list. Sharing what has changed helps you focus the conversation.", "moreLabel": "Read note", "linkLabel": "Read Make the most of your next doctor visit", "href": "#contact", "imageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85", "imageAlt": "" },
+      { "category": "PREVENTIVE CARE", "date": "November 29, 2026", "title": "A friendly guide to routine screenings", "description": "Learn how to talk with your clinician about screenings that may suit your needs.", "more": "Screening recommendations can depend on age, health history, and other personal factors. Ask your clinician which tests are right for you.", "moreLabel": "Read note", "linkLabel": "Read A friendly guide to routine screenings", "href": "#contact", "imageUrl": "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=85", "imageAlt": "" }
+    ]
+  },
+  "faq": {
+    "eyebrow": "GOOD TO KNOW",
+    "title": "Questions, answered.",
+    "accent": "",
+    "description": "A few helpful details to make getting started feel straightforward.",
+    "centered": false,
+    "contactHref": "#contact",
+    "contactLabel": "Still have questions? Get in touch",
+    "items": [
+      { "question": "How do I book an appointment?", "answer": "Search for a clinician or specialty, review the profile, then choose a preferred date. This preview demonstrates the booking flow but does not send requests to a clinic." },
+      { "question": "Can I choose an in-person or virtual visit?", "answer": "Visit types depend on the clinician. Review their profile for the available options before requesting an appointment." },
+      { "question": "What should I bring to my first appointment?", "answer": "Bring a photo ID, relevant medical records, a list of current medications, and any questions you would like to discuss." },
+      { "question": "Can I change or cancel an appointment?", "answer": "For a real appointment, contact the clinic directly using the details in your confirmation. This preview does not manage appointments." },
+      { "question": "Is my health information stored here?", "answer": "No. This demonstration does not store or transmit health, account, appointment, or newsletter information." }
+    ]
+  },
+  "cta": {
+    "eyebrow": "YOUR HEALTH, YOUR NEXT STEP",
+    "title": "Ready to find care that",
+    "accent": "feels right?",
+    "description": "Tell us what you need. We’ll help you take it one step at a time.",
+    "buttonLabel": "Book an appointment"
+  }
+}
