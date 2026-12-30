@@ -124,7 +124,7 @@ export default function AdminDoctorsPage() {
             time: slot.time || "",
           }))
         : [],
-      showOnCareTeam: doc.showOnCareTeam === true,
+      showOnCareTeam: doc.showOnCareTeam !== false,
       careTeamOrder: doc.careTeamOrder ?? 0,
     });
 

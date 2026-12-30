@@ -315,8 +315,8 @@ function Home() {
       ...doctor,
       id: String(doctor._id || doctor.id || ""),
       imageUrl:
-        doctor.doctorImage ||
         doctor.imageUrl ||
+        doctor.doctorImage ||
         doctor.profileImage ||
         doctor.photo ||
         "",

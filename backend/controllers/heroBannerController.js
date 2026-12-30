@@ -133,7 +133,9 @@ export const uploadHeroBannerImage = async (req, res, next) => {
       });
     }
 
-    const imageUrl = `/uploads/banners/${req.file.filename}`;
+    const fileBuffer = fs.readFileSync(req.file.path);
+    const mimeType = req.file.mimetype || "image/jpeg";
+    const imageUrl = `data:${mimeType};base64,${fileBuffer.toString("base64")}`;
 
     return res.status(201).json({
       success: true,
@@ -142,7 +144,7 @@ export const uploadHeroBannerImage = async (req, res, next) => {
         imageUrl,
         filename: req.file.filename,
         size: req.file.size,
-        mimetype: req.file.mimetype,
+        mimetype: mimeType,
       },
     });
   } catch (error) {
