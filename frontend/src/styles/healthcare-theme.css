@@ -3489,3 +3489,39 @@ video {
     max-width: 175px !important;
   }
 }
+
+/* Larger Bundelkhand Hospital navbar logo */
+.sticky-nav-slot .brand,
+.primary-nav-shell .brand {
+  max-width: 300px !important;
+}
+
+.sticky-nav-slot .brand img,
+.primary-nav-shell .brand img,
+.site-header .brand img {
+  height: 76px !important;
+  max-height: 76px !important;
+  max-width: 300px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 1024px) {
+  .sticky-nav-slot .brand img,
+  .primary-nav-shell .brand img,
+  .site-header .brand img {
+    height: 60px !important;
+    max-height: 60px !important;
+    max-width: 240px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sticky-nav-slot .brand img,
+  .primary-nav-shell .brand img,
+  .site-header .brand img {
+    height: 48px !important;
+    max-height: 48px !important;
+    max-width: 195px !important;
+  }
+}
