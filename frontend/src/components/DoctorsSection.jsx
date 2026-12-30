@@ -1,4 +1,4 @@
-﻿
+
 import { Link } from "react-router-dom";
 import {
   FaArrowRight,
@@ -114,8 +114,13 @@ function DoctorsSection({
                       {image ? (
                         <img
                           src={image}
-                          alt={`Dr. ${doctorName}`}
+                          alt={doctorName}
                           loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src =
+                              "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
+                          }}
                         />
                       ) : (
                         <div className="care-team-image-placeholder">
