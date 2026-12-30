@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import "./GoogleTranslate.css";
 
 const STORAGE_KEY = "bundelkhand-language";
+const CONTAINER_ID = "google_translate_element";
+const SCRIPT_ID = "google-translate-script";
 
 function clearGoogleTranslateCookie() {
   const hostname = window.location.hostname;
@@ -25,87 +27,62 @@ function setGoogleTranslateCookie(language) {
   document.cookie = `googtrans=${value};path=/;domain=${hostname}`;
 }
 
-function removeGoogleTranslateBanner() {
-  document
-    .querySelectorAll(
-      ".goog-te-banner-frame, iframe.goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt"
-    )
-    .forEach((element) => {
-      element.style.setProperty("display", "none", "important");
-      element.style.setProperty("visibility", "hidden", "important");
-    });
+function getOrCreateTranslateContainer() {
+  let element = document.getElementById(CONTAINER_ID);
 
-  if (document.body && document.body.style.top !== "0px") {
-    document.body.style.setProperty("top", "0px", "important");
+  if (!element) {
+    element = document.createElement("div");
+    element.id = CONTAINER_ID;
+    element.className = "google-translate-hidden notranslate";
+    element.setAttribute("aria-hidden", "true");
+    element.setAttribute("translate", "no");
+    document.body.appendChild(element);
   }
 
-  document.documentElement.style.setProperty(
-    "margin-top",
-    "0px",
-    "important"
+  return element;
+}
+
+function initGoogleTranslate() {
+  if (!window.google?.translate?.TranslateElement) return;
+
+  const element = getOrCreateTranslateContainer();
+
+  if (element.dataset.initialized === "true") return;
+
+  element.dataset.initialized = "true";
+
+  new window.google.translate.TranslateElement(
+    {
+      pageLanguage: "en",
+      includedLanguages: "en,hi",
+      autoDisplay: false,
+      multilanguagePage: true,
+      layout:
+        window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+    },
+    CONTAINER_ID
   );
 }
 
 function GoogleTranslate() {
   const [language, setLanguage] = useState(
-    localStorage.getItem(STORAGE_KEY) || "en"
+    () => localStorage.getItem(STORAGE_KEY) || "en"
   );
 
   useEffect(() => {
-    window.googleTranslateElementInit = () => {
-      if (!window.google?.translate?.TranslateElement) return;
+    getOrCreateTranslateContainer();
+    window.googleTranslateElementInit = initGoogleTranslate;
 
-      const element = document.getElementById(
-        "google_translate_element"
-      );
-
-      if (!element || element.dataset.initialized === "true") return;
-
-      element.dataset.initialized = "true";
-
-      new window.google.translate.TranslateElement(
-        {
-          pageLanguage: "en",
-          includedLanguages: "en,hi",
-          autoDisplay: false,
-          multilanguagePage: true,
-          layout:
-            window.google.translate.TranslateElement
-              .InlineLayout.SIMPLE,
-        },
-        "google_translate_element"
-      );
-
-      removeGoogleTranslateBanner();
-    };
-
-    if (!document.querySelector("#google-translate-script")) {
+    if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement("script");
-
-      script.id = "google-translate-script";
+      script.id = SCRIPT_ID;
       script.src =
         "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
       script.async = true;
-
       document.body.appendChild(script);
     } else if (window.google?.translate?.TranslateElement) {
-      window.googleTranslateElementInit();
+      initGoogleTranslate();
     }
-
-    const observer = new MutationObserver(() => {
-      removeGoogleTranslateBanner();
-    });
-
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-
-    removeGoogleTranslateBanner();
-
-    return () => {
-      observer.disconnect();
-    };
   }, []);
 
   const handleLanguageChange = (event) => {
@@ -124,23 +101,16 @@ function GoogleTranslate() {
   };
 
   return (
-    <>
-      <div className="google-language-control">
-        <select
-          aria-label="Select website language"
-          value={language}
-          onChange={handleLanguageChange}
-        >
-          <option value="en">English</option>
-          <option value="hi">हिन्दी</option>
-        </select>
-      </div>
-
-      <div
-        id="google_translate_element"
-        className="google-translate-hidden"
-      />
-    </>
+    <div className="google-language-control notranslate" translate="no">
+      <select
+        aria-label="Select website language"
+        value={language}
+        onChange={handleLanguageChange}
+      >
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
   );
 }
 
