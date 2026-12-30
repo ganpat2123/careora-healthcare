@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -55,8 +56,7 @@ const navigation = [
 function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
-
-  const t = (value) => value;
+  const { t } = useTranslation();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState("");
