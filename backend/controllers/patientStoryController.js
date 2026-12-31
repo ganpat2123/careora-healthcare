@@ -90,7 +90,7 @@ export const updatePatientStory = async (req, res, next) => {
     const story = await PatientStory.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!story) {

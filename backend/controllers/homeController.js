@@ -579,7 +579,7 @@ const migrateHomepageDocument = async (document) => {
   return HomePage.findOneAndUpdate(
     { key: "home" },
     { $set: updates },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 };
 
@@ -666,7 +666,7 @@ export const updateHomePage = async (req, res, next) => {
       { key: "home" },
       { $set: updateData },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );

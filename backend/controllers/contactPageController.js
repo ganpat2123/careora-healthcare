@@ -62,7 +62,7 @@ export const updateContactPage = async (req, res, next) => {
       { pageKey: "main" },
       { $set: updates, $setOnInsert: { pageKey: "main" } },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,

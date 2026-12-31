@@ -318,7 +318,7 @@ export const updateAboutPage = async (req, res) => {
       { key: "about" },
       { $set: { content } },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         upsert: true,
         setDefaultsOnInsert: true,

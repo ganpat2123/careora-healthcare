@@ -118,7 +118,7 @@ export const updateHealthNote = async (req, res, next) => {
       req.params.id,
       payload,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );

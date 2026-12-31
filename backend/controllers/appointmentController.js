@@ -518,7 +518,7 @@ export const cancelAppointment = async (req, res, next) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );

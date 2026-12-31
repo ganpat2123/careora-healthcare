@@ -832,7 +832,7 @@ export const updateAdminDoctor = async (req, res, next) => {
     const doctor = await Doctor.findByIdAndUpdate(
       id,
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!doctor) {
@@ -1141,7 +1141,7 @@ export const updateAdminUser = async (req, res, next) => {
       id,
       { $set: { isActive: req.body.isActive } },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     ).select("-password");

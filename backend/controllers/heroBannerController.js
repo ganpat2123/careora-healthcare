@@ -364,7 +364,7 @@ export const updateHeroBanner = async (req, res, next) => {
     const updated = await HeroBanner.findByIdAndUpdate(
       id,
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     return res.status(200).json({
@@ -449,7 +449,7 @@ export const updateHeroBannerOrder = async (req, res, next) => {
           updatedBy: req.user._id,
         },
       },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!banner) {

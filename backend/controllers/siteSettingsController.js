@@ -25,7 +25,7 @@ export const updateSiteSettings = async (req, res, next) => {
       { key: "main" },
       { $set: payload, $setOnInsert: { key: "main" } },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,

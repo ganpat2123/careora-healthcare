@@ -64,7 +64,7 @@ export const updateFAQ = async (req, res, next) => {
     const faq = await FAQ.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!faq) {
@@ -177,7 +177,7 @@ export const initializeFAQs = async (req, res, next) => {
       const faq = await FAQ.findOneAndUpdate(
         { question: item.question },
         { $setOnInsert: item },
-        { upsert: true, new: true, runValidators: true }
+        { upsert: true, returnDocument: "after", runValidators: true }
       );
 
       inserted.push(faq);

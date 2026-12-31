@@ -145,7 +145,7 @@ export const updateHowItWorksPage = async (req, res) => {
     const page = await HowItWorksPage.findOneAndUpdate(
       { key: "how-it-works" },
       { $set: { content: mergedContent } },
-      { new: true, runValidators: true, upsert: true }
+      { returnDocument: "after", runValidators: true, upsert: true }
     );
 
     return res.status(200).json({
