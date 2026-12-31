@@ -6,6 +6,7 @@ const REQUEST_TIMEOUT_MS = 45000;
 const MAX_RETRIES = 2;
 
 const TRANSLATION_API =
+  process.env.TRANSLATE_API_URL ||
   "https://careora-healthcare-1.onrender.com/translate";
 
 const sleep = (ms) =>
@@ -75,12 +76,8 @@ async function translateText(value, target = "hi", source = "en") {
       const data = await response.json();
       const translated = data?.translatedText?.trim();
 
-      if (!translated) {
-        throw new Error("Empty translation response");
-      }
-
-      if (translated === original) {
-        throw new Error("Translation unchanged");
+      if (!translated || translated === original) {
+        throw new Error("Invalid translation response");
       }
 
       if (CACHE.size >= MAX_CACHE_SIZE) {
@@ -92,7 +89,7 @@ async function translateText(value, target = "hi", source = "en") {
       return translated;
     } catch (error) {
       console.error(
-        `Translation attempt ${attempt} failed for "${original}":`,
+        `Translation attempt ${attempt} failed:`,
         error.message
       );
 
@@ -115,8 +112,6 @@ async function translateBatch(texts, target = "hi", source = "en") {
   for (const text of texts) {
     const translated = await translateText(text, target, source);
     results.push(translated);
-
-    // Avoid sending requests too quickly.
     await sleep(150);
   }
 
