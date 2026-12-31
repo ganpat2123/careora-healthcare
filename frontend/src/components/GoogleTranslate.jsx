@@ -1,115 +1,51 @@
 
 import { useEffect, useState } from "react";
-import {
+import i18n, {
   LANGUAGE_STORAGE_KEY,
+  applyDocumentLanguage,
 } from "../i18n/index.js";
 import "./GoogleTranslate.css";
 
-const SCRIPT_ID = "google-translate-script";
-const ELEMENT_ID = "google_translate_element";
-
-const getSavedLanguage = () => {
-  const match = document.cookie.match(
-    /(?:^|;\s*)googtrans=([^;]+)/
-  );
-
-  if (match) {
-    return decodeURIComponent(match[1]).endsWith("/hi")
-      ? "hi"
-      : "en";
-  }
-
-  try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "hi"
-      ? "hi"
-      : "en";
-  } catch {
-    return "en";
-  }
-};
-
 function GoogleTranslate() {
-  const [language, setLanguage] = useState(getSavedLanguage);
+  const getCurrentLanguage = () => {
+    const current = i18n.resolvedLanguage || i18n.language;
+    return current?.startsWith("hi") ? "hi" : "en";
+  };
+
+  const [language, setLanguage] = useState(getCurrentLanguage);
 
   useEffect(() => {
-    // Keep Google's widget outside the React-managed DOM.
-    let translateElement = document.getElementById(ELEMENT_ID);
-
-    if (!translateElement) {
-      translateElement = document.createElement("div");
-      translateElement.id = ELEMENT_ID;
-      translateElement.setAttribute("aria-hidden", "true");
-      document.body.appendChild(translateElement);
-    }
-
-    const initializeGoogleTranslate = () => {
-      if (
-        !window.google?.translate?.TranslateElement ||
-        translateElement.dataset.initialized === "true"
-      ) {
-        return;
-      }
-
-      new window.google.translate.TranslateElement(
-        {
-          pageLanguage: "en",
-          includedLanguages: "en,hi",
-          autoDisplay: false,
-        },
-        ELEMENT_ID
-      );
-
-      translateElement.dataset.initialized = "true";
+    const syncLanguage = (nextLanguage) => {
+      setLanguage(nextLanguage?.startsWith("hi") ? "hi" : "en");
     };
 
-    window.googleTranslateElementInit = initializeGoogleTranslate;
-
-    if (window.google?.translate?.TranslateElement) {
-      initializeGoogleTranslate();
-    } else if (!document.getElementById(SCRIPT_ID)) {
-      const script = document.createElement("script");
-
-      script.id = SCRIPT_ID;
-      script.src =
-        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      script.async = true;
-
-      script.onerror = () => {
-        console.error("Google Translate script could not load.");
-      };
-
-      document.body.appendChild(script);
-    }
+    i18n.on("languageChanged", syncLanguage);
 
     return () => {
-      // Do not remove Google's shared script or widget here.
-      // This avoids breaking React StrictMode initialization.
+      i18n.off("languageChanged", syncLanguage);
     };
   }, []);
 
-  const handleLanguageChange = (event) => {
+  const handleLanguageChange = async (event) => {
     const nextLanguage = event.target.value;
 
-    setLanguage(nextLanguage);
-
     try {
+      await i18n.changeLanguage(nextLanguage);
+
       localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
+      applyDocumentLanguage(nextLanguage);
+      setLanguage(nextLanguage);
+
+      // Remove old Google Translate cookies.
+      document.cookie =
+        "googtrans=;path=/;max-age=0;SameSite=Lax";
+
+      document.cookie =
+        `googtrans=;path=/;domain=${window.location.hostname};max-age=0;SameSite=Lax`;
     } catch (error) {
-      console.error("Unable to save language:", error);
+      console.error("Unable to change language:", error);
+      setLanguage(getCurrentLanguage());
     }
-
-    // Google Translate reads this cookie on page load.
-    const translateCookie = `/en/${nextLanguage}`;
-
-    document.cookie =
-      `googtrans=${translateCookie};path=/;max-age=31536000;SameSite=Lax`;
-
-    // Also set a host-scoped cookie.
-    document.cookie =
-      `googtrans=${translateCookie};path=/;domain=${window.location.hostname};max-age=31536000;SameSite=Lax`;
-
-    // Reload so Google Translate initializes with the selected language.
-    window.location.reload();
   };
 
   return (
