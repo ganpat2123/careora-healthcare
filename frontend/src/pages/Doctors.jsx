@@ -141,6 +141,9 @@ export default function Doctors() {
       return undefined;
     }
 
+    // Show original doctors immediately so page never flashes empty
+    setDoctors((prev) => (prev.length ? prev : originalDoctors));
+
     setTranslating(true);
 
     translateContent(originalDoctors, "hi", "en")

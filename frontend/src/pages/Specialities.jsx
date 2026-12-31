@@ -115,6 +115,9 @@ export default function Specialities() {
       return undefined;
     }
 
+    // Show original content immediately so page never flashes blank/unavailable
+    setPageData((prev) => prev || originalData);
+
     if (!isHindi) {
       setPageData(originalData);
       setTranslating(false);

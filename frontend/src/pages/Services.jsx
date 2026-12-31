@@ -101,6 +101,9 @@ const Services = () => {
       return undefined;
     }
 
+    // Show original content immediately so page never flashes "unavailable"
+    setContent((prev) => prev || originalContent);
+
     if (!isHindi) {
       setContent(originalContent);
       setTranslationLoading(false);
