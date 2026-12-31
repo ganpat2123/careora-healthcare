@@ -22,9 +22,19 @@ const doctorSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    nameHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     specialty: {
       type: String,
       required: true,
+      trim: true,
+    },
+    specialtyHi: {
+      type: String,
+      default: "",
       trim: true,
     },
     department: {
@@ -36,7 +46,15 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    bioHi: {
+      type: String,
+      default: "",
+    },
     qualifications: {
+      type: String,
+      default: "",
+    },
+    qualificationsHi: {
       type: String,
       default: "",
     },
@@ -44,11 +62,23 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    experienceHi: {
+      type: String,
+      default: "",
+    },
     location: {
       type: String,
       default: "",
     },
+    locationHi: {
+      type: String,
+      default: "",
+    },
     consultationDetails: {
+      type: String,
+      default: "",
+    },
+    consultationDetailsHi: {
       type: String,
       default: "",
     },

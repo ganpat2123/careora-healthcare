@@ -5,9 +5,13 @@ import { Link } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getFAQs } from "../services/faqService.js";
+import { useTranslation } from "react-i18next";
+import { getLocalizedField } from "../utils/i18nField.js";
 import "./faq.css";
 
 export default function FAQ() {
+  const { i18n } = useTranslation();
+  const isHi = i18n.language === "hi";
   const [faqs, setFaqs] = useState([]);
   const [active, setActive] = useState(null);
   const [category, setCategory] = useState("All");
@@ -53,28 +57,39 @@ export default function FAQ() {
       <main className="faq-page">
         <section className="faq-hero">
           <div className="faq-container">
-            <span className="faq-eyebrow">BUNDELKHAND HOSPITAL / HELP CENTER</span>
+            <span className="faq-eyebrow">
+              {isHi ? "बुंदेलखंड अस्पताल / सहायता केंद्र" : "BUNDELKHAND HOSPITAL / HELP CENTER"}
+            </span>
             <h1>
-              Questions? We've got <span>answers.</span>
+              {isHi ? (
+                <>
+                  कोई प्रश्न? हमारे पास हैं <span>उत्तर।</span>
+                </>
+              ) : (
+                <>
+                  Questions? We've got <span>answers.</span>
+                </>
+              )}
             </h1>
             <p>
-              Everything you need to know about appointments, our care
-              services, doctors and your healthcare journey.
+              {isHi
+                ? "अपॉइंटमेंट, हमारी स्वास्थ्य सेवाओं, डॉक्टरों और आपकी देखभाल यात्रा के बारे में आवश्यक जानकारी।"
+                : "Everything you need to know about appointments, our care services, doctors and your healthcare journey."}
             </p>
 
             <div className="faq-search">
               <FaMagnifyingGlass />
               <input
                 type="search"
-                placeholder="Search for answers..."
+                placeholder={isHi ? "उत्तर खोजें..." : "Search for answers..."}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
             <div className="faq-hero-note">
-              <span>HERE TO HELP</span>
-              <span>Clear answers. Better care.</span>
+              <span>{isHi ? "सहायता के लिए तत्पर" : "HERE TO HELP"}</span>
+              <span>{isHi ? "स्पष्ट उत्तर। बेहतर देखभाल।" : "Clear answers. Better care."}</span>
             </div>
           </div>
         </section>
@@ -83,14 +98,16 @@ export default function FAQ() {
           <div className="faq-container">
             <div className="faq-heading">
               <div>
-                <span className="faq-eyebrow">NEED SOME GUIDANCE?</span>
-                <h2>Frequently asked questions</h2>
+                <span className="faq-eyebrow">{isHi ? "मार्गदर्शन चाहिए?" : "NEED SOME GUIDANCE?"}</span>
+                <h2>{isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently asked questions"}</h2>
                 <p>
-                  Find helpful information about Bundelkhand Hospital.
+                  {isHi
+                    ? "बुंदेलखंड अस्पताल के बारे में उपयोगी जानकारी प्राप्त करें।"
+                    : "Find helpful information about Bundelkhand Hospital."}
                 </p>
               </div>
               <span className="faq-count">
-                {filteredFAQs.length} QUESTIONS
+                {filteredFAQs.length} {isHi ? "प्रश्न" : "QUESTIONS"}
               </span>
             </div>
 
@@ -148,7 +165,7 @@ export default function FAQ() {
                           }
                           aria-expanded={isOpen}
                         >
-                          <span>{item.question}</span>
+                          <span>{getLocalizedField(item, "question", i18n.language)}</span>
                           <span className="faq-toggle">
                             {isOpen ? <FaMinus /> : <FaPlus />}
                           </span>
@@ -156,7 +173,7 @@ export default function FAQ() {
 
                         {isOpen && (
                           <div className="faq-answer">
-                            <p>{item.answer}</p>
+                            <p>{getLocalizedField(item, "answer", i18n.language)}</p>
                           </div>
                         )}
                       </article>

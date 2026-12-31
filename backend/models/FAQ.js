@@ -8,14 +8,29 @@ const faqSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    questionHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     answer: {
       type: String,
       required: true,
       trim: true,
     },
+    answerHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     category: {
       type: String,
       required: true,
+      trim: true,
+    },
+    categoryHi: {
+      type: String,
+      default: "",
       trim: true,
     },
     sortOrder: {

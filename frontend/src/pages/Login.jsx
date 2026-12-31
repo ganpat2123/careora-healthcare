@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaEnvelope,
@@ -15,6 +16,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import "./login.css";
 
 export default function Login() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -134,10 +136,10 @@ export default function Login() {
               BUNDELKHAND HOSPITAL
             </div>
 
-            <span className="login-eyebrow">WELCOME BACK</span>
-            <h2>Login</h2>
+            <span className="login-eyebrow">{t("WELCOME BACK")}</span>
+            <h2>{t("Login")}</h2>
             <p className="login-subtitle">
-              Welcome back! Please login to continue.
+              {t("Welcome back! Please login to continue.")}
             </p>
 
             {error && (

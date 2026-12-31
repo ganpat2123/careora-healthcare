@@ -74,6 +74,11 @@ const heroBannerSchema = new mongoose.Schema(
     techBtnUrl: { type: String, default: "", trim: true, maxlength: 200 },
     emergencyCardTitle: { type: String, default: "", trim: true, maxlength: 100 },
     emergencyCardDesc: { type: String, default: "", trim: true, maxlength: 220 },
+    headingHi: { type: String, default: "", trim: true, maxlength: 200 },
+    subheadingHi: { type: String, default: "", trim: true, maxlength: 240 },
+    descriptionHi: { type: String, default: "", trim: true, maxlength: 800 },
+    buttonTextHi: { type: String, default: "", trim: true, maxlength: 120 },
+    secondaryButtonTextHi: { type: String, default: "", trim: true, maxlength: 120 },
     isActive: {
       type: Boolean,
       default: true,

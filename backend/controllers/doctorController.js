@@ -22,11 +22,16 @@ export const getDoctors = async (req, res, next) => {
 
         const searchable = [
           doctor.name,
+          doctor.nameHi,
           doctor.specialty,
+          doctor.specialtyHi,
           doctor.qualifications,
+          doctor.qualificationsHi,
           doctor.bio,
+          doctor.bioHi,
           departmentName,
           doctor.location,
+          doctor.locationHi,
         ];
 
         return searchable.some((value) =>

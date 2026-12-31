@@ -22,10 +22,15 @@ export const getPatientStories = async (req, res, next) => {
 
       filter.$or = [
         { title: regex },
+        { titleHi: regex },
         { name: regex },
+        { nameHi: regex },
         { excerpt: regex },
+        { excerptHi: regex },
         { category: regex },
+        { categoryHi: regex },
         { condition: regex },
+        { conditionHi: regex },
       ];
     }
 

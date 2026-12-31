@@ -21,8 +21,11 @@ export const getFAQs = async (req, res, next) => {
     if (search.trim()) {
       filter.$or = [
         { question: { $regex: search.trim(), $options: "i" } },
+        { questionHi: { $regex: search.trim(), $options: "i" } },
         { answer: { $regex: search.trim(), $options: "i" } },
+        { answerHi: { $regex: search.trim(), $options: "i" } },
         { category: { $regex: search.trim(), $options: "i" } },
+        { categoryHi: { $regex: search.trim(), $options: "i" } },
       ];
     }
 

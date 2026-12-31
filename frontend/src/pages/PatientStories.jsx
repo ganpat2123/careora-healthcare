@@ -2,12 +2,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaQuoteLeft } from "react-icons/fa6";
+import { useTranslation } from "react-i18next";
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getPatientStories } from "../services/healthResourceService.js";
+import { getLocalizedField } from "../utils/i18nField.js";
 import "./health-resources.css";
 
 export default function PatientStories() {
+  const { i18n } = useTranslation();
+  const isHi = i18n.language === "hi";
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -66,16 +70,19 @@ export default function PatientStories() {
 
                     <div className="hr-story-content">
                       <span className="hr-category">
-                        {story.category || "Patient Experience"}
+                        {getLocalizedField(story, "category", i18n.language) || (isHi ? "रोगी अनुभव" : "Patient Experience")}
                       </span>
-                      <h3>{story.title || `${story.name || "A patient"}'s care journey`}</h3>
+                      <h3>
+                        {getLocalizedField(story, "title", i18n.language) ||
+                          `${getLocalizedField(story, "name", i18n.language) || (isHi ? "एक रोगी" : "A patient")}'s care journey`}
+                      </h3>
                       <p className="hr-story-quote">
-                        “{story.quote || story.excerpt || "A patient experience shared by a hospital patient."}”
+                        “{getLocalizedField(story, "quote", i18n.language) || getLocalizedField(story, "excerpt", i18n.language) || (isHi ? "अस्पताल के रोगी द्वारा साझा किया गया अनुभव।" : "A patient experience shared by a hospital patient.")}”
                       </p>
                       <div className="hr-story-bottom">
                         <div>
-                          <strong>{story.name || "Hospital Patient"}</strong>
-                          <span>{story.condition || "Patient story"}</span>
+                          <strong>{getLocalizedField(story, "name", i18n.language) || (isHi ? "अस्पताल रोगी" : "Hospital Patient")}</strong>
+                          <span>{getLocalizedField(story, "condition", i18n.language) || (isHi ? "रोगी कहानी" : "Patient story")}</span>
                         </div>
                         <Link to={`/patient-stories/${story.slug || story._id || story.id}`}>
                           Read story <FaArrowRight />

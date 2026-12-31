@@ -13,8 +13,11 @@ import {
 
 const emptyFaq = {
   question: "",
+  questionHi: "",
   answer: "",
+  answerHi: "",
   category: "General",
+  categoryHi: "",
   sortOrder: 0,
   isPublished: true,
 };
@@ -67,8 +70,11 @@ export default function AdminFaqPage() {
 
     setForm({
       question: item.question || "",
+      questionHi: item.questionHi || "",
       answer: item.answer || "",
+      answerHi: item.answerHi || "",
       category: item.category || "General",
+      categoryHi: item.categoryHi || "",
       sortOrder: Number(item.sortOrder ?? 0),
       isPublished: Boolean(item.isPublished),
     });
@@ -89,8 +95,11 @@ export default function AdminFaqPage() {
 
     const payload = {
       question: form.question.trim(),
+      questionHi: form.questionHi.trim(),
       answer: form.answer.trim(),
+      answerHi: form.answerHi.trim(),
       category: form.category.trim() || "General",
+      categoryHi: form.categoryHi.trim(),
       sortOrder: Number(form.sortOrder) || 0,
       isPublished: Boolean(form.isPublished),
     };
@@ -331,6 +340,24 @@ export default function AdminFaqPage() {
                   />
                 </div>
 
+                <div className="panel-form-field full">
+                  <label htmlFor="faq-question-hi">Question (Hindi)</label>
+                  <input
+                    id="faq-question-hi"
+                    className="panel-input"
+                    value={form.questionHi}
+                    maxLength={350}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        questionHi: event.target.value,
+                      }))
+                    }
+                    placeholder="हिंदी में प्रश्न दर्ज करें (वैकल्पिक)"
+                    disabled={saving}
+                  />
+                </div>
+
                 <div className="panel-form-field">
                   <label htmlFor="faq-category">Category</label>
 
@@ -391,6 +418,43 @@ export default function AdminFaqPage() {
                   <small style={{ color: "#64748b" }}>
                     {form.answer.length}/5000 characters
                   </small>
+                </div>
+
+                <div className="panel-form-field full">
+                  <label htmlFor="faq-category-hi">Category (Hindi)</label>
+                  <input
+                    id="faq-category-hi"
+                    className="panel-input"
+                    value={form.categoryHi}
+                    maxLength={120}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        categoryHi: event.target.value,
+                      }))
+                    }
+                    placeholder="जैसे: सामान्य, अपॉइंटमेंट"
+                    disabled={saving}
+                  />
+                </div>
+
+                <div className="panel-form-field full">
+                  <label htmlFor="faq-answer-hi">Answer (Hindi)</label>
+                  <textarea
+                    id="faq-answer-hi"
+                    className="panel-textarea"
+                    rows={5}
+                    maxLength={6000}
+                    value={form.answerHi}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        answerHi: event.target.value,
+                      }))
+                    }
+                    placeholder="हिंदी में उत्तर लिखें (वैकल्पिक)..."
+                    disabled={saving}
+                  />
                 </div>
 
                 <div className="panel-form-field full">

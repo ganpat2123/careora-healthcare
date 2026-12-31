@@ -30,8 +30,11 @@ export const getHealthNotes = async (req, res, next) => {
     if (search.trim()) {
       filter.$or = [
         { title: { $regex: search.trim(), $options: "i" } },
+        { titleHi: { $regex: search.trim(), $options: "i" } },
         { excerpt: { $regex: search.trim(), $options: "i" } },
+        { excerptHi: { $regex: search.trim(), $options: "i" } },
         { category: { $regex: search.trim(), $options: "i" } },
+        { categoryHi: { $regex: search.trim(), $options: "i" } },
         { author: { $regex: search.trim(), $options: "i" } },
       ];
     }

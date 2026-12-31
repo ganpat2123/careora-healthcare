@@ -10,12 +10,16 @@ import {
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getHealthNotes } from "../services/healthResourceService.js";
+import { useTranslation } from "react-i18next";
+import { getLocalizedField } from "../utils/i18nField.js";
 import "./health-resources.css";
 
 const fallbackImage =
   "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=80";
 
 export default function HealthNotes() {
+  const { i18n } = useTranslation();
+  const isHi = i18n.language === "hi";
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -174,26 +178,26 @@ export default function HealthNotes() {
 
                     <div className="hr-card-content">
                       <span className="hr-category">
-                        {note.category || "Health & Wellness"}
+                        {getLocalizedField(note, "category", i18n.language) || (isHi ? "स्वास्थ्य और कल्याण" : "Health & Wellness")}
                       </span>
 
                       <h3>
                         <Link to={`/health-notes/${note.slug}`}>
-                          {note.title}
+                          {getLocalizedField(note, "title", i18n.language)}
                         </Link>
                       </h3>
 
                       <p>
-                        {note.excerpt || note.description}
+                        {getLocalizedField(note, "excerpt", i18n.language) || note.description}
                       </p>
 
                       <div className="hr-card-footer">
                         <span>
-                          <FaClock /> {note.readTime || "5 min read"}
+                          <FaClock /> {getLocalizedField(note, "readTime", i18n.language) || (isHi ? "5 मिनट पठन" : "5 min read")}
                         </span>
 
                         <Link to={`/health-notes/${note.slug}`}>
-                          Read article <FaArrowRight />
+                          {isHi ? "लेख पढ़ें" : "Read article"} <FaArrowRight />
                         </Link>
                       </div>
                     </div>

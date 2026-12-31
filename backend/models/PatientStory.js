@@ -8,6 +8,11 @@ const patientStorySchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    titleHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     slug: {
       type: String,
       required: true,
@@ -20,9 +25,19 @@ const patientStorySchema = new mongoose.Schema(
       default: "Patient Story",
       trim: true,
     },
+    nameHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     category: {
       type: String,
       required: true,
+      trim: true,
+    },
+    categoryHi: {
+      type: String,
+      default: "",
       trim: true,
     },
     condition: {
@@ -30,9 +45,19 @@ const patientStorySchema = new mongoose.Schema(
       default: "Patient Experience",
       trim: true,
     },
+    conditionHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     excerpt: {
       type: String,
       required: true,
+      trim: true,
+    },
+    excerptHi: {
+      type: String,
+      default: "",
       trim: true,
     },
     quote: {
@@ -40,9 +65,18 @@ const patientStorySchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    quoteHi: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     story: {
       type: String,
       required: true,
+    },
+    storyHi: {
+      type: String,
+      default: "",
     },
     image: {
       type: String,
