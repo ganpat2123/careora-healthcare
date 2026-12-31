@@ -56,12 +56,11 @@ const DoctorEnquiryDetailPage = lazy(() => import("./pages/doctor/DoctorEnquiryD
 const DoctorAppointmentsPage = lazy(() => import("./pages/doctor/DoctorAppointmentsPage.jsx"));
 const DoctorProfilePage = lazy(() => import("./pages/doctor/DoctorProfilePage.jsx"));
 const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
-import GoogleTranslate from "./components/GoogleTranslate.jsx";
 
 function App() {
   return (
     <BrowserRouter>
-      <GoogleTranslate />
+
       <AuthProvider>
         <Suspense fallback={<main className="route-loading" role="status">Loading page…</main>}>
           <Routes>
