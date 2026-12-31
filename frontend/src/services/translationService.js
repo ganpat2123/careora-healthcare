@@ -188,6 +188,41 @@ export async function translateTexts(
         error?.response?.data || error.message
       );
     }
+
+    // Fallback: direct JSON fetch for any text that the backend did not translate
+    const stillMissing = batch.filter(
+      (original) => !CLIENT_CACHE.has(getCacheKey(original, target, source))
+    );
+
+    if (stillMissing.length > 0) {
+      const CONCURRENCY = 6;
+      for (let i = 0; i < stillMissing.length; i += CONCURRENCY) {
+        const chunk = stillMissing.slice(i, i + CONCURRENCY);
+        await Promise.all(
+          chunk.map(async (original) => {
+            try {
+              const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(
+                source
+              )}&tl=${encodeURIComponent(target)}&dt=t&q=${encodeURIComponent(original)}`;
+              const res = await fetch(url);
+              if (!res.ok) return;
+              const data = await res.json();
+              if (Array.isArray(data?.[0])) {
+                const joined = data[0]
+                  .map((part) => (Array.isArray(part) ? part[0] || "" : ""))
+                  .join("")
+                  .trim();
+                if (joined && joined.toLowerCase() !== original.trim().toLowerCase()) {
+                  setCache(getCacheKey(original, target, source), joined);
+                }
+              }
+            } catch {
+              // Keep original English on network failure
+            }
+          })
+        );
+      }
+    }
   }
 
   return texts.map((value) => {
