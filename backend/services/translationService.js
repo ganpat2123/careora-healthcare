@@ -3,6 +3,7 @@ const CACHE = new Map();
 const MAX_CACHE_SIZE = 5000;
 const REQUEST_TIMEOUT_MS = 15000;
 const MAX_TEXT_LENGTH = 4500;
+const MYMEMORY_CHUNK_SIZE = 450;
 
 const shouldSkipTranslation = (value) => {
   if (typeof value !== "string") return true;
@@ -49,9 +50,10 @@ const setCache = (key, value) => {
 async function fetchWithTimeout(url) {
   const controller = new AbortController();
 
-  const timer = setTimeout(() => {
-    controller.abort();
-  }, REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT_MS
+  );
 
   try {
     return await fetch(url, {
@@ -66,7 +68,49 @@ async function fetchWithTimeout(url) {
   }
 }
 
-// Google Translate provider
+// MyMemory - Primary provider
+async function fetchMyMemory(text, source, target) {
+  try {
+    const params = new URLSearchParams({
+      q: text.slice(0, MYMEMORY_CHUNK_SIZE),
+      langpair: `${source}|${target}`,
+    });
+
+    const response = await fetchWithTimeout(
+      `https://api.mymemory.translated.net/get?${params}`
+    );
+
+    if (!response.ok) {
+      console.error("MyMemory HTTP error:", response.status);
+      return null;
+    }
+
+    const data = await response.json();
+
+    if (data?.responseStatus !== 200) {
+      console.error(
+        "MyMemory API error:",
+        data?.responseStatus,
+        data?.responseDetails
+      );
+      return null;
+    }
+
+    const translated =
+      data?.responseData?.translatedText?.trim();
+
+    if (!translated || translated === text) {
+      return null;
+    }
+
+    return translated;
+  } catch (error) {
+    console.error("MyMemory failed:", error.message);
+    return null;
+  }
+}
+
+// Google Translate - Fallback provider
 async function fetchGoogleTranslate(text, source, target) {
   try {
     const params = new URLSearchParams({
@@ -101,52 +145,60 @@ async function fetchGoogleTranslate(text, source, target) {
 
     return translated;
   } catch (error) {
-    console.error("Google translation failed:", error.message);
+    console.error("Google fallback failed:", error.message);
     return null;
   }
 }
 
-// MyMemory provider
-async function fetchMyMemory(text, source, target) {
-  try {
-    const params = new URLSearchParams({
-      q: text.slice(0, 450),
-      langpair: `${source}|${target}`,
-    });
+// Split long content into manageable chunks.
+function splitText(text, maxLength = MYMEMORY_CHUNK_SIZE) {
+  const chunks = [];
+  let remaining = text;
 
-    const response = await fetchWithTimeout(
-      `https://api.mymemory.translated.net/get?${params}`
+  while (remaining.length > maxLength) {
+    let splitAt = remaining.lastIndexOf(" ", maxLength);
+
+    if (splitAt < maxLength * 0.5) {
+      splitAt = maxLength;
+    }
+
+    chunks.push(remaining.slice(0, splitAt).trim());
+
+    remaining = remaining.slice(splitAt).trim();
+  }
+
+  if (remaining) chunks.push(remaining);
+
+  return chunks;
+}
+
+async function translateLongText(text, source, target) {
+  const chunks = splitText(text);
+  const translatedChunks = [];
+
+  for (const chunk of chunks) {
+    let translated = await fetchMyMemory(
+      chunk,
+      source,
+      target
     );
 
-    if (!response.ok) {
-      console.error("MyMemory HTTP error:", response.status);
-      return null;
-    }
-
-    const data = await response.json();
-
-    if (data?.responseStatus !== 200) {
-      console.error(
-        "MyMemory API error:",
-        data?.responseStatus,
-        data?.responseDetails
+    if (!translated) {
+      translated = await fetchGoogleTranslate(
+        chunk,
+        source,
+        target
       );
+    }
+
+    if (!translated) {
       return null;
     }
 
-    const translated =
-      data?.responseData?.translatedText?.trim();
-
-    if (!translated || translated === text) {
-      console.error("MyMemory returned original text:", text);
-      return null;
-    }
-
-    return translated;
-  } catch (error) {
-    console.error("MyMemory translation failed:", error.message);
-    return null;
+    translatedChunks.push(translated);
   }
+
+  return translatedChunks.join(" ");
 }
 
 // Translate one text
@@ -164,41 +216,55 @@ export async function translateText(
   }
 
   const trimmed = text.trim();
+
+  if (trimmed.length > MAX_TEXT_LENGTH) {
+    return text;
+  }
+
   const key = getCacheKey(trimmed, source, target);
 
   if (CACHE.has(key)) {
     return CACHE.get(key);
   }
 
-  // Try Google first
-  let translated = await fetchGoogleTranslate(
-    trimmed,
-    source,
-    target
-  );
+  // MyMemory first, Google only when needed.
+  let translated;
 
-  // Fallback to MyMemory
-  if (!translated) {
-    console.log("Trying MyMemory fallback:", trimmed);
-
+  if (trimmed.length > MYMEMORY_CHUNK_SIZE) {
+    translated = await translateLongText(
+      trimmed,
+      source,
+      target
+    );
+  } else {
     translated = await fetchMyMemory(
       trimmed,
       source,
       target
     );
+
+    if (!translated) {
+      console.log("Trying Google fallback:", trimmed);
+
+      translated = await fetchGoogleTranslate(
+        trimmed,
+        source,
+        target
+      );
+    }
   }
 
-  if (translated) {
+  if (translated && translated !== trimmed) {
     setCache(key, translated);
     return translated;
   }
 
-  console.error("All translation providers failed:", trimmed);
+  console.error("Translation unavailable:", trimmed);
 
   return text;
 }
 
-// Translate multiple texts
+// Translate multiple texts sequentially to reduce provider rate limits.
 export async function translateBatch(
   texts = [],
   target = "hi",
@@ -222,21 +288,19 @@ export async function translateBatch(
         )
         .map((text) => text.trim())
     ),
-  ].slice(0, 50);
+  ];
 
   const results = new Map();
 
-  await Promise.all(
-    uniqueTexts.map(async (item) => {
-      const translated = await translateText(
-        item,
-        target,
-        source
-      );
+  for (const item of uniqueTexts) {
+    const translated = await translateText(
+      item,
+      target,
+      source
+    );
 
-      results.set(item, translated);
-    })
-  );
+    results.set(item, translated);
+  }
 
   return texts.map((original) => {
     if (
