@@ -7,9 +7,13 @@ const STORAGE_KEY = "bundelkhand-language";
 const CONTAINER_ID = "bundelkhand-google-translate";
 const SCRIPT_ID = "bundelkhand-google-translate-script";
 
-function getLanguage() {
-  return localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
-}
+const getLanguage = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
+  } catch {
+    return "en";
+  }
+};
 
 function applyGoogleLanguage(language) {
   const combo = document.querySelector(
@@ -18,14 +22,15 @@ function applyGoogleLanguage(language) {
 
   if (!combo) return false;
 
-  combo.value = language === "hi" ? "hi" : "";
-  combo.dispatchEvent(new Event("change", { bubbles: true }));
+  const value = language === "hi" ? "hi" : "";
+  if (combo.value !== value) {
+    combo.value = value;
+    combo.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 
   return true;
 }
 
-// Mount this once in App.jsx.
-// It stays alive while React Router changes pages.
 function TranslationEngine() {
   const location = useLocation();
 
@@ -44,6 +49,19 @@ function TranslationEngine() {
       document.body.appendChild(container);
     }
 
+    let timers = [];
+
+    const applyWithRetry = (language) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+
+      [300, 800, 1500, 2500].forEach((delay) => {
+        timers.push(
+          setTimeout(() => applyGoogleLanguage(language), delay)
+        );
+      });
+    };
+
     window.googleTranslateElementInit = () => {
       if (
         container.dataset.initialized === "true" ||
@@ -60,8 +78,7 @@ function TranslationEngine() {
       );
 
       container.dataset.initialized = "true";
-
-      setTimeout(() => applyGoogleLanguage(getLanguage()), 500);
+      applyWithRetry(getLanguage());
     };
 
     if (!document.getElementById(SCRIPT_ID)) {
@@ -76,11 +93,7 @@ function TranslationEngine() {
     }
 
     const handleLanguageChange = (event) => {
-      const selected = event.detail === "hi" ? "hi" : "en";
-
-      [300, 800, 1500].forEach((delay) => {
-        setTimeout(() => applyGoogleLanguage(selected), delay);
-      });
+      applyWithRetry(event.detail === "hi" ? "hi" : "en");
     };
 
     window.addEventListener(
@@ -93,16 +106,18 @@ function TranslationEngine() {
         "bundelkhand:language-change",
         handleLanguageChange
       );
+      timers.forEach(clearTimeout);
     };
   }, []);
 
-  // Reapply translation whenever React Router changes pages.
   useEffect(() => {
     const language = getLanguage();
 
-    [300, 800, 1500].forEach((delay) => {
-      setTimeout(() => applyGoogleLanguage(language), delay);
-    });
+    const timers = [400, 1000, 1800].map((delay) =>
+      setTimeout(() => applyGoogleLanguage(language), delay)
+    );
+
+    return () => timers.forEach(clearTimeout);
   }, [location.pathname, location.search]);
 
   return null;
@@ -121,18 +136,22 @@ function GoogleTranslate({ engineOnly = false }) {
       syncLanguage
     );
 
-    return () => {
+    return () =>
       window.removeEventListener(
         "bundelkhand:language-change",
         syncLanguage
       );
-    };
   }, []);
 
   const handleChange = (event) => {
     const selected = event.target.value === "hi" ? "hi" : "en";
 
-    localStorage.setItem(STORAGE_KEY, selected);
+    try {
+      localStorage.setItem(STORAGE_KEY, selected);
+    } catch {
+      // Ignore storage errors
+    }
+
     setLanguage(selected);
 
     window.dispatchEvent(
@@ -142,9 +161,7 @@ function GoogleTranslate({ engineOnly = false }) {
     );
   };
 
-  if (engineOnly) {
-    return <TranslationEngine />;
-  }
+  if (engineOnly) return <TranslationEngine />;
 
   return (
     <div className="google-language-control notranslate" translate="no">
