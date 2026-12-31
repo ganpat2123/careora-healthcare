@@ -1,12 +1,37 @@
 
 const CACHE = new Map();
-
 const MAX_CACHE_SIZE = 5000;
-const REQUEST_TIMEOUT_MS = 20000;
+const REQUEST_TIMEOUT_MS = 7000;
 const MAX_TEXT_LENGTH = 4500;
-const MYMEMORY_CHUNK_SIZE = 400;
+const CHUNK_SIZE = 400;
 
-const shouldSkipTranslation = (value) => {
+// Free public translation providers.
+// If one provider fails, the next one is tried.
+const LINGVA_SERVERS = [
+  "https://lingva.ml",
+  "https://translate.igna.wtf",
+];
+
+const LIBRE_SERVERS = [
+  "https://translate.terraprint.co",
+  "https://trans.zillyhuhn.com",
+];
+
+function cleanText(value) {
+  if (typeof value !== "string") return "";
+
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function shouldSkipTranslation(value) {
   if (typeof value !== "string") return true;
 
   const text = value.trim();
@@ -17,236 +42,219 @@ const shouldSkipTranslation = (value) => {
     return true;
   }
 
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
-
-  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) return true;
-
+  if (/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(text)) return true;
+  if (/^[0-9\s.,:/+-]+$/.test(text)) return true;
   if (/^[a-f0-9]{24}$/i.test(text)) return true;
 
-  if (/^\/[a-z0-9\-_/]*$/i.test(text)) return true;
-
   return false;
-};
-
-const getCacheKey = (text, source, target) =>
-  `${source}:${target}:${text}`;
-
-const setCache = (key, value) => {
-  if (CACHE.size >= MAX_CACHE_SIZE) {
-    const oldestKey = CACHE.keys().next().value;
-    if (oldestKey) CACHE.delete(oldestKey);
-  }
-
-  CACHE.set(key, value);
-};
-
-function cleanTranslation(value) {
-  if (typeof value !== "string") return "";
-
-  return value
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/<[^>]*>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
-async function fetchMyMemory(text, source, target) {
+async function fetchJSON(url, options = {}) {
   const controller = new AbortController();
 
-  const timer = setTimeout(
+  const timeout = setTimeout(
     () => controller.abort(),
     REQUEST_TIMEOUT_MS
   );
 
   try {
-    const params = new URLSearchParams({
-      q: text,
-      langpair: `${source}|${target}`,
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+        ...(options.headers || {}),
+      },
     });
-
-    const response = await fetch(
-      `https://api.mymemory.translated.net/get?${params.toString()}`,
-      {
-        method: "GET",
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "CareoraHealthcare/1.0",
-        },
-      }
-    );
 
     if (!response.ok) {
-      console.error("MyMemory HTTP error:", response.status);
-      return null;
+      throw new Error(`HTTP ${response.status}`);
     }
 
-    const data = await response.json();
-
-    console.log("MyMemory response:", {
-      status: data?.responseStatus,
-      quotaFinished: data?.quotaFinished,
-      details: data?.responseDetails,
-    });
-
-    if (Number(data?.responseStatus) !== 200) {
-      return null;
-    }
-
-    const translated = cleanTranslation(
-      data?.responseData?.translatedText
-    );
-
-    if (!translated || translated === text.trim()) {
-      return null;
-    }
-
-    return translated;
-  } catch (error) {
-    console.error("MyMemory request failed:", error.message);
-    return null;
+    return await response.json();
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timeout);
   }
 }
 
-function splitText(text, maxLength = MYMEMORY_CHUNK_SIZE) {
-  const chunks = [];
-  let remaining = text;
+async function translateWithLingva(text, source, target) {
+  for (const server of LINGVA_SERVERS) {
+    try {
+      const url =
+        `${server}/api/v1/${source}/${target}/${encodeURIComponent(text)}`;
 
-  while (remaining.length > maxLength) {
-    let splitAt = remaining.lastIndexOf(" ", maxLength);
+      const data = await fetchJSON(url);
 
-    if (splitAt < maxLength * 0.5) {
-      splitAt = maxLength;
+      const translated = cleanText(data.translation);
+
+      if (translated && translated !== text) {
+        console.log("Translation provider: Lingva", server);
+        return translated;
+      }
+    } catch (error) {
+      console.log(
+        "Lingva unavailable:",
+        server,
+        error.message
+      );
     }
-
-    chunks.push(remaining.slice(0, splitAt).trim());
-    remaining = remaining.slice(splitAt).trim();
   }
 
-  if (remaining) chunks.push(remaining);
+  return null;
+}
+
+async function translateWithLibre(text, source, target) {
+  for (const server of LIBRE_SERVERS) {
+    try {
+      const data = await fetchJSON(`${server}/translate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          q: text,
+          source,
+          target,
+          format: "text",
+        }),
+      });
+
+      const translated = cleanText(data.translatedText);
+
+      if (translated && translated !== text) {
+        console.log("Translation provider: LibreTranslate", server);
+        return translated;
+      }
+    } catch (error) {
+      console.log(
+        "LibreTranslate unavailable:",
+        server,
+        error.message
+      );
+    }
+  }
+
+  return null;
+}
+
+function splitIntoChunks(text, maxLength = CHUNK_SIZE) {
+  const words = text.split(/\s+/);
+  const chunks = [];
+  let current = "";
+
+  for (const word of words) {
+    if ((current + " " + word).trim().length > maxLength && current) {
+      chunks.push(current);
+      current = word;
+    } else {
+      current = current ? `${current} ${word}` : word;
+    }
+  }
+
+  if (current) chunks.push(current);
 
   return chunks;
 }
 
-async function translateLongText(text, source, target) {
-  const chunks = splitText(text);
-  const translatedChunks = [];
+async function translateChunk(text, source, target) {
+  const lingvaResult = await translateWithLingva(
+    text,
+    source,
+    target
+  );
 
-  for (const chunk of chunks) {
-    const translated = await fetchMyMemory(
-      chunk,
-      source,
-      target
-    );
+  if (lingvaResult) return lingvaResult;
 
-    if (!translated) {
-      console.error("Chunk translation failed:", chunk);
-      return null;
-    }
+  const libreResult = await translateWithLibre(
+    text,
+    source,
+    target
+  );
 
-    translatedChunks.push(translated);
-  }
+  if (libreResult) return libreResult;
 
-  return translatedChunks.join(" ");
-}
-
-export async function translateText(
-  text,
-  target = "hi",
-  source = "en"
-) {
-  if (
-    typeof text !== "string" ||
-    target === source ||
-    shouldSkipTranslation(text)
-  ) {
-    return text;
-  }
-
-  const trimmed = text.trim();
-
-  if (trimmed.length > MAX_TEXT_LENGTH) {
-    return text;
-  }
-
-  const key = getCacheKey(trimmed, source, target);
-
-  if (CACHE.has(key)) {
-    return CACHE.get(key);
-  }
-
-  let translated;
-
-  if (trimmed.length > MYMEMORY_CHUNK_SIZE) {
-    translated = await translateLongText(
-      trimmed,
-      source,
-      target
-    );
-  } else {
-    translated = await fetchMyMemory(
-      trimmed,
-      source,
-      target
-    );
-  }
-
-  if (translated && translated !== trimmed) {
-    setCache(key, translated);
-    return translated;
-  }
-
-  console.error("Translation unavailable:", trimmed);
+  console.error("All translation providers failed:", text);
 
   return text;
 }
 
-export async function translateBatch(
-  texts = [],
+async function translateText(
+  value,
   target = "hi",
   source = "en"
 ) {
-  if (!Array.isArray(texts) || target === source) {
-    return texts;
+  if (shouldSkipTranslation(value)) return value;
+
+  const original = value.trim();
+
+  if (original.length > MAX_TEXT_LENGTH) return value;
+
+  if (!["en", "hi"].includes(source)) return value;
+  if (!["en", "hi"].includes(target)) return value;
+  if (source === target) return value;
+
+  const cacheKey = `${source}:${target}:${original}`;
+
+  if (CACHE.has(cacheKey)) {
+    return CACHE.get(cacheKey);
   }
 
-  const results = new Map();
+  try {
+    const chunks = splitIntoChunks(original);
+    const translatedChunks = [];
 
-  for (const original of texts) {
-    if (
-      typeof original !== "string" ||
-      shouldSkipTranslation(original)
-    ) {
-      continue;
+    for (const chunk of chunks) {
+      const translated = await translateChunk(
+        chunk,
+        source,
+        target
+      );
+
+      translatedChunks.push(translated);
     }
 
-    const trimmed = original.trim();
+    const result = translatedChunks.join(" ");
 
-    if (results.has(trimmed)) continue;
+    if (result && result !== original) {
+      if (CACHE.size >= MAX_CACHE_SIZE) {
+        const firstKey = CACHE.keys().next().value;
+        CACHE.delete(firstKey);
+      }
 
+      CACHE.set(cacheKey, result);
+      return result;
+    }
+
+    return value;
+  } catch (error) {
+    console.error("Translation error:", error.message);
+    return value;
+  }
+}
+
+async function translateBatch(
+  texts,
+  target = "hi",
+  source = "en"
+) {
+  if (!Array.isArray(texts)) return [];
+
+  const results = [];
+
+  for (const text of texts) {
     const translated = await translateText(
-      trimmed,
+      text,
       target,
       source
     );
 
-    results.set(trimmed, translated);
+    results.push(translated);
   }
 
-  return texts.map((original) => {
-    if (
-      typeof original !== "string" ||
-      shouldSkipTranslation(original)
-    ) {
-      return original;
-    }
-
-    return results.get(original.trim()) ?? original;
-  });
+  return results;
 }
+
+module.exports = {
+  translateText,
+  translateBatch,
+};
