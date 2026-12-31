@@ -6,10 +6,11 @@ export const LANGUAGE_STORAGE_KEY = "bundelkhand-language";
 
 const getInitialLanguage = () => {
   try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "hi" ? "hi" : "en";
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
   } catch {
-    return "en";
+    // ignore storage errors
   }
+  return "en";
 };
 
 const en = {
