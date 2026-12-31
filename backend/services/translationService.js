@@ -254,7 +254,7 @@ async function translateBatch(
   return results;
 }
 
-module.exports = {
+export {
   translateText,
   translateBatch,
 };
