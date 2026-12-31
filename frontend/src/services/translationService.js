@@ -4,6 +4,9 @@ import api from "./api.js";
 
 const CLIENT_CACHE = new Map();
 
+const MAX_CACHE_SIZE = 5000;
+const MAX_BATCH_SIZE = 40;
+
 const SKIP_KEYS = new Set([
   "_id",
   "id",
@@ -51,51 +54,94 @@ function shouldSkipValue(value) {
   if (!text || text.length < 2) return true;
 
   if (
-    /^(https?:\/\/|\/uploads\/|\/images\/|\/api\/|data:)/i.test(text)
-  ) return true;
+    /^(https?:\/\/|\/uploads\/|\/images\/|\/api\/|data:)/i.test(
+      text
+    )
+  ) {
+    return true;
+  }
 
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+    return true;
+  }
 
-  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) return true;
+  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) {
+    return true;
+  }
 
-  if (/^[a-f0-9]{24}$/i.test(text)) return true;
+  if (/^[a-f0-9]{24}$/i.test(text)) {
+    return true;
+  }
 
-  if (/^\/[a-z0-9\-_/]*$/i.test(text)) return true;
+  if (/^\/[a-z0-9\-_/]*$/i.test(text)) {
+    return true;
+  }
 
   return false;
 }
 
+function setCache(key, value) {
+  if (CLIENT_CACHE.size >= MAX_CACHE_SIZE) {
+    const oldestKey = CLIENT_CACHE.keys().next().value;
+
+    if (oldestKey) {
+      CLIENT_CACHE.delete(oldestKey);
+    }
+  }
+
+  CLIENT_CACHE.set(key, value);
+}
+
 /**
- * Translate text in batches and cache successful translations.
+ * Translate texts using backend API.
+ * Only successful translations are cached.
  */
 export async function translateTexts(
   texts = [],
   target = "hi",
   source = "en"
 ) {
-  if (!Array.isArray(texts) || !texts.length || target === source) {
+  if (
+    !Array.isArray(texts) ||
+    texts.length === 0 ||
+    target === source
+  ) {
     return texts;
   }
 
   const uniqueMissing = [];
+  const seen = new Set();
 
   for (const value of texts) {
     if (shouldSkipValue(value)) continue;
 
     const text = value.trim();
-    const cacheKey = getCacheKey(text, target, source);
+
+    const cacheKey = getCacheKey(
+      text,
+      target,
+      source
+    );
 
     if (
       !CLIENT_CACHE.has(cacheKey) &&
-      !uniqueMissing.includes(text)
+      !seen.has(text)
     ) {
       uniqueMissing.push(text);
+      seen.add(text);
     }
   }
 
-  // Send smaller batches to avoid translation API limits.
-  for (let start = 0; start < uniqueMissing.length; start += 40) {
-    const batch = uniqueMissing.slice(start, start + 40);
+  // Send requests in smaller sequential batches.
+  for (
+    let start = 0;
+    start < uniqueMissing.length;
+    start += MAX_BATCH_SIZE
+  ) {
+    const batch = uniqueMissing.slice(
+      start,
+      start + MAX_BATCH_SIZE
+    );
 
     try {
       const response = await api.post("/translate", {
@@ -108,22 +154,34 @@ export async function translateTexts(
         response?.data?.translations ||
         response?.data?.data?.translations;
 
-      if (Array.isArray(translations)) {
-        batch.forEach((original, index) => {
-          const translated = translations[index];
+      if (!Array.isArray(translations)) {
+        console.error(
+          "Invalid translation API response:",
+          response?.data
+        );
 
-          if (
-            typeof translated === "string" &&
-            translated.trim() &&
-            translated.trim() !== original
-          ) {
-            CLIENT_CACHE.set(
-              getCacheKey(original, target, source),
-              translated.trim()
-            );
-          }
-        });
+        continue;
       }
+
+      batch.forEach((original, index) => {
+        const translated = translations[index];
+
+        // Never cache untranslated English text.
+        if (
+          typeof translated === "string" &&
+          translated.trim() &&
+          translated.trim().toLowerCase() !==
+          original.trim().toLowerCase()
+        ) {
+          const cacheKey = getCacheKey(
+            original,
+            target,
+            source
+          );
+
+          setCache(cacheKey, translated.trim());
+        }
+      });
     } catch (error) {
       console.error(
         "Translation API failed:",
@@ -133,46 +191,65 @@ export async function translateTexts(
   }
 
   return texts.map((value) => {
-    if (shouldSkipValue(value)) return value;
+    if (shouldSkipValue(value)) {
+      return value;
+    }
 
-    return (
-      CLIENT_CACHE.get(
-        getCacheKey(value, target, source)
-      ) ?? value
+    const cacheKey = getCacheKey(
+      value,
+      target,
+      source
     );
+
+    return CLIENT_CACHE.get(cacheKey) ?? value;
   });
 }
 
 /**
  * Recursively translate MongoDB/API content.
- * Uses existing Hindi fields such as titleHi when available.
+ * Supports manually stored Hindi fields:
+ * titleHi, descriptionHi, headingHi, etc.
  */
 export async function translateContent(
   input,
   target = "hi",
   source = "en"
 ) {
-  if (input == null || target === source) return input;
+  if (input == null || target === source) {
+    return input;
+  }
 
   const texts = [];
-  const references = [];
 
   function collect(value, parentKey = "") {
     if (typeof value === "string") {
-      if (SKIP_KEYS.has(parentKey) || shouldSkipValue(value)) {
-        return { type: "value", value };
+      if (
+        SKIP_KEYS.has(parentKey) ||
+        shouldSkipValue(value)
+      ) {
+        return {
+          type: "value",
+          value,
+        };
       }
 
       const index = texts.length;
+
       texts.push(value);
 
-      return { type: "text", index, original: value };
+      return {
+        type: "text",
+        index,
+        original: value,
+      };
     }
 
     if (Array.isArray(value)) {
       return {
         type: "array",
-        items: value.map((item) => collect(item, parentKey)),
+        items: value.map((item) =>
+          collect(item, parentKey)
+        ),
       };
     }
 
@@ -180,14 +257,21 @@ export async function translateContent(
       const entries = [];
 
       for (const [key, item] of Object.entries(value)) {
-        // Preserve IDs, image paths, URLs and Hindi source fields.
+        // Preserve IDs, media, URLs and sensitive fields.
         if (
           SKIP_KEYS.has(key) ||
           key.endsWith("Hi") ||
           key.endsWith("Url") ||
           key.endsWith("Image")
         ) {
-          entries.push([key, { type: "value", value: item }]);
+          entries.push([
+            key,
+            {
+              type: "value",
+              value: item,
+            },
+          ]);
+
           continue;
         }
 
@@ -201,18 +285,31 @@ export async function translateContent(
         ) {
           entries.push([
             key,
-            { type: "value", value: value[hindiKey] },
+            {
+              type: "value",
+              value: value[hindiKey],
+            },
           ]);
+
           continue;
         }
 
-        entries.push([key, collect(item, key)]);
+        entries.push([
+          key,
+          collect(item, key),
+        ]);
       }
 
-      return { type: "object", entries };
+      return {
+        type: "object",
+        entries,
+      };
     }
 
-    return { type: "value", value };
+    return {
+      type: "value",
+      value,
+    };
   }
 
   const tree = collect(input);
@@ -231,7 +328,10 @@ export async function translateContent(
     }
 
     if (node.type === "text") {
-      return translatedTexts[node.index] ?? node.original;
+      return (
+        translatedTexts[node.index] ??
+        node.original
+      );
     }
 
     if (node.type === "array") {
@@ -240,7 +340,10 @@ export async function translateContent(
 
     if (node.type === "object") {
       return Object.fromEntries(
-        node.entries.map(([key, value]) => [key, rebuild(value)])
+        node.entries.map(([key, value]) => [
+          key,
+          rebuild(value),
+        ])
       );
     }
 
@@ -251,8 +354,13 @@ export async function translateContent(
 }
 
 /**
- * Returns translated labels as a map:
- * { "Book Appointment": "अपॉइंटमेंट बुक करें" }
+ * Hook for translating static UI labels.
+ *
+ * Example:
+ * const t = useTranslatedTexts(
+ *   ["Book Appointment", "Our Doctors"],
+ *   language
+ * );
  */
 export function useTranslatedTexts(
   labels = [],
@@ -261,41 +369,59 @@ export function useTranslatedTexts(
 ) {
   const [map, setMap] = useState({});
 
-  // Detect label changes without depending on a newly-created array.
   const labelsKey = JSON.stringify(labels);
 
   useEffect(() => {
     let active = true;
 
-    const currentLabels = JSON.parse(labelsKey || "[]");
+    let currentLabels = [];
+
+    try {
+      currentLabels = JSON.parse(labelsKey || "[]");
+    } catch {
+      currentLabels = [];
+    }
 
     const base = Object.fromEntries(
-      currentLabels.map((label) => [label, label])
+      currentLabels.map((label) => [
+        label,
+        label,
+      ])
     );
 
-    if (target === source || !currentLabels.length) {
-      setMap(base);
+    setMap(base);
+
+    if (
+      target === source ||
+      !currentLabels.length
+    ) {
       return () => {
         active = false;
       };
     }
 
-    setMap(base);
-
-    translateTexts(currentLabels, target, source)
+    translateTexts(
+      currentLabels,
+      target,
+      source
+    )
       .then((translated) => {
         if (!active) return;
 
         const next = {};
 
         currentLabels.forEach((label, index) => {
-          next[label] = translated[index] ?? label;
+          next[label] =
+            translated[index] ?? label;
         });
 
         setMap(next);
       })
       .catch((error) => {
-        console.error("UI translation failed:", error);
+        console.error(
+          "UI translation failed:",
+          error
+        );
       });
 
     return () => {

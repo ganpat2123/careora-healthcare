@@ -10,6 +10,34 @@ import "./GoogleTranslate.css";
 
 const translationCache = new Map();
 
+const MAX_CACHE_SIZE = 5000;
+const BATCH_SIZE = 40;
+
+const TRANSLATABLE_ATTRIBUTES = [
+  "placeholder",
+  "title",
+  "aria-label",
+  "alt",
+];
+
+const SKIP_SELECTOR = [
+  "script",
+  "style",
+  "noscript",
+  "code",
+  "pre",
+  "svg",
+  "textarea",
+  "input",
+  "select",
+  "option",
+  "[contenteditable='true']",
+  ".notranslate",
+  "[translate='no']",
+  "[data-no-translate]",
+  ".google-language-control",
+].join(",");
+
 const getSavedLanguage = () => {
   try {
     return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "hi"
@@ -21,46 +49,100 @@ const getSavedLanguage = () => {
 };
 
 const shouldSkip = (value) => {
-  const text = String(value || "").trim();
+  if (typeof value !== "string") return true;
+
+  const text = value.trim();
 
   if (!text || text.length < 2) return true;
+
   if (/^[\d\s+\-().,:/%₹$]+$/.test(text)) return true;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
-  if (/^https?:\/\//i.test(text)) return true;
+  if (/^(https?:\/\/|data:|blob:)/i.test(text)) return true;
   if (/^[a-f0-9]{24}$/i.test(text)) return true;
+  if (/^\/[a-z0-9\-_/]*$/i.test(text)) return true;
 
   return false;
 };
 
+const getCacheKey = (text, language) =>
+  `${language}:${text.trim()}`;
+
+function saveCache(key, value) {
+  if (translationCache.size >= MAX_CACHE_SIZE) {
+    const oldestKey = translationCache.keys().next().value;
+    if (oldestKey) translationCache.delete(oldestKey);
+  }
+
+  translationCache.set(key, value);
+}
+
 function GoogleTranslate({ engineOnly = false }) {
   const { i18n } = useTranslation();
+
   const [language, setLanguage] = useState(getSavedLanguage);
+
   const languageRef = useRef(language);
 
   useEffect(() => {
     let observer;
     let scanTimer;
-    let batchTimer;
     let running = false;
+    let generation = 0;
 
-    const originalTexts = new WeakMap();
-    const pendingNodes = new Set();
+    // Keep original and translated values so English can be restored.
+    const textRecords = new Map();
+    const attributeRecords = new Map();
+
+    const pendingItems = new Map();
 
     const getOriginalText = (node) => {
       const current = node.nodeValue || "";
-      const record = originalTexts.get(node);
+      const record = textRecords.get(node);
 
       if (record && current === record.translated) {
         return record.original;
       }
 
       if (record && current !== record.translated) {
-        originalTexts.set(node, {
+        textRecords.set(node, {
           original: current,
           translated: "",
         });
       } else if (!record) {
-        originalTexts.set(node, {
+        textRecords.set(node, {
+          original: current,
+          translated: "",
+        });
+      }
+
+      return current;
+    };
+
+    const getOriginalAttribute = (element, attribute) => {
+      const current = element.getAttribute(attribute);
+
+      if (current === null) return "";
+
+      let records = attributeRecords.get(element);
+
+      if (!records) {
+        records = new Map();
+        attributeRecords.set(element, records);
+      }
+
+      const record = records.get(attribute);
+
+      if (record && current === record.translated) {
+        return record.original;
+      }
+
+      if (record && current !== record.translated) {
+        records.set(attribute, {
+          original: current,
+          translated: "",
+        });
+      } else if (!record) {
+        records.set(attribute, {
           original: current,
           translated: "",
         });
@@ -73,30 +155,73 @@ function GoogleTranslate({ engineOnly = false }) {
       const parent = node.parentElement;
 
       if (!parent || !parent.isConnected) return false;
-
-      if (
-        parent.closest(
-          [
-            "script",
-            "style",
-            "noscript",
-            "code",
-            "pre",
-            "svg",
-            "textarea",
-            "input",
-            "[contenteditable='true']",
-            ".notranslate",
-            "[translate='no']",
-            "[data-no-translate]",
-          ].join(",")
-        )
-      ) {
-        return false;
-      }
+      if (parent.closest(SKIP_SELECTOR)) return false;
 
       return true;
     };
+
+    const addTextNode = (node) => {
+      if (!isAllowedNode(node)) return;
+
+      const original = getOriginalText(node);
+
+      if (shouldSkip(original)) return;
+
+      const record = textRecords.get(node);
+
+      if (record?.translated && node.nodeValue === record.translated) {
+        return;
+      }
+
+      pendingItems.set(node, {
+        type: "text",
+        node,
+        original,
+      });
+    };
+
+    const addAttributes = (element) => {
+      if (!element.isConnected) return;
+      if (element.closest(SKIP_SELECTOR)) return;
+
+      TRANSLATABLE_ATTRIBUTES.forEach((attribute) => {
+        if (!element.hasAttribute(attribute)) return;
+
+        const original = getOriginalAttribute(element, attribute);
+
+        if (shouldSkip(original)) return;
+
+        const record = attributeRecords
+          .get(element)
+          ?.get(attribute);
+
+        if (record?.translated &&
+          element.getAttribute(attribute) === record.translated) {
+          return;
+        }
+
+        const key = `${attribute}:${original}`;
+
+        pendingItems.set(`${element.tagName}:${key}:${elementRecordsId(element)}`, {
+          type: "attribute",
+          element,
+          attribute,
+          original,
+        });
+      });
+    };
+
+    // Assign a stable ID to each element without changing its visible content.
+    const elementIds = new WeakMap();
+    let nextElementId = 1;
+
+    function elementRecordsId(element) {
+      if (!elementIds.has(element)) {
+        elementIds.set(element, nextElementId++);
+      }
+
+      return elementIds.get(element);
+    }
 
     const scanPage = () => {
       if (languageRef.current !== "hi") return;
@@ -109,51 +234,63 @@ function GoogleTranslate({ engineOnly = false }) {
       let node;
 
       while ((node = walker.nextNode())) {
-        if (!isAllowedNode(node)) continue;
-
-        const original = getOriginalText(node);
-
-        if (shouldSkip(original)) continue;
-
-        const record = originalTexts.get(node);
-
-        if (record?.translated && node.nodeValue === record.translated) {
-          continue;
-        }
-
-        pendingNodes.add(node);
+        addTextNode(node);
       }
 
-      scheduleBatch();
+      document.body.querySelectorAll("*").forEach((element) => {
+        addAttributes(element);
+      });
+
+      processPending();
     };
 
     const scheduleScan = () => {
       clearTimeout(scanTimer);
-      scanTimer = setTimeout(scanPage, 150);
+      scanTimer = setTimeout(scanPage, 200);
     };
 
-    const translateBatch = async () => {
+    const processPending = async () => {
       if (running || languageRef.current !== "hi") return;
 
       running = true;
 
+      const currentGeneration = generation;
+
       try {
-        while (pendingNodes.size && languageRef.current === "hi") {
-          const nodes = Array.from(pendingNodes).slice(0, 40);
-
-          nodes.forEach((node) => pendingNodes.delete(node));
-
-          const originals = nodes.map(getOriginalText);
-
-          const uniqueTexts = [
-            ...new Set(originals.filter((text) => !shouldSkip(text))),
-          ];
-
-          const missing = uniqueTexts.filter(
-            (text) => !translationCache.has(text)
+        while (
+          pendingItems.size > 0 &&
+          languageRef.current === "hi" &&
+          currentGeneration === generation
+        ) {
+          const items = Array.from(pendingItems.values()).slice(
+            0,
+            BATCH_SIZE
           );
 
-          if (missing.length) {
+          items.forEach((item) => {
+            for (const [key, value] of pendingItems.entries()) {
+              if (value === item) {
+                pendingItems.delete(key);
+                break;
+              }
+            }
+          });
+
+          const missing = [
+            ...new Set(
+              items
+                .map((item) => item.original)
+                .filter(
+                  (original) =>
+                    !shouldSkip(original) &&
+                    !translationCache.has(
+                      getCacheKey(original, "hi")
+                    )
+                )
+            ),
+          ];
+
+          if (missing.length > 0) {
             try {
               const response = await api.post("/translate", {
                 texts: missing,
@@ -171,10 +308,11 @@ function GoogleTranslate({ engineOnly = false }) {
 
                   if (
                     typeof translated === "string" &&
-                    translated.trim()
+                    translated.trim() &&
+                    translated.trim() !== original.trim()
                   ) {
-                    translationCache.set(
-                      original,
+                    saveCache(
+                      getCacheKey(original, "hi"),
                       translated.trim()
                     );
                   }
@@ -188,64 +326,96 @@ function GoogleTranslate({ engineOnly = false }) {
             }
           }
 
-          nodes.forEach((node, index) => {
-            if (!node.isConnected) return;
-            if (languageRef.current !== "hi") return;
+          if (currentGeneration !== generation) break;
 
-            const original = originals[index];
-            const translated = translationCache.get(original);
+          items.forEach((item) => {
+            const translated = translationCache.get(
+              getCacheKey(item.original, "hi")
+            );
 
             if (!translated) return;
 
-            // Do not overwrite text changed by React in the meantime.
-            if (node.nodeValue !== original) return;
+            if (item.type === "text") {
+              const { node, original } = item;
 
-            originalTexts.set(node, {
-              original,
-              translated,
-            });
+              if (!node.isConnected) return;
+              if (node.nodeValue !== original) return;
 
-            // Change only the text node, never its parent or children.
-            node.nodeValue = translated;
+              textRecords.set(node, {
+                original,
+                translated,
+              });
+
+              node.nodeValue = translated;
+            }
+
+            if (item.type === "attribute") {
+              const { element, attribute, original } = item;
+
+              if (!element.isConnected) return;
+              if (element.getAttribute(attribute) !== original) return;
+
+              let records = attributeRecords.get(element);
+
+              if (!records) {
+                records = new Map();
+                attributeRecords.set(element, records);
+              }
+
+              records.set(attribute, {
+                original,
+                translated,
+              });
+
+              element.setAttribute(attribute, translated);
+            }
           });
         }
       } finally {
         running = false;
 
-        if (pendingNodes.size && languageRef.current === "hi") {
-          scheduleBatch();
+        if (
+          pendingItems.size > 0 &&
+          languageRef.current === "hi"
+        ) {
+          scheduleScan();
         }
       }
-    };
-
-    const scheduleBatch = () => {
-      clearTimeout(batchTimer);
-      batchTimer = setTimeout(translateBatch, 100);
     };
 
     const restoreEnglish = () => {
-      pendingNodes.clear();
+      pendingItems.clear();
 
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT
-      );
-
-      let node;
-
-      while ((node = walker.nextNode())) {
-        const record = originalTexts.get(node);
-
-        if (record && node.nodeValue === record.translated) {
+      textRecords.forEach((record, node) => {
+        if (
+          node.isConnected &&
+          record.translated &&
+          node.nodeValue === record.translated
+        ) {
           node.nodeValue = record.original;
         }
-      }
+      });
+
+      attributeRecords.forEach((records, element) => {
+        if (!element.isConnected) return;
+
+        records.forEach((record, attribute) => {
+          if (
+            record.translated &&
+            element.getAttribute(attribute) === record.translated
+          ) {
+            element.setAttribute(attribute, record.original);
+          }
+        });
+      });
     };
 
     const applyLanguage = (selected) => {
       const safeLanguage = selected === "hi" ? "hi" : "en";
 
+      generation++;
       languageRef.current = safeLanguage;
+
       setLanguage(safeLanguage);
       applyDocumentLanguage(safeLanguage);
 
@@ -266,8 +436,53 @@ function GoogleTranslate({ engineOnly = false }) {
       }
     };
 
-    observer = new MutationObserver(() => {
-      if (languageRef.current === "hi") {
+    observer = new MutationObserver((mutations) => {
+      if (languageRef.current !== "hi") return;
+
+      let shouldScan = false;
+
+      mutations.forEach((mutation) => {
+        if (mutation.type === "childList") {
+          shouldScan = true;
+
+          mutation.addedNodes.forEach((addedNode) => {
+            if (addedNode.nodeType === Node.TEXT_NODE) {
+              addTextNode(addedNode);
+            }
+
+            if (addedNode.nodeType === Node.ELEMENT_NODE) {
+              const walker = document.createTreeWalker(
+                addedNode,
+                NodeFilter.SHOW_TEXT
+              );
+
+              let child;
+
+              while ((child = walker.nextNode())) {
+                addTextNode(child);
+              }
+
+              addAttributes(addedNode);
+
+              addedNode.querySelectorAll("*").forEach((element) => {
+                addAttributes(element);
+              });
+            }
+          });
+        }
+
+        if (mutation.type === "characterData") {
+          shouldScan = true;
+          addTextNode(mutation.target);
+        }
+
+        if (mutation.type === "attributes") {
+          shouldScan = true;
+          addAttributes(mutation.target);
+        }
+      });
+
+      if (shouldScan) {
         scheduleScan();
       }
     });
@@ -276,6 +491,8 @@ function GoogleTranslate({ engineOnly = false }) {
       childList: true,
       subtree: true,
       characterData: true,
+      attributes: true,
+      attributeFilter: TRANSLATABLE_ATTRIBUTES,
     });
 
     window.addEventListener(
@@ -288,9 +505,11 @@ function GoogleTranslate({ engineOnly = false }) {
     applyLanguage(getSavedLanguage());
 
     return () => {
+      generation++;
+
       observer?.disconnect();
+
       clearTimeout(scanTimer);
-      clearTimeout(batchTimer);
 
       window.removeEventListener(
         "bundelkhand:language-change",
@@ -304,13 +523,13 @@ function GoogleTranslate({ engineOnly = false }) {
   const handleChange = async (event) => {
     const selected = event.target.value === "hi" ? "hi" : "en";
 
-    setLanguage(selected);
     languageRef.current = selected;
+    setLanguage(selected);
 
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, selected);
     } catch {
-      // Browser storage may be unavailable.
+      // Storage may be unavailable.
     }
 
     applyDocumentLanguage(selected);
@@ -318,7 +537,7 @@ function GoogleTranslate({ engineOnly = false }) {
     try {
       await i18n.changeLanguage(selected);
     } catch (error) {
-      console.error("Language preference update failed:", error);
+      console.error("Language update failed:", error);
     }
 
     window.dispatchEvent(
@@ -331,7 +550,10 @@ function GoogleTranslate({ engineOnly = false }) {
   if (engineOnly) return null;
 
   return (
-    <div className="google-language-control notranslate" translate="no">
+    <div
+      className="google-language-control notranslate"
+      translate="no"
+    >
       <select
         aria-label="Select website language"
         value={language}
