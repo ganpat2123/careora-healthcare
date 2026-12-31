@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   FaArrowRight,
@@ -15,6 +16,7 @@ import {
 import { getSiteSettings } from "../services/siteSettingsService.js";
 
 function SiteFooter() {
+  const { t } = useTranslation();
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
   const [settings, setSettings] = useState(null);
@@ -110,7 +112,7 @@ function SiteFooter() {
           </div>
 
           <div className="footer-column" data-reveal>
-            <h2>Navigate</h2>
+            <h2>{t("Navigate")}</h2>
             <Link to="/about">About the Hospital</Link>
             <Link to="/services">Services</Link>
             <Link to="/specialities">Specialities</Link>
@@ -119,7 +121,7 @@ function SiteFooter() {
           </div>
 
           <div className="footer-column" data-reveal>
-            <h2>Find your way</h2>
+            <h2>{t("Find your way")}</h2>
             <Link to="/doctors">Find a doctor</Link>
             <Link to="/how-it-works">How it works</Link>
             <Link to="/faq">FAQs</Link>
@@ -128,7 +130,7 @@ function SiteFooter() {
           </div>
 
           <div className="footer-contact" data-reveal>
-            <h2>Contact & support</h2>
+            <h2>{t("Contact & support")}</h2>
 
             <div className="footer-contact-list">
               {settings?.phone && (
@@ -167,7 +169,7 @@ function SiteFooter() {
           </div>
 
           <div className="footer-newsletter" data-reveal>
-            <h2>A note from Bundelkhand Hospital.</h2>
+            <h2>{t("A note from Bundelkhand Hospital.")}</h2>
 
             <p>
               Hospital updates and useful health information for our community.
