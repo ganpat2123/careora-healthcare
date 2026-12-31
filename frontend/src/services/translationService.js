@@ -397,12 +397,11 @@ export function useTranslatedTexts(
       currentLabels = [];
     }
 
-    const base = Object.fromEntries(
-      currentLabels.map((label) => [
-        label,
-        label,
-      ])
-    );
+    const base = {};
+    currentLabels.forEach((label, index) => {
+      base[label] = label;
+      base[index] = label;
+    });
 
     setMap(base);
 
@@ -426,8 +425,9 @@ export function useTranslatedTexts(
         const next = {};
 
         currentLabels.forEach((label, index) => {
-          next[label] =
-            translated[index] ?? label;
+          const val = translated[index] ?? label;
+          next[label] = val;
+          next[index] = val;
         });
 
         setMap(next);

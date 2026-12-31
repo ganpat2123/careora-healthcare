@@ -144,6 +144,12 @@ export const getClinicianPage = async (req, res, next) => {
       "eye care": "https://images.unsplash.com/photo-1511174511562-5f7f18b874f8",
       "general medicine": "https://images.unsplash.com/photo-1666214280557-f1b5022eb634",
       "primary care": "https://images.unsplash.com/photo-1666214280557-f1b5022eb634",
+      gastroenterologist: "https://images.unsplash.com/photo-1579684385127-1ef15d508118",
+      gastroenterology: "https://images.unsplash.com/photo-1579684385127-1ef15d508118",
+      gynaecologist: "https://images.unsplash.com/photo-1551076805-e1869033e561",
+      gynecologist: "https://images.unsplash.com/photo-1551076805-e1869033e561",
+      gynaecology: "https://images.unsplash.com/photo-1551076805-e1869033e561",
+      gynecology: "https://images.unsplash.com/photo-1551076805-e1869033e561",
       diagnostics: "https://images.unsplash.com/photo-1579684385127-1ef15d508118",
       urology: "https://images.unsplash.com/photo-1576091160550-2173dba999ef",
     };
