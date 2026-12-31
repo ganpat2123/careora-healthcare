@@ -3,7 +3,7 @@ import { LANGUAGE_STORAGE_KEY, applyDocumentLanguage } from "../i18n/index.js";
 import "./GoogleTranslate.css";
 
 function GoogleTranslate({ engineOnly = false }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   // Pure react-i18next only — no Google Translate script, cookies, reload, or DOM mutation.
   if (engineOnly) return null;
