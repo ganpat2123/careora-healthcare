@@ -1,6 +1,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { translateContent } from "../services/translationService.js";
+
 import {
   FaArrowRight,
   FaCalendarCheck,
@@ -8,96 +10,171 @@ import {
   FaPhone,
   FaShieldHeart,
   FaStar,
-  FaTruckMedical } from
-"react-icons/fa6";
+  FaTruckMedical
+} from "react-icons/fa6";
 
 import {
   getActiveHeroBanners,
-  resolveBannerImageUrl } from
-"../services/heroBannerService.js";
+  resolveBannerImageUrl
+} from "../services/heroBannerService.js";
 
 const motionKeys = ["x", "y", "rotateX", "rotateY", "scale"];
 
 const CARE_DEPARTMENTS = [
-{
-  id: "cardiology",
-  label: "Cardiology",
-  metric: "68 bpm",
-  badge: "NORMAL SINUS",
-  title: "Cardiology & Heart Care",
-  detail: "24/7 Cath Lab, Echo & Interventional Cardiology",
-  href: "/specialities"
-},
-{
-  id: "emergency",
-  label: "Emergency & ICU",
-  metric: "3 min",
-  badge: "RAPID RESPONSE",
-  title: "24/7 Emergency & Trauma",
-  detail: "Immediate triage, ICU beds & ambulance dispatch",
-  href: "/contact"
-},
-{
-  id: "diagnostics",
-  label: "Diagnostics",
-  metric: "99.6%",
-  badge: "LAB PRECISION",
-  title: "Advanced Diagnostics",
-  detail: "Digital imaging, pathology & same-day reports",
-  href: "/services"
-}];
+  {
+    id: "cardiology",
+    label: "Cardiology",
+    metric: "68 bpm",
+    badge: "NORMAL SINUS",
+    title: "Cardiology & Heart Care",
+    detail: "24/7 Cath Lab, Echo & Interventional Cardiology",
+    href: "/specialities"
+  },
+  {
+    id: "emergency",
+    label: "Emergency & ICU",
+    metric: "3 min",
+    badge: "RAPID RESPONSE",
+    title: "24/7 Emergency & Trauma",
+    detail: "Immediate triage, ICU beds & ambulance dispatch",
+    href: "/contact"
+  },
+  {
+    id: "diagnostics",
+    label: "Diagnostics",
+    metric: "99.6%",
+    badge: "LAB PRECISION",
+    title: "Advanced Diagnostics",
+    detail: "Digital imaging, pathology & same-day reports",
+    href: "/services"
+  }
+];
 
+/**
+ * Translates API content when Hindi is selected.
+ * English content is returned unchanged.
+ * Original content is used as a fallback if translation fails.
+ */
+function useLocalizedContent(originalContent) {
+  const { i18n } = useTranslation();
 
-function HeroSection({ content, onBookAppointment, priorityCare }) {
+  const language =
+    i18n.resolvedLanguage || i18n.language || "en";
+
+  const [localizedContent, setLocalizedContent] = useState(
+    originalContent
+  );
+
+  useEffect(() => {
+    let isActive = true;
+
+    setLocalizedContent(originalContent);
+
+    if (!originalContent || !language.startsWith("hi")) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    Promise.resolve(
+      translateContent(originalContent, "hi", "en")
+    )
+      .then((translatedContent) => {
+        if (isActive && translatedContent) {
+          setLocalizedContent(translatedContent);
+        }
+      })
+      .catch((error) => {
+        console.error("Hero content translation failed:", error);
+
+        if (isActive) {
+          setLocalizedContent(originalContent);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [originalContent, language]);
+
+  return localizedContent || originalContent;
+}
+
+function HeroSection({
+  content: originalContent,
+  onBookAppointment,
+  priorityCare: originalPriorityCare
+}) {
   const { t } = useTranslation();
+
+  // Translate dynamic API content.
+  const content = useLocalizedContent(originalContent);
+
   const [activeBanner, setActiveBanner] = useState(null);
-  const [activeDept, setActiveDept] = useState(CARE_DEPARTMENTS[0]);
+  const localizedBanner = useLocalizedContent(activeBanner);
+
+  const priorityCare = useLocalizedContent(originalPriorityCare);
+
+  // Translate the static department content as well.
+  const localizedDepartments = useLocalizedContent(CARE_DEPARTMENTS);
+
+  const [activeDeptId, setActiveDeptId] = useState(
+    CARE_DEPARTMENTS[0].id
+  );
+
+  const activeDept =
+    localizedDepartments?.find(
+      (department) => department.id === activeDeptId
+    ) || localizedDepartments?.[0] || CARE_DEPARTMENTS[0];
 
   const heroRef = useRef(null);
   const visualRef = useRef(null);
   const doctorLayersRef = useRef([]);
 
+  // Load active banner from backend.
   useEffect(() => {
     let active = true;
 
-    getActiveHeroBanners().
-    then((banners) => {
-      if (active && Array.isArray(banners) && banners.length > 0) {
-        setActiveBanner(banners[0]);
-      }
-    }).
-    catch((error) => {
-      console.error("Hero banner loading failed:", error);
-    });
+    getActiveHeroBanners()
+      .then((banners) => {
+        if (active && Array.isArray(banners) && banners.length > 0) {
+          setActiveBanner(banners[0]);
+        }
+      })
+      .catch((error) => {
+        console.error("Hero banner loading failed:", error);
+      });
 
     return () => {
       active = false;
     };
   }, []);
 
+  // Use banner doctor images when available.
   const heroDoctors = useMemo(() => {
-    const doctors = Array.isArray(content?.doctors) ?
-    content.doctors :
-    [];
+    const doctors = Array.isArray(content?.doctors)
+      ? content.doctors
+      : [];
 
     const bannerDoctorImages = [
-    activeBanner?.doctorImage1Url,
-    activeBanner?.doctorImage2Url,
-    activeBanner?.doctorImage3Url];
-
+      activeBanner?.doctorImage1Url,
+      activeBanner?.doctorImage2Url,
+      activeBanner?.doctorImage3Url
+    ];
 
     return doctors.map((doctor, index) => {
       const selectedImage = bannerDoctorImages[index];
 
       return {
         ...doctor,
-        src: selectedImage ?
-        resolveBannerImageUrl(selectedImage) :
-        doctor.src
+        src: selectedImage
+          ? resolveBannerImageUrl(selectedImage)
+          : doctor.src
       };
     });
   }, [content?.doctors, activeBanner]);
 
+  // Parallax and pointer animation.
   useEffect(() => {
     const hero = heroRef.current;
     const visual = visualRef.current;
@@ -171,8 +248,8 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
     const animatePointer = () => {
       motionKeys.forEach((key) => {
         velocity[key] =
-        (velocity[key] + (target[key] - current[key]) * 0.16) *
-        0.72;
+          (velocity[key] + (target[key] - current[key]) * 0.16) *
+          0.72;
 
         current[key] += velocity[key];
       });
@@ -221,16 +298,16 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
       );
 
       const settled =
-      Math.abs(target.x - current.x) < 0.02 &&
-      Math.abs(target.y - current.y) < 0.02 &&
-      Math.abs(target.rotateX - current.rotateX) < 0.02 &&
-      Math.abs(target.rotateY - current.rotateY) < 0.02 &&
-      Math.abs(target.scale - current.scale) < 0.0002 &&
-      Math.abs(velocity.x) < 0.02 &&
-      Math.abs(velocity.y) < 0.02 &&
-      Math.abs(velocity.rotateX) < 0.02 &&
-      Math.abs(velocity.rotateY) < 0.02 &&
-      Math.abs(velocity.scale) < 0.0002;
+        Math.abs(target.x - current.x) < 0.02 &&
+        Math.abs(target.y - current.y) < 0.02 &&
+        Math.abs(target.rotateX - current.rotateX) < 0.02 &&
+        Math.abs(target.rotateY - current.rotateY) < 0.02 &&
+        Math.abs(target.scale - current.scale) < 0.0002 &&
+        Math.abs(velocity.x) < 0.02 &&
+        Math.abs(velocity.y) < 0.02 &&
+        Math.abs(velocity.rotateX) < 0.02 &&
+        Math.abs(velocity.rotateY) < 0.02 &&
+        Math.abs(velocity.scale) < 0.0002;
 
       if (settled) {
         Object.assign(current, target);
@@ -301,24 +378,25 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
     };
   }, [heroDoctors]);
 
-  const backgroundImage = activeBanner?.imageUrl ?
-  resolveBannerImageUrl(activeBanner.imageUrl) :
-  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85";
+  const backgroundImage = activeBanner?.imageUrl
+    ? resolveBannerImageUrl(activeBanner.imageUrl)
+    : "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85";
 
+  // These values are already translated by useLocalizedContent.
   const eyebrowText =
-  activeBanner?.subheading || content?.eyebrow;
+    localizedBanner?.subheading || content?.eyebrow;
 
   const descriptionText =
-  activeBanner?.description || content?.description;
+    localizedBanner?.description || content?.description;
 
   const primaryBtnText =
-  activeBanner?.buttonText || content?.primaryButtonLabel;
+    localizedBanner?.buttonText || content?.primaryButtonLabel;
 
   const heartCareTitle =
-  priorityCare?.title || "Cardiology & Heart Care";
+    priorityCare?.title || "Cardiology & Heart Care";
 
   const heartCareDetail =
-  priorityCare?.detail || "Explore our heart care services";
+    priorityCare?.detail || "Explore our heart care services";
 
   const handlePrimaryAction = () => {
     const url = activeBanner?.buttonUrl?.trim();
@@ -338,18 +416,18 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
     window.location.assign(url);
   };
 
-  const formattedHeading = activeBanner?.heading ?
-  activeBanner.heading.
-  replace(/Exceptional\s*/i, "Exceptional\n").
-  replace(/Healthcare\.\s*/i, "Healthcare.\n").
-  replace(/Compassionate\s*/i, "Compassionate\n") :
-  "";
-
+  // Rotate the featured department.
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveDept((current) => {
-        const idx = CARE_DEPARTMENTS.findIndex((d) => d.id === current.id);
-        return CARE_DEPARTMENTS[(idx + 1) % CARE_DEPARTMENTS.length];
+      setActiveDeptId((currentId) => {
+        const currentIndex = CARE_DEPARTMENTS.findIndex(
+          (department) => department.id === currentId
+        );
+
+        const nextIndex =
+          (currentIndex + 1) % CARE_DEPARTMENTS.length;
+
+        return CARE_DEPARTMENTS[nextIndex].id;
       });
     }, 4000);
 
@@ -357,7 +435,11 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
   }, []);
 
   return (
-    <section className="hero-section hero-cardiac-ref" id="home" ref={heroRef}>
+    <section
+      className="hero-section hero-cardiac-ref"
+      id="home"
+      ref={heroRef}
+    >
       <div className="hero-ref-bg-left" aria-hidden="true">
         <img
           src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1000&q=80"
@@ -369,26 +451,30 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
         <div className="hero-copy hero-ref-copy">
           <div className="hero-ref-badge">
             <FaHeartPulse aria-hidden="true" />
-            <span>{t(eyebrowText || "WORLD-CLASS CARDIAC CARE")}</span>
+            <span>
+              {eyebrowText || t("WORLD-CLASS CARDIAC CARE")}
+            </span>
           </div>
 
           <h1 className="hero-main-heading hero-ref-title">
-            {activeBanner?.heading ?
-            t(activeBanner.heading, { defaultValue: formattedHeading }) :
-
-            <>
-                {t(content?.titleLineOne || "Your Heart Deserves")}
+            {localizedBanner?.heading ? (
+              localizedBanner.heading
+            ) : (
+              <>
+                {content?.titleLineOne || t("Your Heart Deserves")}
                 <br />
-                <span>{t(content?.titleAccent || "Expert Care")}</span>
+                <span>
+                  {content?.titleAccent || t("Expert Care")}
+                </span>
               </>
-            }
+            )}
           </h1>
 
           <p className="hero-description hero-ref-desc">
-            {t(
-              descriptionText ||
-              "Advanced heart treatments, experienced cardiologists and compassionate care – all under one roof."
-            )}
+            {descriptionText ||
+              t(
+                "Advanced heart treatments, experienced cardiologists and compassionate care – all under one roof."
+              )}
           </p>
 
           <div className="hero-actions hero-ref-actions">
@@ -398,16 +484,22 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               onClick={handlePrimaryAction}
             >
               <FaCalendarCheck aria-hidden="true" />
-              {t(primaryBtnText || "Book Appointment")}
+              {primaryBtnText || t("Book Appointment")}
               <FaArrowRight aria-hidden="true" />
             </button>
 
             <a
               className="hero-find-link hero-ref-cta-outline"
-              href={activeBanner?.secondaryButtonUrl || content?.secondaryButtonHref || "/contact"}
+              href={
+                activeBanner?.secondaryButtonUrl ||
+                content?.secondaryButtonHref ||
+                "/contact"
+              }
             >
               <FaPhone aria-hidden="true" />
-              {t(activeBanner?.secondaryButtonText || content?.secondaryButtonLabel || "Emergency Call")}
+              {localizedBanner?.secondaryButtonText ||
+                content?.secondaryButtonLabel ||
+                t("Emergency Call")}
             </a>
           </div>
 
@@ -416,20 +508,29 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               <FaShieldHeart aria-hidden="true" />
               <span>
                 <small>{t("Trusted by")}</small>
-                <strong>{t(activeBanner?.trustPatients || "50,000+ Patients")}</strong>
+                <strong>
+                  {localizedBanner?.trustPatients ||
+                    t("50,000+ Patients")}
+                </strong>
               </span>
             </span>
+
             <span>
               <FaStar aria-hidden="true" />
               <span>
-                <strong>{activeBanner?.trustRating || "4.8/5"}</strong>
+                <strong>
+                  {activeBanner?.trustRating || "4.8/5"}
+                </strong>
                 <small>{t("Patient Rating")}</small>
               </span>
             </span>
+
             <span>
               <FaTruckMedical aria-hidden="true" />
               <span>
-                <strong>{activeBanner?.trustEmergency || "24/7"}</strong>
+                <strong>
+                  {activeBanner?.trustEmergency || "24/7"}
+                </strong>
                 <small>{t("Emergency Care")}</small>
               </span>
             </span>
@@ -445,14 +546,18 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
             <img
               className="hero-ref-doctor-img"
               src={backgroundImage}
-              alt={content?.backgroundImageAlt || "Cardiologist caring for heart health"}
+              alt={
+                content?.backgroundImageAlt ||
+                t("Cardiologist caring for heart health")
+              }
               fetchPriority="high"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src =
-                "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85";
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src =
+                  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85";
               }}
             />
+
             <div className="hero-ref-ecg-overlay" aria-hidden="true">
               <svg viewBox="0 0 420 110" fill="none">
                 <path
@@ -463,6 +568,7 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
                   strokeLinejoin="round"
                 />
               </svg>
+
               <div className="hero-ref-heart-glow">
                 <FaHeartPulse />
               </div>
@@ -472,54 +578,74 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
           <a
             className="hero-priority-care hero-ref-unit-pill"
             href={activeDept.href}
-            aria-label={`Explore ${activeDept.title}`}
+            aria-label={`${t("Explore")} ${activeDept.title}`}
           >
             <span className="hero-priority-icon">
               <FaHeartPulse aria-hidden="true" />
             </span>
+
             <span>
-              <strong>{t(activeDept.title || heartCareTitle)}</strong>
-              <small>{t(activeDept.detail || heartCareDetail)}</small>
+              <strong>
+                {activeDept.title || heartCareTitle}
+              </strong>
+              <small>
+                {activeDept.detail || heartCareDetail}
+              </small>
             </span>
-            <FaArrowRight className="hero-priority-arrow" aria-hidden="true" />
+
+            <FaArrowRight
+              className="hero-priority-arrow"
+              aria-hidden="true"
+            />
           </a>
         </figure>
       </div>
 
-      <div className="hero-ref-dots" role="tablist" aria-label={t("Hero slides")}>
-        {CARE_DEPARTMENTS.map((dept) =>
-        <button
-          key={dept.id}
-          type="button"
-          role="tab"
-          aria-selected={activeDept.id === dept.id}
-          aria-label={dept.label}
-          className={`hero-ref-dot ${activeDept.id === dept.id ? "is-active" : ""}`}
-          onClick={() => setActiveDept(dept)}
-        />
-        )}
+      <div
+        className="hero-ref-dots"
+        role="tablist"
+        aria-label={t("Hero slides")}
+      >
+        {localizedDepartments.map((department) => (
+          <button
+            key={department.id}
+            type="button"
+            role="tab"
+            aria-selected={activeDeptId === department.id}
+            aria-label={department.label}
+            className={`hero-ref-dot ${activeDeptId === department.id ? "is-active" : ""
+              }`}
+            onClick={() => setActiveDeptId(department.id)}
+          />
+        ))}
       </div>
 
-      {/* 3-Column Highlight Strip matching Reference */}
+      {/* Three-column highlight strip */}
       <div className="container hero-ref-highlights">
         <div className="hero-ref-hl-card hero-ref-hl-navy">
           <div>
             <h3>
-              {activeBanner?.specialistsTitle ||
-              <>{t("Our Heart")}
-                <span>{t("Specialists")}</span>
+              {localizedBanner?.specialistsTitle || (
+                <>
+                  {t("Our Heart")}
+                  <span>{t("Specialists")}</span>
                 </>
-              }
+              )}
             </h3>
+
             <p>
-              {activeBanner?.specialistsDesc ||
-              "Meet our experienced cardiology & multispeciality team"}
+              {localizedBanner?.specialistsDesc ||
+                t(
+                  "Meet our experienced cardiology & multispeciality team"
+                )}
             </p>
+
             <a
               href={activeBanner?.specialistsBtnUrl || "/doctors"}
               className="hero-ref-hl-btn-red"
             >
-              {activeBanner?.specialistsBtnText || "View All Doctors"}{" "}
+              {localizedBanner?.specialistsBtnText ||
+                t("View All Doctors")}{" "}
               <FaArrowRight aria-hidden="true" />
             </a>
           </div>
@@ -528,21 +654,26 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
         <div className="hero-ref-hl-card hero-ref-hl-tech">
           <div>
             <h3>
-              {activeBanner?.techTitle ||
-              <>{t("Advanced Cardiac")}
-                <span>{t("Technology")}</span>
+              {localizedBanner?.techTitle || (
+                <>
+                  {t("Advanced Cardiac")}
+                  <span>{t("Technology")}</span>
                 </>
-              }
+              )}
             </h3>
+
             <p>
-              {activeBanner?.techDesc ||
-              "State-of-the-art infrastructure for better diagnosis and treatment."}
+              {localizedBanner?.techDesc ||
+                t(
+                  "State-of-the-art infrastructure for better diagnosis and treatment."
+                )}
             </p>
+
             <a
               href={activeBanner?.techBtnUrl || "/services"}
               className="hero-ref-hl-btn-navy"
             >
-              {activeBanner?.techBtnText || "Learn More"}{" "}
+              {localizedBanner?.techBtnText || t("Learn More")}{" "}
               <FaArrowRight aria-hidden="true" />
             </a>
           </div>
@@ -552,10 +683,21 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
           <span className="hero-ref-em-icon">
             <FaTruckMedical aria-hidden="true" />
           </span>
-          <h3>{activeBanner?.emergencyCardTitle || "24/7 Emergency"}</h3>
-          <p>{activeBanner?.emergencyCardDesc || "For Immediate Assistance"}</p>
+
+          <h3>
+            {localizedBanner?.emergencyCardTitle ||
+              t("24/7 Emergency")}
+          </h3>
+
+          <p>
+            {localizedBanner?.emergencyCardDesc ||
+              t("For Immediate Assistance")}
+          </p>
+
           <a
-            href={`tel:${(activeBanner?.emergencyPhone || "+91 98765 43210").replace(/\s+/g, "")}`}
+            href={`tel:${(
+              activeBanner?.emergencyPhone || "+91 98765 43210"
+            ).replace(/\s+/g, "")}`}
             className="hero-ref-hl-btn-red"
           >
             <FaPhone aria-hidden="true" />{" "}
@@ -563,8 +705,8 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
           </a>
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 }
 
 export default HeroSection;
