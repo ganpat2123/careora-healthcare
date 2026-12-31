@@ -8,7 +8,7 @@ function GoogleTranslate({ engineOnly = false }) {
   // Pure react-i18next only — no Google Translate script, cookies, reload, or DOM mutation.
   if (engineOnly) return null;
 
-  const language = i18n.language === "hi" ? "hi" : "en";
+  const language = (i18n.resolvedLanguage || i18n.language || "en").startsWith("hi") ? "hi" : "en";
 
   const handleChange = async (event) => {
     const selected = event.target.value === "hi" ? "hi" : "en";
