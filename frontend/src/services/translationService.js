@@ -143,65 +143,32 @@ export async function translateTexts(
       start + MAX_BATCH_SIZE
     );
 
-    // Fast path: translate directly via free JSON endpoint in parallel (no backend timeout delay)
-    const CONCURRENCY = 10;
-    for (let i = 0; i < batch.length; i += CONCURRENCY) {
-      const chunk = batch.slice(i, i + CONCURRENCY);
-      await Promise.all(
-        chunk.map(async (original) => {
-          try {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(
-              source
-            )}&tl=${encodeURIComponent(target)}&dt=t&q=${encodeURIComponent(original)}`;
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (Array.isArray(data?.[0])) {
-              const joined = data[0]
-                .map((part) => (Array.isArray(part) ? part[0] || "" : ""))
-                .join("")
-                .trim();
-              if (joined && joined.toLowerCase() !== original.trim().toLowerCase()) {
-                setCache(getCacheKey(original, target, source), joined);
-              }
-            }
-          } catch {
-            // Fall through to backend API if direct fetch fails
+    // Call backend /api/translate (server-side, zero browser CORS errors)
+    try {
+      const response = await api.post("/translate", {
+        texts: batch,
+        target,
+        source,
+      });
+
+      const translations =
+        response?.data?.translations ||
+        response?.data?.data?.translations;
+
+      if (Array.isArray(translations)) {
+        batch.forEach((original, index) => {
+          const translated = translations[index];
+          if (
+            typeof translated === "string" &&
+            translated.trim() &&
+            translated.trim().toLowerCase() !== original.trim().toLowerCase()
+          ) {
+            setCache(getCacheKey(original, target, source), translated.trim());
           }
-        })
-      );
-    }
-
-    // Fallback: backend API only for anything still missing
-    const stillMissing = batch.filter(
-      (original) => !CLIENT_CACHE.has(getCacheKey(original, target, source))
-    );
-
-    if (stillMissing.length > 0) {
-      try {
-        const response = await api.post("/translate", {
-          texts: stillMissing,
-          target,
-          source,
         });
-        const translations =
-          response?.data?.translations ||
-          response?.data?.data?.translations;
-        if (Array.isArray(translations)) {
-          stillMissing.forEach((original, index) => {
-            const translated = translations[index];
-            if (
-              typeof translated === "string" &&
-              translated.trim() &&
-              translated.trim().toLowerCase() !== original.trim().toLowerCase()
-            ) {
-              setCache(getCacheKey(original, target, source), translated.trim());
-            }
-          });
-        }
-      } catch {
-        // Keep original English on network failure
       }
+    } catch {
+      // Keep original English gracefully if backend translation is unavailable
     }
   }
 
