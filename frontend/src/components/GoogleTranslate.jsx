@@ -16,11 +16,20 @@ const getLanguage = () => {
 function setGoogTransCookie(lang) {
   const value = lang === "hi" ? "/en/hi" : "/en/en";
   const host = window.location.hostname;
-  document.cookie = `googtrans=${value}; path=/`;
+  document.cookie = `googtrans=${value}; path=/; SameSite=Lax`;
   if (host && host !== "localhost" && host !== "127.0.0.1") {
-    document.cookie = `googtrans=${value}; path=/; domain=.${host}`;
-    document.cookie = `googtrans=${value}; path=/; domain=${host}`;
+    document.cookie = `googtrans=${value}; path=/; domain=.${host}; SameSite=Lax`;
+    document.cookie = `googtrans=${value}; path=/; domain=${host}; SameSite=Lax`;
   }
+}
+
+function triggerCombo(lang) {
+  const combo = document.querySelector(`#${CONTAINER_ID} select.goog-te-combo`);
+  if (!combo) return false;
+  const targetValue = lang === "hi" ? "hi" : "en";
+  combo.value = targetValue;
+  combo.dispatchEvent(new Event("change", { bubbles: true }));
+  return true;
 }
 
 function TranslationEngine() {
@@ -33,13 +42,23 @@ function TranslationEngine() {
       container = document.createElement("div");
       container.id = CONTAINER_ID;
       container.style.position = "fixed";
-      container.style.left = "-10000px";
+      container.style.left = "-9999px";
       container.style.top = "0";
-      container.style.width = "1px";
-      container.style.height = "1px";
-      container.style.overflow = "hidden";
+      container.style.opacity = "0";
+      container.style.pointerEvents = "none";
       document.body.appendChild(container);
     }
+
+    const applyLanguage = (targetLang) => {
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts += 1;
+        const ok = triggerCombo(targetLang);
+        if (ok || attempts >= 20) {
+          clearInterval(timer);
+        }
+      }, 300);
+    };
 
     window.googleTranslateElementInit = () => {
       if (
@@ -60,17 +79,7 @@ function TranslationEngine() {
       container.dataset.initialized = "true";
 
       if (getLanguage() === "hi") {
-        [300, 900, 1800].forEach((delay) => {
-          setTimeout(() => {
-            const combo = document.querySelector(
-              `#${CONTAINER_ID} select.goog-te-combo`
-            );
-            if (combo && combo.value !== "hi") {
-              combo.value = "hi";
-              combo.dispatchEvent(new Event("change", { bubbles: true }));
-            }
-          }, delay);
-        });
+        applyLanguage("hi");
       }
     };
 
@@ -106,7 +115,12 @@ function GoogleTranslate({ engineOnly = false }) {
 
     setLanguage(selected);
     setGoogTransCookie(selected);
-    window.location.reload();
+    triggerCombo(selected);
+
+    // Reload cleanly so Google Translate translates the full page without React DOM conflicts
+    setTimeout(() => {
+      window.location.reload();
+    }, 150);
   };
 
   return (
