@@ -1,70 +1,43 @@
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { LANGUAGE_STORAGE_KEY } from "../i18n/index.js";
+
+import { useEffect, useState } from "react";
 import "./GoogleTranslate.css";
 
-const CONTAINER_ID = "google_translate_element";
 const SCRIPT_ID = "google-translate-script";
-
-function setGoogleTranslateCookie(language) {
-  const hostname = window.location.hostname;
-
-  if (language === "en") {
-    document.cookie =
-      "googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-    document.cookie =
-      `googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${hostname}`;
-    document.cookie =
-      `googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.${hostname}`;
-    return;
-  }
-
-  document.cookie = "googtrans=/en/hi;path=/";
-  document.cookie = `googtrans=/en/hi;path=/;domain=${hostname}`;
-}
-
-function getOrCreateDetachedContainer() {
-  let element = document.getElementById(CONTAINER_ID);
-
-  if (!element) {
-    element = document.createElement("div");
-    element.id = CONTAINER_ID;
-    element.className = "google-translate-hidden notranslate";
-    element.setAttribute("aria-hidden", "true");
-    element.setAttribute("translate", "no");
-    document.body.appendChild(element);
-  }
-
-  return element;
-}
-
-function initGoogleTranslate() {
-  if (!window.google?.translate?.TranslateElement) return;
-
-  const element = getOrCreateDetachedContainer();
-  if (element.dataset.initialized === "true") return;
-
-  element.dataset.initialized = "true";
-
-  new window.google.translate.TranslateElement(
-    {
-      pageLanguage: "en",
-      includedLanguages: "en,hi",
-      autoDisplay: false,
-      multilanguagePage: true,
-    },
-    CONTAINER_ID
-  );
-}
+const CONTAINER_ID = "google-translate-detached";
 
 function GoogleTranslate() {
-  const { i18n, t } = useTranslation();
-  const language =
-    i18n.resolvedLanguage === "hi" || i18n.language === "hi" ? "hi" : "en";
+  const [language, setLanguage] = useState("en");
 
   useEffect(() => {
-    getOrCreateDetachedContainer();
-    window.googleTranslateElementInit = initGoogleTranslate;
+    const saved = localStorage.getItem("bundelkhand-language");
+    setLanguage(saved === "hi" ? "hi" : "en");
+
+    let container = document.getElementById(CONTAINER_ID);
+
+    if (!container) {
+      container = document.createElement("div");
+      container.id = CONTAINER_ID;
+      container.style.display = "none";
+      document.body.appendChild(container);
+    }
+
+    window.googleTranslateElementInit = () => {
+      if (
+        window.google?.translate?.TranslateElement &&
+        !container.dataset.initialized
+      ) {
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "en",
+            includedLanguages: "en,hi",
+            autoDisplay: false,
+          },
+          CONTAINER_ID
+        );
+
+        container.dataset.initialized = "true";
+      }
+    };
 
     if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement("script");
@@ -74,30 +47,47 @@ function GoogleTranslate() {
       script.async = true;
       document.body.appendChild(script);
     } else if (window.google?.translate?.TranslateElement) {
-      initGoogleTranslate();
+      window.googleTranslateElementInit();
     }
+
+    return () => {
+      // Keep the Google Translate container and script alive
+      // because translation is shared across website navigation.
+    };
   }, []);
 
-  const handleLanguageChange = (event) => {
-    const selectedLanguage = event.target.value === "hi" ? "hi" : "en";
+  const changeLanguage = (value) => {
+    const selected = value === "hi" ? "hi" : "en";
 
-    try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, selectedLanguage);
-    } catch {
-      // ignore storage errors
+    setLanguage(selected);
+    localStorage.setItem("bundelkhand-language", selected);
+
+    const applyTranslation = () => {
+      const select = document.querySelector(
+        `#${CONTAINER_ID} select.goog-te-combo`
+      );
+
+      if (select) {
+        select.value = selected;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+
+    applyTranslation();
+
+    // Google widget can initialize asynchronously.
+    if (!document.querySelector(`#${CONTAINER_ID} select.goog-te-combo`)) {
+      setTimeout(applyTranslation, 1000);
+      setTimeout(applyTranslation, 2500);
     }
-
-    i18n.changeLanguage(selectedLanguage);
-    setGoogleTranslateCookie(selectedLanguage);
-    window.location.reload();
   };
 
   return (
     <div className="google-language-control notranslate" translate="no">
       <select
-        aria-label={t("Select website language")}
+        aria-label="Select website language"
         value={language}
-        onChange={handleLanguageChange}
+        onChange={(event) => changeLanguage(event.target.value)}
       >
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>
