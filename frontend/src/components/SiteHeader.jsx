@@ -395,11 +395,6 @@ function SiteHeader() {
               />
             </Link>
 
-            {/* Mobile language selector */}
-            <div className="mobile-language-control">
-              <GoogleTranslate />
-            </div>
-
             <button
               ref={mobileToggleRef}
               className="mobile-menu-toggle"
@@ -517,7 +512,7 @@ function SiteHeader() {
             </nav>
 
             <div className="nav-actions">
-              {/* Desktop language selector */}
+              {/* Single language selector for desktop and mobile */}
               <div className="desktop-language-control">
                 <GoogleTranslate />
               </div>
@@ -560,8 +555,7 @@ function SiteHeader() {
           </div>
 
           <div
-            className={`search-panel ${searchOpen ? "is-open" : ""
-              }`}
+            className={`search-panel ${searchOpen ? "is-open" : ""}`}
             id="site-search-panel"
             aria-hidden={!searchOpen}
           >
