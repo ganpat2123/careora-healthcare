@@ -1,41 +1,33 @@
-// API-key-free translation service
-// Primary: Google Translate public endpoint
-// Fallback: MyMemory
-// Includes in-memory caching and safe text filtering.
 
 const CACHE = new Map();
 const MAX_CACHE_SIZE = 5000;
-const REQUEST_TIMEOUT_MS = 10000;
+const REQUEST_TIMEOUT_MS = 15000;
+const MAX_TEXT_LENGTH = 4500;
 
 const shouldSkipTranslation = (value) => {
   if (typeof value !== "string") return true;
 
-  const trimmed = value.trim();
+  const text = value.trim();
 
-  if (!trimmed || trimmed.length < 2) return true;
+  if (!text || text.length < 2) return true;
 
-  // URLs, image paths and API paths
-  if (/^(https?:\/\/|\/uploads\/|\/images\/|\/api\/|data:)/i.test(trimmed)) {
+  if (/^(https?:\/\/|\/uploads\/|\/images\/|\/api\/|data:)/i.test(text)) {
     return true;
   }
 
-  // Emails
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
     return true;
   }
 
-  // Phone numbers and pure numbers
-  if (/^[+\d\s().\-/:,%₹$]+$/.test(trimmed)) {
+  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) {
     return true;
   }
 
-  // MongoDB ObjectIds
-  if (/^[a-f0-9]{24}$/i.test(trimmed)) {
+  if (/^[a-f0-9]{24}$/i.test(text)) {
     return true;
   }
 
-  // Route paths
-  if (/^\/[a-z0-9\-_/]*$/i.test(trimmed)) {
+  if (/^\/[a-z0-9\-_/]*$/i.test(text)) {
     return true;
   }
 
@@ -54,20 +46,19 @@ const setCache = (key, value) => {
   CACHE.set(key, value);
 };
 
-// Fetch with timeout
 async function fetchWithTimeout(url) {
   const controller = new AbortController();
 
-  const timer = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS
-  );
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
 
   try {
     return await fetch(url, {
       signal: controller.signal,
       headers: {
-        "User-Agent": "Mozilla/5.0",
+        "User-Agent": "CareoraHealthcare/1.0",
+        Accept: "application/json",
       },
     });
   } finally {
@@ -75,7 +66,7 @@ async function fetchWithTimeout(url) {
   }
 }
 
-// Primary translation provider
+// Google Translate provider
 async function fetchGoogleTranslate(text, source, target) {
   try {
     const params = new URLSearchParams({
@@ -83,15 +74,17 @@ async function fetchGoogleTranslate(text, source, target) {
       sl: source,
       tl: target,
       dt: "t",
-      q: text.slice(0, 4500),
+      q: text.slice(0, MAX_TEXT_LENGTH),
     });
 
-    const url =
-      `https://translate.googleapis.com/translate_a/single?${params}`;
+    const response = await fetchWithTimeout(
+      `https://translate.googleapis.com/translate_a/single?${params}`
+    );
 
-    const response = await fetchWithTimeout(url);
-
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("Google HTTP error:", response.status);
+      return null;
+    }
 
     const data = await response.json();
 
@@ -102,7 +95,9 @@ async function fetchGoogleTranslate(text, source, target) {
         .trim()
       : "";
 
-    if (!translated || translated === text) return null;
+    if (!translated || translated === text) {
+      return null;
+    }
 
     return translated;
   } catch (error) {
@@ -111,7 +106,7 @@ async function fetchGoogleTranslate(text, source, target) {
   }
 }
 
-// Fallback translation provider
+// MyMemory provider
 async function fetchMyMemory(text, source, target) {
   try {
     const params = new URLSearchParams({
@@ -119,19 +114,33 @@ async function fetchMyMemory(text, source, target) {
       langpair: `${source}|${target}`,
     });
 
-    const url =
-      `https://api.mymemory.translated.net/get?${params}`;
+    const response = await fetchWithTimeout(
+      `https://api.mymemory.translated.net/get?${params}`
+    );
 
-    const response = await fetchWithTimeout(url);
-
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("MyMemory HTTP error:", response.status);
+      return null;
+    }
 
     const data = await response.json();
+
+    if (data?.responseStatus !== 200) {
+      console.error(
+        "MyMemory API error:",
+        data?.responseStatus,
+        data?.responseDetails
+      );
+      return null;
+    }
 
     const translated =
       data?.responseData?.translatedText?.trim();
 
-    if (!translated || translated === text) return null;
+    if (!translated || translated === text) {
+      console.error("MyMemory returned original text:", text);
+      return null;
+    }
 
     return translated;
   } catch (error) {
@@ -168,8 +177,10 @@ export async function translateText(
     target
   );
 
-  // Try MyMemory if Google fails
+  // Fallback to MyMemory
   if (!translated) {
+    console.log("Trying MyMemory fallback:", trimmed);
+
     translated = await fetchMyMemory(
       trimmed,
       source,
