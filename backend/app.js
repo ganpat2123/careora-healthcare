@@ -26,6 +26,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import doctorPanelRoutes from "./routes/doctorPanelRoutes.js";
 import siteSettingsRoutes from "./routes/siteSettingsRoutes.js";
 import careTeamPageRoutes from "./routes/careTeamPageRoutes.js";
+import translationRoutes from "./routes/translationRoutes.js";
 import {
   notFound,
   errorHandler,
@@ -79,6 +80,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/doctor-panel", doctorPanelRoutes);
 app.use("/api/site-settings", siteSettingsRoutes);
 app.use("/api/care-team-page", careTeamPageRoutes);
+app.use("/api/translate", translationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
