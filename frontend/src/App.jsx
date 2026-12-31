@@ -4,7 +4,6 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import GoogleTranslate from "./components/GoogleTranslate.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
@@ -61,8 +60,6 @@ const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
 function App() {
   return (
     <BrowserRouter>
-      {/* Global language selector - mounted only once */}
-      <GoogleTranslate />
 
       <AuthProvider>
         <Suspense

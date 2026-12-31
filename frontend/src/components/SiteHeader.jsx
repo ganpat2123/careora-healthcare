@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { searchBundelkhand } from "../services/searchService.js";
 import { getSiteSettings } from "../services/siteSettingsService.js";
+import GoogleTranslate from "./GoogleTranslate.jsx";
 
 import "./SiteHeader.css";
 
@@ -394,6 +395,11 @@ function SiteHeader() {
               />
             </Link>
 
+            {/* Mobile language selector */}
+            <div className="mobile-language-control">
+              <GoogleTranslate />
+            </div>
+
             <button
               ref={mobileToggleRef}
               className="mobile-menu-toggle"
@@ -511,6 +517,11 @@ function SiteHeader() {
             </nav>
 
             <div className="nav-actions">
+              {/* Desktop language selector */}
+              <div className="desktop-language-control">
+                <GoogleTranslate />
+              </div>
+
               <button
                 ref={searchTriggerRef}
                 className={`search-trigger ${searchOpen ? "is-active" : ""
