@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import GoogleTranslate from "./components/GoogleTranslate.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const About = lazy(() => import("./pages/About.jsx"));
@@ -60,8 +61,17 @@ const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
 function App() {
   return (
     <BrowserRouter>
+      {/* Global language selector - mounted only once */}
+      <GoogleTranslate />
+
       <AuthProvider>
-        <Suspense fallback={<main className="route-loading" role="status">Loading page…</main>}>
+        <Suspense
+          fallback={
+            <main className="route-loading" role="status">
+              Loading page…
+            </main>
+          }
+        >
           <Routes>
             {/* Home */}
             <Route path="/" element={<Home />} />
@@ -71,94 +81,47 @@ function App() {
 
             {/* Doctors */}
             <Route path="/doctors" element={<Doctors />} />
-            <Route
-              path="/doctors/:id"
-              element={<DoctorDetails />}
-            />
+            <Route path="/doctors/:id" element={<DoctorDetails />} />
             <Route path="/care-team" element={<CareTeam />} />
 
             {/* Services */}
             <Route path="/services" element={<Services />} />
-            <Route
-              path="/services/:id"
-              element={<ServiceDetails />}
-            />
-            <Route
-              path="/how-it-works"
-              element={<HowItWorks />}
-            />
+            <Route path="/services/:id" element={<ServiceDetails />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
 
             {/* Specialities */}
-            <Route
-              path="/specialities"
-              element={<Specialities />}
-            />
-            <Route
-              path="/specialities/:id"
-              element={<SpecialityDetail />}
-            />
+            <Route path="/specialities" element={<Specialities />} />
+            <Route path="/specialities/:id" element={<SpecialityDetail />} />
 
             {/* Appointments */}
-            <Route
-              path="/appointments"
-              element={<Appointment />}
-            />
+            <Route path="/appointments" element={<Appointment />} />
 
             {/* Old appointment URL compatibility */}
-            <Route
-              path="/appointment"
-              element={<Register />}
-            />
+            <Route path="/appointment" element={<Register />} />
 
             {/* Blog */}
             <Route path="/blog" element={<Blog />} />
-            <Route
-              path="/blog/:id"
-              element={<BlogDetails />}
-            />
+            <Route path="/blog/:id" element={<BlogDetails />} />
 
-            <Route
-              path="/find-a-clinician"
-              element={<FindClinician />}
-            />
+            <Route path="/find-a-clinician" element={<FindClinician />} />
 
             {/* Health Resources */}
-            <Route
-              path="/health-notes"
-              element={<HealthNotes />}
-            />
-            <Route
-              path="/health-notes/:id"
-              element={<HealthNoteDetails />}
-            />
-
-            <Route
-              path="/patient-stories"
-              element={<PatientStories />}
-            />
-            <Route
-              path="/patient-stories/:id"
-              element={<PatientStoryDetails />}
-            />
-
+            <Route path="/health-notes" element={<HealthNotes />} />
+            <Route path="/health-notes/:id" element={<HealthNoteDetails />} />
+            <Route path="/patient-stories" element={<PatientStories />} />
+            <Route path="/patient-stories/:id" element={<PatientStoryDetails />} />
             <Route path="/faq" element={<FAQ />} />
 
             {/* Contact */}
             <Route path="/contact" element={<Contact />} />
 
             {/* Search */}
-            <Route
-              path="/search"
-              element={<SearchResults />}
-            />
+            <Route path="/search" element={<SearchResults />} />
 
             {/* Authentication */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route
-              path="/forgot-password"
-              element={<ForgotPassword />}
-            />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
             {/* Patient Dashboard */}
             <Route
@@ -365,7 +328,6 @@ function App() {
                 </ProtectedRoute>
               }
             />
-
             <Route
               path="/admin/care-team-content"
               element={

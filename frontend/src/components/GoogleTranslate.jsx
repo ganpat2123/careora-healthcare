@@ -1,59 +1,33 @@
 
-import { useEffect, useState } from "react";
-import i18n, {
-  LANGUAGE_STORAGE_KEY,
-  applyDocumentLanguage,
-} from "../i18n/index.js";
+import { useEffect } from "react";
 import "./GoogleTranslate.css";
 
-const getLanguage = () => {
-  const current = i18n.resolvedLanguage || i18n.language;
-  return current === "hi" ? "hi" : "en";
-};
+const SCRIPT_ID = "gtranslate-widget-script";
 
 function GoogleTranslate() {
-  const [language, setLanguage] = useState(getLanguage);
-
   useEffect(() => {
-    const handleLanguageChanged = (lang) => {
-      const selected = lang === "hi" ? "hi" : "en";
-      setLanguage(selected);
-      applyDocumentLanguage(selected);
+    window.gtranslateSettings = {
+      default_language: "en",
+      languages: ["en", "hi"],
+      wrapper_selector: ".gtranslate_wrapper",
     };
 
-    i18n.on("languageChanged", handleLanguageChanged);
-
-    // Apply the current language when the component mounts.
-    handleLanguageChanged(getLanguage());
-
-    return () => {
-      i18n.off("languageChanged", handleLanguageChanged);
-    };
-  }, []);
-
-  const handleChange = async (event) => {
-    const selected = event.target.value === "hi" ? "hi" : "en";
-
-    try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, selected);
-    } catch {
-      // Continue even if localStorage is unavailable.
+    if (!document.getElementById(SCRIPT_ID)) {
+      const script = document.createElement("script");
+      script.id = SCRIPT_ID;
+      script.src = "https://cdn.gtranslate.net/widgets/latest/dropdown.js";
+      script.defer = true;
+      document.body.appendChild(script);
     }
 
-    await i18n.changeLanguage(selected);
-  };
+    return undefined;
+  }, []);
 
   return (
-    <div className="google-language-control notranslate" translate="no">
-      <select
-        aria-label="Select website language"
-        value={language}
-        onChange={handleChange}
-      >
-        <option value="en">English</option>
-        <option value="hi">हिन्दी</option>
-      </select>
-    </div>
+    <div
+      className="google-language-control gtranslate_wrapper"
+      translate="no"
+    />
   );
 }
 
