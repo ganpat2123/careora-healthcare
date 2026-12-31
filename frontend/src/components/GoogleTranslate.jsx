@@ -1,32 +1,115 @@
 
-import { useState } from "react";
-import i18n, {
+import { useEffect, useState } from "react";
+import {
   LANGUAGE_STORAGE_KEY,
-  applyDocumentLanguage,
 } from "../i18n/index.js";
 import "./GoogleTranslate.css";
 
+const SCRIPT_ID = "google-translate-script";
+const ELEMENT_ID = "google_translate_element";
+
+const getSavedLanguage = () => {
+  const match = document.cookie.match(
+    /(?:^|;\s*)googtrans=([^;]+)/
+  );
+
+  if (match) {
+    return decodeURIComponent(match[1]).endsWith("/hi")
+      ? "hi"
+      : "en";
+  }
+
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "hi"
+      ? "hi"
+      : "en";
+  } catch {
+    return "en";
+  }
+};
+
 function GoogleTranslate() {
-  const getCurrentLanguage = () => {
-    const language = i18n.resolvedLanguage || i18n.language;
-    return language?.startsWith("hi") ? "hi" : "en";
-  };
+  const [language, setLanguage] = useState(getSavedLanguage);
 
-  const [language, setLanguage] = useState(getCurrentLanguage);
+  useEffect(() => {
+    // Keep Google's widget outside the React-managed DOM.
+    let translateElement = document.getElementById(ELEMENT_ID);
 
-  const handleLanguageChange = async (event) => {
+    if (!translateElement) {
+      translateElement = document.createElement("div");
+      translateElement.id = ELEMENT_ID;
+      translateElement.setAttribute("aria-hidden", "true");
+      document.body.appendChild(translateElement);
+    }
+
+    const initializeGoogleTranslate = () => {
+      if (
+        !window.google?.translate?.TranslateElement ||
+        translateElement.dataset.initialized === "true"
+      ) {
+        return;
+      }
+
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          includedLanguages: "en,hi",
+          autoDisplay: false,
+        },
+        ELEMENT_ID
+      );
+
+      translateElement.dataset.initialized = "true";
+    };
+
+    window.googleTranslateElementInit = initializeGoogleTranslate;
+
+    if (window.google?.translate?.TranslateElement) {
+      initializeGoogleTranslate();
+    } else if (!document.getElementById(SCRIPT_ID)) {
+      const script = document.createElement("script");
+
+      script.id = SCRIPT_ID;
+      script.src =
+        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+
+      script.onerror = () => {
+        console.error("Google Translate script could not load.");
+      };
+
+      document.body.appendChild(script);
+    }
+
+    return () => {
+      // Do not remove Google's shared script or widget here.
+      // This avoids breaking React StrictMode initialization.
+    };
+  }, []);
+
+  const handleLanguageChange = (event) => {
     const nextLanguage = event.target.value;
 
     setLanguage(nextLanguage);
 
     try {
-      await i18n.changeLanguage(nextLanguage);
       localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
-      applyDocumentLanguage(nextLanguage);
     } catch (error) {
-      console.error("Unable to change website language:", error);
-      setLanguage(getCurrentLanguage());
+      console.error("Unable to save language:", error);
     }
+
+    // Google Translate reads this cookie on page load.
+    const translateCookie = `/en/${nextLanguage}`;
+
+    document.cookie =
+      `googtrans=${translateCookie};path=/;max-age=31536000;SameSite=Lax`;
+
+    // Also set a host-scoped cookie.
+    document.cookie =
+      `googtrans=${translateCookie};path=/;domain=${window.location.hostname};max-age=31536000;SameSite=Lax`;
+
+    // Reload so Google Translate initializes with the selected language.
+    window.location.reload();
   };
 
   return (

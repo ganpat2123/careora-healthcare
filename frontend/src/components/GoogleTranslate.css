@@ -120,3 +120,70 @@ html[lang="hi"] body button {
   display: flex;
   align-items: center;
 }
+
+
+.google-language-control {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.google-language-control select {
+  min-width: 112px;
+  height: 40px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #dce5e8;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #183b46;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.google-language-control select:focus {
+  border-color: #159b91;
+  box-shadow: 0 0 0 3px rgba(21, 155, 145, 0.12);
+}
+
+/* Keep the Google widget outside the visible layout. */
+#google_translate_element {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-te-gadget,
+.goog-te-gadget-simple {
+  font-size: 0 !important;
+}
+
+.goog-logo-link,
+.goog-te-gadget span {
+  display: none !important;
+}
+
+iframe.goog-te-menu-frame {
+  max-width: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .google-language-control select {
+    min-width: 100px;
+    height: 38px;
+  }
+}
