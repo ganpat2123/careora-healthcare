@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,6 +11,7 @@ const translationCache = new Map();
 
 const MAX_CACHE_SIZE = 5000;
 const BATCH_SIZE = 40;
+const SCAN_DELAY = 200;
 
 const TRANSLATABLE_ATTRIBUTES = [
   "placeholder",
@@ -20,7 +20,8 @@ const TRANSLATABLE_ATTRIBUTES = [
   "alt",
 ];
 
-const SKIP_SELECTOR = [
+// Text nodes inside these elements should not be translated.
+const TEXT_SKIP_SELECTOR = [
   "script",
   "style",
   "noscript",
@@ -31,6 +32,22 @@ const SKIP_SELECTOR = [
   "input",
   "select",
   "option",
+  "[contenteditable='true']",
+  ".notranslate",
+  "[translate='no']",
+  "[data-no-translate]",
+  ".google-language-control",
+].join(",");
+
+// Attributes on form controls are allowed.
+// Only skip elements that should never be translated.
+const ATTRIBUTE_SKIP_SELECTOR = [
+  "script",
+  "style",
+  "noscript",
+  "code",
+  "pre",
+  "svg",
   "[contenteditable='true']",
   ".notranslate",
   "[translate='no']",
@@ -70,7 +87,10 @@ const getCacheKey = (text, language) =>
 function saveCache(key, value) {
   if (translationCache.size >= MAX_CACHE_SIZE) {
     const oldestKey = translationCache.keys().next().value;
-    if (oldestKey) translationCache.delete(oldestKey);
+
+    if (oldestKey) {
+      translationCache.delete(oldestKey);
+    }
   }
 
   translationCache.set(key, value);
@@ -80,7 +100,6 @@ function GoogleTranslate({ engineOnly = false }) {
   const { i18n } = useTranslation();
 
   const [language, setLanguage] = useState(getSavedLanguage);
-
   const languageRef = useRef(language);
 
   useEffect(() => {
@@ -89,11 +108,20 @@ function GoogleTranslate({ engineOnly = false }) {
     let running = false;
     let generation = 0;
 
-    // Keep original and translated values so English can be restored.
     const textRecords = new Map();
     const attributeRecords = new Map();
-
     const pendingItems = new Map();
+
+    const elementIds = new WeakMap();
+    let nextElementId = 1;
+
+    const getElementId = (element) => {
+      if (!elementIds.has(element)) {
+        elementIds.set(element, nextElementId++);
+      }
+
+      return elementIds.get(element);
+    };
 
     const getOriginalText = (node) => {
       const current = node.nodeValue || "";
@@ -155,7 +183,10 @@ function GoogleTranslate({ engineOnly = false }) {
       const parent = node.parentElement;
 
       if (!parent || !parent.isConnected) return false;
-      if (parent.closest(SKIP_SELECTOR)) return false;
+
+      if (parent.closest(TEXT_SKIP_SELECTOR)) {
+        return false;
+      }
 
       return true;
     };
@@ -169,7 +200,10 @@ function GoogleTranslate({ engineOnly = false }) {
 
       const record = textRecords.get(node);
 
-      if (record?.translated && node.nodeValue === record.translated) {
+      if (
+        record?.translated &&
+        node.nodeValue === record.translated
+      ) {
         return;
       }
 
@@ -182,7 +216,10 @@ function GoogleTranslate({ engineOnly = false }) {
 
     const addAttributes = (element) => {
       if (!element.isConnected) return;
-      if (element.closest(SKIP_SELECTOR)) return;
+
+      if (element.closest(ATTRIBUTE_SKIP_SELECTOR)) {
+        return;
+      }
 
       TRANSLATABLE_ATTRIBUTES.forEach((attribute) => {
         if (!element.hasAttribute(attribute)) return;
@@ -195,58 +232,22 @@ function GoogleTranslate({ engineOnly = false }) {
           .get(element)
           ?.get(attribute);
 
-        if (record?.translated &&
-          element.getAttribute(attribute) === record.translated) {
+        if (
+          record?.translated &&
+          element.getAttribute(attribute) === record.translated
+        ) {
           return;
         }
 
-        const key = `${attribute}:${original}`;
+        const key = `${getElementId(element)}:${attribute}`;
 
-        pendingItems.set(`${element.tagName}:${key}:${elementRecordsId(element)}`, {
+        pendingItems.set(key, {
           type: "attribute",
           element,
           attribute,
           original,
         });
       });
-    };
-
-    // Assign a stable ID to each element without changing its visible content.
-    const elementIds = new WeakMap();
-    let nextElementId = 1;
-
-    function elementRecordsId(element) {
-      if (!elementIds.has(element)) {
-        elementIds.set(element, nextElementId++);
-      }
-
-      return elementIds.get(element);
-    }
-
-    const scanPage = () => {
-      if (languageRef.current !== "hi") return;
-
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT
-      );
-
-      let node;
-
-      while ((node = walker.nextNode())) {
-        addTextNode(node);
-      }
-
-      document.body.querySelectorAll("*").forEach((element) => {
-        addAttributes(element);
-      });
-
-      processPending();
-    };
-
-    const scheduleScan = () => {
-      clearTimeout(scanTimer);
-      scanTimer = setTimeout(scanPage, 200);
     };
 
     const processPending = async () => {
@@ -262,18 +263,15 @@ function GoogleTranslate({ engineOnly = false }) {
           languageRef.current === "hi" &&
           currentGeneration === generation
         ) {
-          const items = Array.from(pendingItems.values()).slice(
+          const entries = Array.from(pendingItems.entries()).slice(
             0,
             BATCH_SIZE
           );
 
-          items.forEach((item) => {
-            for (const [key, value] of pendingItems.entries()) {
-              if (value === item) {
-                pendingItems.delete(key);
-                break;
-              }
-            }
+          const items = entries.map(([, item]) => item);
+
+          entries.forEach(([key]) => {
+            pendingItems.delete(key);
           });
 
           const missing = [
@@ -323,10 +321,15 @@ function GoogleTranslate({ engineOnly = false }) {
                 "Website translation failed:",
                 error?.response?.data || error.message
               );
+
+              // Do not retry endlessly. A later DOM update or scan
+              // will retry the untranslated content.
             }
           }
 
-          if (currentGeneration !== generation) break;
+          if (currentGeneration !== generation) {
+            break;
+          }
 
           items.forEach((item) => {
             const translated = translationCache.get(
@@ -353,7 +356,10 @@ function GoogleTranslate({ engineOnly = false }) {
               const { element, attribute, original } = item;
 
               if (!element.isConnected) return;
-              if (element.getAttribute(attribute) !== original) return;
+
+              if (element.getAttribute(attribute) !== original) {
+                return;
+              }
 
               let records = attributeRecords.get(element);
 
@@ -376,11 +382,41 @@ function GoogleTranslate({ engineOnly = false }) {
 
         if (
           pendingItems.size > 0 &&
-          languageRef.current === "hi"
+          languageRef.current === "hi" &&
+          currentGeneration === generation
         ) {
           scheduleScan();
         }
       }
+    };
+
+    const scanPage = () => {
+      if (languageRef.current !== "hi") return;
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT
+      );
+
+      let node;
+
+      while ((node = walker.nextNode())) {
+        addTextNode(node);
+      }
+
+      document.body.querySelectorAll("*").forEach((element) => {
+        addAttributes(element);
+      });
+
+      processPending();
+    };
+
+    const scheduleScan = () => {
+      clearTimeout(scanTimer);
+
+      scanTimer = setTimeout(() => {
+        scanPage();
+      }, SCAN_DELAY);
     };
 
     const restoreEnglish = () => {
@@ -511,6 +547,11 @@ function GoogleTranslate({ engineOnly = false }) {
 
       clearTimeout(scanTimer);
 
+      // Restore original English text before this header unmounts.
+      // This prevents already-translated DOM text from being treated
+      // as original text when the next page mounts.
+      restoreEnglish();
+
       window.removeEventListener(
         "bundelkhand:language-change",
         handleLanguageEvent
@@ -529,7 +570,7 @@ function GoogleTranslate({ engineOnly = false }) {
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, selected);
     } catch {
-      // Storage may be unavailable.
+      // Browser storage may be unavailable.
     }
 
     applyDocumentLanguage(selected);

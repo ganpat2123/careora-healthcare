@@ -1,17 +1,31 @@
 import axios from "axios";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://careora-healthcare.onrender.com/api"
+    : "http://localhost:5000/api");
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: API_BASE_URL,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
+// Existing brand text migration.
 const migrateBrandText = (value) => {
   if (typeof value === "string") {
     return value.replace(/careora/gi, (word) => {
-      if (word === word.toUpperCase()) return "BUNDELKHAND";
-      if (word[0] === word[0].toUpperCase()) return "Bundelkhand";
+      if (word === word.toUpperCase()) {
+        return "BUNDELKHAND";
+      }
+
+      if (word[0] === word[0].toUpperCase()) {
+        return "Bundelkhand";
+      }
+
       return "bundelkhand";
     });
   }
@@ -32,14 +46,23 @@ const migrateBrandText = (value) => {
   return value;
 };
 
+// Response interceptor.
 api.interceptors.response.use(
   (response) => {
     response.data = migrateBrandText(response.data);
     return response;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    console.error(
+      "API Error:",
+      error?.response?.data || error.message
+    );
+
+    return Promise.reject(error);
+  }
 );
 
+// Request interceptor.
 api.interceptors.request.use(
   (config) => {
     const token =
