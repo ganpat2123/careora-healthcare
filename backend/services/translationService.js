@@ -1,35 +1,10 @@
 
 const CACHE = new Map();
 const MAX_CACHE_SIZE = 5000;
-const REQUEST_TIMEOUT_MS = 7000;
-const MAX_TEXT_LENGTH = 4500;
-const CHUNK_SIZE = 400;
+const REQUEST_TIMEOUT_MS = 25000;
 
-// Free public translation providers.
-// If one provider fails, the next one is tried.
-const LINGVA_SERVERS = [
-  "https://lingva.ml",
-  "https://translate.igna.wtf",
-];
-
-const LIBRE_SERVERS = [
-  "https://translate.terraprint.co",
-  "https://trans.zillyhuhn.com",
-];
-
-function cleanText(value) {
-  if (typeof value !== "string") return "";
-
-  return value
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/<[^>]*>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+const TRANSLATION_API =
+  "https://careora-healthcare-1.onrender.com/translate";
 
 function shouldSkipTranslation(value) {
   if (typeof value !== "string") return true;
@@ -49,145 +24,10 @@ function shouldSkipTranslation(value) {
   return false;
 }
 
-async function fetchJSON(url, options = {}) {
-  const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS
-  );
-
-  try {
-    const response = await fetch(url, {
-      ...options,
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        ...(options.headers || {}),
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function translateWithLingva(text, source, target) {
-  for (const server of LINGVA_SERVERS) {
-    try {
-      const url =
-        `${server}/api/v1/${source}/${target}/${encodeURIComponent(text)}`;
-
-      const data = await fetchJSON(url);
-
-      const translated = cleanText(data.translation);
-
-      if (translated && translated !== text) {
-        console.log("Translation provider: Lingva", server);
-        return translated;
-      }
-    } catch (error) {
-      console.log(
-        "Lingva unavailable:",
-        server,
-        error.message
-      );
-    }
-  }
-
-  return null;
-}
-
-async function translateWithLibre(text, source, target) {
-  for (const server of LIBRE_SERVERS) {
-    try {
-      const data = await fetchJSON(`${server}/translate`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          q: text,
-          source,
-          target,
-          format: "text",
-        }),
-      });
-
-      const translated = cleanText(data.translatedText);
-
-      if (translated && translated !== text) {
-        console.log("Translation provider: LibreTranslate", server);
-        return translated;
-      }
-    } catch (error) {
-      console.log(
-        "LibreTranslate unavailable:",
-        server,
-        error.message
-      );
-    }
-  }
-
-  return null;
-}
-
-function splitIntoChunks(text, maxLength = CHUNK_SIZE) {
-  const words = text.split(/\s+/);
-  const chunks = [];
-  let current = "";
-
-  for (const word of words) {
-    if ((current + " " + word).trim().length > maxLength && current) {
-      chunks.push(current);
-      current = word;
-    } else {
-      current = current ? `${current} ${word}` : word;
-    }
-  }
-
-  if (current) chunks.push(current);
-
-  return chunks;
-}
-
-async function translateChunk(text, source, target) {
-  const lingvaResult = await translateWithLingva(
-    text,
-    source,
-    target
-  );
-
-  if (lingvaResult) return lingvaResult;
-
-  const libreResult = await translateWithLibre(
-    text,
-    source,
-    target
-  );
-
-  if (libreResult) return libreResult;
-
-  console.error("All translation providers failed:", text);
-
-  return text;
-}
-
-async function translateText(
-  value,
-  target = "hi",
-  source = "en"
-) {
+async function translateText(value, target = "hi", source = "en") {
   if (shouldSkipTranslation(value)) return value;
 
   const original = value.trim();
-
-  if (original.length > MAX_TEXT_LENGTH) return value;
 
   if (!["en", "hi"].includes(source)) return value;
   if (!["en", "hi"].includes(target)) return value;
@@ -199,56 +39,68 @@ async function translateText(
     return CACHE.get(cacheKey);
   }
 
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT_MS
+  );
+
   try {
-    const chunks = splitIntoChunks(original);
-    const translatedChunks = [];
-
-    for (const chunk of chunks) {
-      const translated = await translateChunk(
-        chunk,
+    const response = await fetch(TRANSLATION_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        q: original,
         source,
-        target
-      );
+        target,
+        format: "text",
+      }),
+      signal: controller.signal,
+    });
 
-      translatedChunks.push(translated);
+    if (!response.ok) {
+      throw new Error(`LibreTranslate HTTP ${response.status}`);
     }
 
-    const result = translatedChunks.join(" ");
+    const data = await response.json();
+    const translated = data.translatedText;
 
-    if (result && result !== original) {
-      if (CACHE.size >= MAX_CACHE_SIZE) {
-        const firstKey = CACHE.keys().next().value;
-        CACHE.delete(firstKey);
-      }
-
-      CACHE.set(cacheKey, result);
-      return result;
+    if (
+      typeof translated !== "string" ||
+      !translated.trim() ||
+      translated.trim() === original
+    ) {
+      throw new Error("Invalid translation response");
     }
 
-    return value;
+    const result = translated.trim();
+
+    if (CACHE.size >= MAX_CACHE_SIZE) {
+      CACHE.delete(CACHE.keys().next().value);
+    }
+
+    CACHE.set(cacheKey, result);
+
+    return result;
   } catch (error) {
-    console.error("Translation error:", error.message);
+    console.error("LibreTranslate error:", error.message);
     return value;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-async function translateBatch(
-  texts,
-  target = "hi",
-  source = "en"
-) {
+async function translateBatch(texts, target = "hi", source = "en") {
   if (!Array.isArray(texts)) return [];
 
   const results = [];
 
   for (const text of texts) {
-    const translated = await translateText(
-      text,
-      target,
-      source
-    );
-
-    results.push(translated);
+    results.push(await translateText(text, target, source));
   }
 
   return results;
