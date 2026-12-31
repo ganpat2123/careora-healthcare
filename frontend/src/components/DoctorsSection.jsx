@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaLocationDot,
@@ -17,6 +18,7 @@ function DoctorsSection({
   isFiltered = false,
   onClear,
 }) {
+  const { t } = useTranslation();
   if (!content) return null;
 
   const safeDoctors = Array.isArray(doctors)

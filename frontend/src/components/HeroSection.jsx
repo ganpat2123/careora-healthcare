@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaCalendarCheck,
@@ -48,6 +49,7 @@ const CARE_DEPARTMENTS = [
 ];
 
 function HeroSection({ content, onBookAppointment, priorityCare }) {
+  const { t } = useTranslation();
   const [activeBanner, setActiveBanner] = useState(null);
   const [activeDept, setActiveDept] = useState(CARE_DEPARTMENTS[0]);
 
@@ -367,24 +369,26 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
         <div className="hero-copy hero-ref-copy">
           <div className="hero-ref-badge">
             <FaHeartPulse aria-hidden="true" />
-            <span>{eyebrowText || "WORLD-CLASS CARDIAC CARE"}</span>
+            <span>{t(eyebrowText || "WORLD-CLASS CARDIAC CARE")}</span>
           </div>
 
           <h1 className="hero-main-heading hero-ref-title">
             {activeBanner?.heading ? (
-              formattedHeading
+              t(activeBanner.heading, { defaultValue: formattedHeading })
             ) : (
               <>
-                {content?.titleLineOne || "Your Heart Deserves"}
+                {t(content?.titleLineOne || "Your Heart Deserves")}
                 <br />
-                <span>{content?.titleAccent || "Expert Care"}</span>
+                <span>{t(content?.titleAccent || "Expert Care")}</span>
               </>
             )}
           </h1>
 
           <p className="hero-description hero-ref-desc">
-            {descriptionText ||
-              "Advanced heart treatments, experienced cardiologists and compassionate care – all under one roof."}
+            {t(
+              descriptionText ||
+                "Advanced heart treatments, experienced cardiologists and compassionate care – all under one roof."
+            )}
           </p>
 
           <div className="hero-actions hero-ref-actions">
@@ -394,7 +398,7 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               onClick={handlePrimaryAction}
             >
               <FaCalendarCheck aria-hidden="true" />
-              {primaryBtnText || "Book Appointment"}
+              {t(primaryBtnText || "Book Appointment")}
               <FaArrowRight aria-hidden="true" />
             </button>
 
@@ -403,7 +407,7 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               href={activeBanner?.secondaryButtonUrl || content?.secondaryButtonHref || "/contact"}
             >
               <FaPhone aria-hidden="true" />
-              {activeBanner?.secondaryButtonText || content?.secondaryButtonLabel || "Emergency Call"}
+              {t(activeBanner?.secondaryButtonText || content?.secondaryButtonLabel || "Emergency Call")}
             </a>
           </div>
 
@@ -411,22 +415,22 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
             <span>
               <FaShieldHeart aria-hidden="true" />
               <span>
-                <small>Trusted by</small>
-                <strong>{activeBanner?.trustPatients || "50,000+ Patients"}</strong>
+                <small>{t("Trusted by")}</small>
+                <strong>{t(activeBanner?.trustPatients || "50,000+ Patients")}</strong>
               </span>
             </span>
             <span>
               <FaStar aria-hidden="true" />
               <span>
                 <strong>{activeBanner?.trustRating || "4.8/5"}</strong>
-                <small>Patient Rating</small>
+                <small>{t("Patient Rating")}</small>
               </span>
             </span>
             <span>
               <FaTruckMedical aria-hidden="true" />
               <span>
                 <strong>{activeBanner?.trustEmergency || "24/7"}</strong>
-                <small>Emergency Care</small>
+                <small>{t("Emergency Care")}</small>
               </span>
             </span>
           </div>
@@ -474,8 +478,8 @@ function HeroSection({ content, onBookAppointment, priorityCare }) {
               <FaHeartPulse aria-hidden="true" />
             </span>
             <span>
-              <strong>{activeDept.title || heartCareTitle}</strong>
-              <small>{activeDept.detail || heartCareDetail}</small>
+              <strong>{t(activeDept.title || heartCareTitle)}</strong>
+              <small>{t(activeDept.detail || heartCareDetail)}</small>
             </span>
             <FaArrowRight className="hero-priority-arrow" aria-hidden="true" />
           </a>

@@ -296,7 +296,9 @@ export default function Doctors() {
                                 alt={name}
                                 loading="lazy"
                                 onError={(e) => {
-                                  e.currentTarget.style.display = "none";
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src =
+                                    "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
                                 }}
                               />
                             )}
