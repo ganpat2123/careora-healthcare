@@ -27,6 +27,7 @@ import doctorPanelRoutes from "./routes/doctorPanelRoutes.js";
 import siteSettingsRoutes from "./routes/siteSettingsRoutes.js";
 import careTeamPageRoutes from "./routes/careTeamPageRoutes.js";
 import translationRoutes from "./routes/translationRoutes.js";
+
 import {
   notFound,
   errorHandler,
@@ -34,23 +35,93 @@ import {
 
 const app = express();
 
-app.use(
-  helmet({
-    crossOriginResourcePolicy: { policy: "cross-origin" },
-  })
-);
+// Allowed frontend origins from Render environment variables.
+const configuredOrigins = (
+  process.env.CLIENT_ORIGIN || ""
+)
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+// CORS configuration.
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests without an Origin header (curl/server requests).
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.replace(/\/$/, "");
+
+    // Allow configured frontend domains.
+    if (configuredOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    // Allow local development.
+    if (
+      /^http:\/\/localhost(:\d+)?$/i.test(normalizedOrigin) ||
+      /^http:\/\/127\.0\.0\.1(:\d+)?$/i.test(normalizedOrigin)
+    ) {
+      return callback(null, true);
+    }
+
+    // Allow Vercel production and preview deployments.
+    if (
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin)
+    ) {
+      return callback(null, true);
+    }
+
+    console.warn("CORS blocked origin:", normalizedOrigin);
+
+    return callback(
+      new Error("Origin not allowed by CORS")
+    );
+  },
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Accept",
+    "Origin",
+    "X-Requested-With",
+  ],
+
+  optionsSuccessStatus: 204,
+};
+
+// CORS must run before routes and other middleware.
+app.use(cors(corsOptions));
+
+// Handle browser preflight requests.
+app.options(/.*/, cors(corsOptions));
 
 app.use(
-  cors({
-    origin: (process.env.CLIENT_ORIGIN || "http://localhost:5173")
-      .split(",")
-      .map((origin) => origin.trim()),
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "cross-origin",
+    },
   })
 );
 
 app.use(express.json({ limit: "2mb" }));
-app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
+app.use(
+  "/uploads",
+  express.static(path.resolve(process.cwd(), "uploads"))
+);
+
+// Health check.
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -58,7 +129,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Existing APIs
+// Existing APIs.
 app.use("/api/home", homeRoutes);
 app.use("/api/about", aboutRoutes);
 app.use("/api/services", serviceRoutes);
@@ -72,7 +143,7 @@ app.use("/api/clinician-page", clinicianPageRoutes);
 app.use("/api/how-it-works", howItWorksRoutes);
 app.use("/api/auth", authRoutes);
 
-// New APIs
+// Additional APIs.
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/hero-banners", heroBannerRoutes);
@@ -82,6 +153,7 @@ app.use("/api/site-settings", siteSettingsRoutes);
 app.use("/api/care-team-page", careTeamPageRoutes);
 app.use("/api/translate", translationRoutes);
 
+// Error handlers.
 app.use(notFound);
 app.use(errorHandler);
 
@@ -92,7 +164,10 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`Bundelkhand Hospital Backend Running on Port ${PORT}`);
+      console.log(
+        `Bundelkhand Hospital Backend Running on Port ${PORT}`
+      );
+      console.log("Allowed frontend origins:", configuredOrigins);
     });
   } catch (error) {
     console.error("Backend startup failed:", error.message);
