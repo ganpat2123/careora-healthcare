@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { searchBundelkhand } from "../services/searchService.js";
 import { getSiteSettings } from "../services/siteSettingsService.js";
 import { translateTexts } from "../services/translationService.js";
+import GoogleTranslate from "./GoogleTranslate.jsx";
 
 import "./SiteHeader.css";
 
@@ -607,7 +608,9 @@ function SiteHeader() {
             </nav>
 
             <div className="nav-actions">
-              <div className="nav-actions-spacer" />
+              <div className="desktop-language-control">
+                <GoogleTranslate />
+              </div>
 
               <button
                 ref={searchTriggerRef}
