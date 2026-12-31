@@ -58,6 +58,20 @@ function TranslationEngine() {
         CONTAINER_ID
       );
       container.dataset.initialized = "true";
+
+      if (getLanguage() === "hi") {
+        [300, 900, 1800].forEach((delay) => {
+          setTimeout(() => {
+            const combo = document.querySelector(
+              `#${CONTAINER_ID} select.goog-te-combo`
+            );
+            if (combo && combo.value !== "hi") {
+              combo.value = "hi";
+              combo.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }, delay);
+        });
+      }
     };
 
     if (!document.getElementById(SCRIPT_ID)) {
