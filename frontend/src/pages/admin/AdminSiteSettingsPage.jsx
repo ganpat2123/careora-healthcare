@@ -1,12 +1,13 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaPlus, FaTrash } from "react-icons/fa6";
 import AdminLayout from "./AdminLayout.jsx";
 import Toast from "../../components/Toast.jsx";
 import {
   getSiteSettings,
-  updateSiteSettings,
-} from "../../services/siteSettingsService.js";
+  updateSiteSettings } from
+"../../services/siteSettingsService.js";
 
 const defaultSettings = {
   siteName: "Bundelkhand Hospital",
@@ -19,24 +20,24 @@ const defaultSettings = {
     facebook: "",
     instagram: "",
     linkedin: "",
-    twitter: "",
+    twitter: ""
   },
   headerNav: [
-    { label: "Home", href: "/" },
-    { label: "About Us", href: "/about" },
-    { label: "Services", href: "/services" },
-    { label: "Specialities", href: "/specialities" },
-    { label: "Doctors", href: "/doctors" },
-    { label: "Contact", href: "/contact" },
-  ],
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Specialities", href: "/specialities" },
+  { label: "Doctors", href: "/doctors" },
+  { label: "Contact", href: "/contact" }],
+
   footerDescription: "",
   footerNote: "",
   copyrightText: "",
   seoTitle: "",
-  seoDescription: "",
+  seoDescription: ""
 };
 
-export default function AdminSiteSettingsPage() {
+export default function AdminSiteSettingsPage() {const { t } = useTranslation();
   const [form, setForm] = useState(defaultSettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -60,21 +61,21 @@ export default function AdminSiteSettingsPage() {
           ...data,
           socialLinks: {
             ...defaultSettings.socialLinks,
-            ...(data.socialLinks || {}),
+            ...(data.socialLinks || {})
           },
           headerNav:
-            Array.isArray(data.headerNav)
-              ? data.headerNav.map((item) => ({
-                  label: item.label || "",
-                  href: item.href || "",
-                }))
-              : defaultSettings.headerNav,
+          Array.isArray(data.headerNav) ?
+          data.headerNav.map((item) => ({
+            label: item.label || "",
+            href: item.href || ""
+          })) :
+          defaultSettings.headerNav
         });
       } catch (err) {
         if (active) {
           setError(
             err.response?.data?.message ||
-              "Unable to load site settings."
+            "Unable to load site settings."
           );
         }
       } finally {
@@ -92,7 +93,7 @@ export default function AdminSiteSettingsPage() {
   const updateField = (field, value) => {
     setForm((previous) => ({
       ...previous,
-      [field]: value,
+      [field]: value
     }));
   };
 
@@ -101,8 +102,8 @@ export default function AdminSiteSettingsPage() {
       ...previous,
       socialLinks: {
         ...previous.socialLinks,
-        [field]: value,
-      },
+        [field]: value
+      }
     }));
   };
 
@@ -112,12 +113,12 @@ export default function AdminSiteSettingsPage() {
 
       headerNav[index] = {
         ...headerNav[index],
-        [field]: value,
+        [field]: value
       };
 
       return {
         ...previous,
-        headerNav,
+        headerNav
       };
     });
   };
@@ -126,9 +127,9 @@ export default function AdminSiteSettingsPage() {
     setForm((previous) => ({
       ...previous,
       headerNav: [
-        ...previous.headerNav,
-        { label: "", href: "/" },
-      ],
+      ...previous.headerNav,
+      { label: "", href: "/" }]
+
     }));
   };
 
@@ -137,7 +138,7 @@ export default function AdminSiteSettingsPage() {
       ...previous,
       headerNav: previous.headerNav.filter(
         (_, itemIndex) => itemIndex !== index
-      ),
+      )
     }));
   };
 
@@ -147,7 +148,7 @@ export default function AdminSiteSettingsPage() {
     if (!form.siteName.trim()) {
       setToast({
         type: "error",
-        message: "Site name is required.",
+        message: "Site name is required."
       });
       return;
     }
@@ -155,7 +156,7 @@ export default function AdminSiteSettingsPage() {
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       setToast({
         type: "error",
-        message: "Please enter a valid email address.",
+        message: "Please enter a valid email address."
       });
       return;
     }
@@ -167,7 +168,7 @@ export default function AdminSiteSettingsPage() {
     if (invalidNav) {
       setToast({
         type: "error",
-        message: "Every navigation item needs a label and route.",
+        message: "Every navigation item needs a label and route."
       });
       return;
     }
@@ -187,14 +188,14 @@ export default function AdminSiteSettingsPage() {
       seoDescription: form.seoDescription.trim(),
       socialLinks: Object.fromEntries(
         Object.entries(form.socialLinks).map(([key, value]) => [
-          key,
-          value.trim(),
-        ])
+        key,
+        value.trim()]
+        )
       ),
       headerNav: form.headerNav.map((item) => ({
         label: item.label.trim(),
-        href: item.href.trim(),
-      })),
+        href: item.href.trim()
+      }))
     };
 
     try {
@@ -206,14 +207,14 @@ export default function AdminSiteSettingsPage() {
 
       setToast({
         type: "success",
-        message: "Global site settings saved successfully.",
+        message: "Global site settings saved successfully."
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to save site settings.",
+        err.response?.data?.message ||
+        "Failed to save site settings."
       });
     } finally {
       setSaving(false);
@@ -221,324 +222,324 @@ export default function AdminSiteSettingsPage() {
   };
 
   return (
-    <AdminLayout title="Global Site Settings">
-      {loading ? (
-        <div className="panel-loading">
-          Loading site settings...
-        </div>
-      ) : error ? (
-        <div className="panel-error" role="alert">
+    <AdminLayout title={t("Global Site Settings")}>
+      {loading ?
+      <div className="panel-loading">{t("Loading site settings...")}
+
+      </div> :
+      error ?
+      <div className="panel-error" role="alert">
           {error}
           <button
-            type="button"
-            className="panel-btn panel-btn-secondary panel-btn-sm"
-            style={{ marginLeft: "10px" }}
-            onClick={() => window.location.reload()}
-          >
-            Retry
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={handleSave}>
+          type="button"
+          className="panel-btn panel-btn-secondary panel-btn-sm"
+          style={{ marginLeft: "10px" }}
+          onClick={() => window.location.reload()}
+        >{t("Retry")}
+
+        </button>
+        </div> :
+
+      <form onSubmit={handleSave}>
           <div className="panel-card">
             <div className="panel-card-header">
-              <h2 className="panel-card-title">
-                Brand, Contact & SEO
-              </h2>
+              <h2 className="panel-card-title">{t("Brand, Contact & SEO")}
+
+            </h2>
 
               <button
-                type="submit"
-                className="panel-btn panel-btn-primary"
-                disabled={saving}
-              >
+              type="submit"
+              className="panel-btn panel-btn-primary"
+              disabled={saving}
+            >
                 {saving ? "Saving..." : "Save Site Settings"}
               </button>
             </div>
 
             <div className="panel-form-grid">
               <div className="panel-form-field">
-                <label>Site Name *</label>
+                <label>{t("Site Name *")}</label>
                 <input
-                  className="panel-input"
-                  value={form.siteName}
-                  maxLength={100}
-                  onChange={(e) =>
-                    updateField("siteName", e.target.value)
-                  }
-                  required
-                />
+                className="panel-input"
+                value={form.siteName}
+                maxLength={100}
+                onChange={(e) =>
+                updateField("siteName", e.target.value)
+                }
+                required
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Site Tagline</label>
+                <label>{t("Site Tagline")}</label>
                 <input
-                  className="panel-input"
-                  value={form.siteTagline}
-                  maxLength={180}
-                  onChange={(e) =>
-                    updateField("siteTagline", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.siteTagline}
+                maxLength={180}
+                onChange={(e) =>
+                updateField("siteTagline", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Header & Footer Phone</label>
+                <label>{t("Header & Footer Phone")}</label>
                 <input
-                  className="panel-input"
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) =>
-                    updateField("phone", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="tel"
+                value={form.phone}
+                onChange={(e) =>
+                updateField("phone", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Header & Footer Email</label>
+                <label>{t("Header & Footer Email")}</label>
                 <input
-                  className="panel-input"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) =>
-                    updateField("email", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="email"
+                value={form.email}
+                onChange={(e) =>
+                updateField("email", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Address</label>
+                <label>{t("Address")}</label>
                 <input
-                  className="panel-input"
-                  value={form.address}
-                  onChange={(e) =>
-                    updateField("address", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.address}
+                onChange={(e) =>
+                updateField("address", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Working Hours</label>
+                <label>{t("Working Hours")}</label>
                 <input
-                  className="panel-input"
-                  value={form.workingHours}
-                  onChange={(e) =>
-                    updateField("workingHours", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.workingHours}
+                onChange={(e) =>
+                updateField("workingHours", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>SEO Page Title</label>
+                <label>{t("SEO Page Title")}</label>
                 <input
-                  className="panel-input"
-                  value={form.seoTitle}
-                  maxLength={180}
-                  onChange={(e) =>
-                    updateField("seoTitle", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.seoTitle}
+                maxLength={180}
+                onChange={(e) =>
+                updateField("seoTitle", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field full">
-                <label>SEO Meta Description</label>
+                <label>{t("SEO Meta Description")}</label>
                 <textarea
-                  className="panel-textarea"
-                  rows={3}
-                  value={form.seoDescription}
-                  maxLength={320}
-                  onChange={(e) =>
-                    updateField("seoDescription", e.target.value)
-                  }
-                />
+                className="panel-textarea"
+                rows={3}
+                value={form.seoDescription}
+                maxLength={320}
+                onChange={(e) =>
+                updateField("seoDescription", e.target.value)
+                }
+              />
               </div>
             </div>
           </div>
 
           <div className="panel-card">
             <h2
-              className="panel-card-title"
-              style={{ marginBottom: "14px" }}
-            >
-              Social Links & Footer
-            </h2>
+            className="panel-card-title"
+            style={{ marginBottom: "14px" }}
+          >{t("Social Links & Footer")}
+
+          </h2>
 
             <div className="panel-form-grid">
               <div className="panel-form-field">
-                <label>Facebook URL</label>
+                <label>{t("Facebook URL")}</label>
                 <input
-                  className="panel-input"
-                  type="url"
-                  value={form.socialLinks.facebook}
-                  onChange={(e) =>
-                    updateSocial("facebook", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="url"
+                value={form.socialLinks.facebook}
+                onChange={(e) =>
+                updateSocial("facebook", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Instagram URL</label>
+                <label>{t("Instagram URL")}</label>
                 <input
-                  className="panel-input"
-                  type="url"
-                  value={form.socialLinks.instagram}
-                  onChange={(e) =>
-                    updateSocial("instagram", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="url"
+                value={form.socialLinks.instagram}
+                onChange={(e) =>
+                updateSocial("instagram", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>LinkedIn URL</label>
+                <label>{t("LinkedIn URL")}</label>
                 <input
-                  className="panel-input"
-                  type="url"
-                  value={form.socialLinks.linkedin}
-                  onChange={(e) =>
-                    updateSocial("linkedin", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="url"
+                value={form.socialLinks.linkedin}
+                onChange={(e) =>
+                updateSocial("linkedin", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>X (Twitter) URL</label>
+                <label>{t("X (Twitter) URL")}</label>
                 <input
-                  className="panel-input"
-                  type="url"
-                  value={form.socialLinks.twitter}
-                  onChange={(e) =>
-                    updateSocial("twitter", e.target.value)
-                  }
-                />
+                className="panel-input"
+                type="url"
+                value={form.socialLinks.twitter}
+                onChange={(e) =>
+                updateSocial("twitter", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field full">
-                <label>Footer Description</label>
+                <label>{t("Footer Description")}</label>
                 <textarea
-                  className="panel-textarea"
-                  rows={3}
-                  value={form.footerDescription}
-                  onChange={(e) =>
-                    updateField("footerDescription", e.target.value)
-                  }
-                />
+                className="panel-textarea"
+                rows={3}
+                value={form.footerDescription}
+                onChange={(e) =>
+                updateField("footerDescription", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Footer Note</label>
+                <label>{t("Footer Note")}</label>
                 <input
-                  className="panel-input"
-                  value={form.footerNote}
-                  onChange={(e) =>
-                    updateField("footerNote", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.footerNote}
+                onChange={(e) =>
+                updateField("footerNote", e.target.value)
+                }
+              />
               </div>
 
               <div className="panel-form-field">
-                <label>Copyright Text</label>
+                <label>{t("Copyright Text")}</label>
                 <input
-                  className="panel-input"
-                  value={form.copyrightText}
-                  onChange={(e) =>
-                    updateField("copyrightText", e.target.value)
-                  }
-                />
+                className="panel-input"
+                value={form.copyrightText}
+                onChange={(e) =>
+                updateField("copyrightText", e.target.value)
+                }
+              />
               </div>
             </div>
           </div>
 
           <div className="panel-card">
             <div className="panel-card-header">
-              <h2 className="panel-card-title">
-                Navbar Menu Items ({form.headerNav.length})
+              <h2 className="panel-card-title">{t("Navbar Menu Items (")}
+              {form.headerNav.length})
               </h2>
 
               <button
-                type="button"
-                className="panel-btn panel-btn-secondary panel-btn-sm"
-                onClick={addNavItem}
-                disabled={saving}
-              >
-                <FaPlus /> Add Link
-              </button>
+              type="button"
+              className="panel-btn panel-btn-secondary panel-btn-sm"
+              onClick={addNavItem}
+              disabled={saving}
+            >
+                <FaPlus />{t("Add Link")}
+            </button>
             </div>
 
-            {form.headerNav.map((item, index) => (
-              <div
-                key={index}
-                className="panel-form-grid"
-                style={{
-                  border: "1px solid #e2e8f0",
-                  padding: "12px",
-                  borderRadius: "8px",
-                  marginBottom: "10px",
-                }}
-              >
+            {form.headerNav.map((item, index) =>
+          <div
+            key={index}
+            className="panel-form-grid"
+            style={{
+              border: "1px solid #e2e8f0",
+              padding: "12px",
+              borderRadius: "8px",
+              marginBottom: "10px"
+            }}
+          >
                 <div className="panel-form-field">
-                  <label>Menu Label *</label>
+                  <label>{t("Menu Label *")}</label>
                   <input
-                    className="panel-input"
-                    value={item.label}
-                    onChange={(e) =>
-                      updateNavItem(index, "label", e.target.value)
-                    }
-                    required
-                  />
+                className="panel-input"
+                value={item.label}
+                onChange={(e) =>
+                updateNavItem(index, "label", e.target.value)
+                }
+                required
+              />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Route / URL *</label>
+                  <label>{t("Route / URL *")}</label>
                   <input
-                    className="panel-input"
-                    value={item.href}
-                    onChange={(e) =>
-                      updateNavItem(index, "href", e.target.value)
-                    }
-                    required
-                  />
+                className="panel-input"
+                value={item.href}
+                onChange={(e) =>
+                updateNavItem(index, "href", e.target.value)
+                }
+                required
+              />
                 </div>
 
                 <div
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-end",
-                  }}
-                >
+              style={{
+                display: "flex",
+                alignItems: "flex-end"
+              }}
+            >
                   <button
-                    type="button"
-                    className="panel-btn panel-btn-danger panel-btn-sm"
-                    onClick={() => removeNavItem(index)}
-                    disabled={saving}
-                  >
-                    <FaTrash /> Remove
-                  </button>
+                type="button"
+                className="panel-btn panel-btn-danger panel-btn-sm"
+                onClick={() => removeNavItem(index)}
+                disabled={saving}
+              >
+                    <FaTrash />{t("Remove")}
+              </button>
                 </div>
               </div>
-            ))}
+          )}
           </div>
 
           <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              marginBottom: "20px",
-            }}
-          >
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            marginBottom: "20px"
+          }}
+        >
             <button
-              type="submit"
-              className="panel-btn panel-btn-primary"
-              disabled={saving}
-            >
+            type="submit"
+            className="panel-btn panel-btn-primary"
+            disabled={saving}
+          >
               {saving ? "Saving..." : "Save All Site Settings"}
             </button>
           </div>
         </form>
-      )}
+      }
 
       <Toast
         toast={toast}
         onClose={() => setToast(null)}
       />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

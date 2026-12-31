@@ -1,20 +1,21 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FaEnvelope,
   FaPhone,
   FaLocationDot,
   FaArrowRight,
   FaClock,
-  FaCircleCheck,
-} from "react-icons/fa6";
+  FaCircleCheck } from
+"react-icons/fa6";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import {
   sendContactMessage,
-  getContactPage,
-} from "../services/contactService.js";
+  getContactPage } from
+"../services/contactService.js";
 import "./contact.css";
 
 const initialForm = {
@@ -22,14 +23,14 @@ const initialForm = {
   email: "",
   phone: "",
   subject: "",
-  message: "",
+  message: ""
 };
 
 const defaultContactInfo = {
   email: "",
   phone: "",
   address: "",
-  workingHours: "",
+  workingHours: ""
 };
 
 const replaceBrand = (value) => {
@@ -44,9 +45,9 @@ const replaceBrand = (value) => {
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
-        key,
-        replaceBrand(item),
-      ])
+      key,
+      replaceBrand(item)]
+      )
     );
   }
 
@@ -62,13 +63,14 @@ const cleanContactInfo = (data = {}) => {
     ...defaultContactInfo,
     ...updatedData,
     email:
-      email.toLowerCase() === "hello@bundelkhand.example"
-        ? ""
-        : email,
+    email.toLowerCase() === "hello@bundelkhand.example" ?
+    "" :
+    email
   };
 };
 
 export default function Contact() {
+  const { t } = useTranslation();
   const [form, setForm] = useState(initialForm);
   const [contactInfo, setContactInfo] = useState(defaultContactInfo);
   const [pageLoading, setPageLoading] = useState(true);
@@ -110,7 +112,7 @@ export default function Contact() {
 
     setForm((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: value
     }));
 
     setIdempotencyKey("");
@@ -128,21 +130,21 @@ export default function Contact() {
     setSuccess("");
 
     const requestKey =
-      idempotencyKey ||
-      (globalThis.crypto?.randomUUID?.() ||
-        `contact-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    idempotencyKey ||
+    globalThis.crypto?.randomUUID?.() ||
+    `contact-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
     setIdempotencyKey(requestKey);
 
     try {
       const response = await sendContactMessage({
         ...form,
-        idempotencyKey: requestKey,
+        idempotencyKey: requestKey
       });
 
       setSuccess(
         response.message ||
-          "Your message has been sent successfully. Our team will get back to you."
+        "Your message has been sent successfully. Our team will get back to you."
       );
 
       setForm(initialForm);
@@ -152,7 +154,7 @@ export default function Contact() {
 
       setError(
         err.response?.data?.message ||
-          "Unable to send your message. Please try again."
+        "Unable to send your message. Please try again."
       );
     } finally {
       setLoading(false);
@@ -169,7 +171,7 @@ export default function Contact() {
             <div className="contact-hero-copy">
               <span className="contact-eyebrow">
                 {contactInfo.heroEyebrow ||
-                  "BUNDELKHAND HOSPITAL / CONTACT"}
+                "BUNDELKHAND HOSPITAL / CONTACT"}
               </span>
 
               <h1>
@@ -179,21 +181,21 @@ export default function Contact() {
 
               <p>
                 {contactInfo.heroDescription ||
-                  "Have a question about our services or need help finding the right care? Reach out to our team. We're happy to help you take the next step."}
+                "Have a question about our services or need help finding the right care? Reach out to our team. We're happy to help you take the next step."}
               </p>
 
-              <a href="#contact-form" className="contact-hero-link">
-                Send us a message <FaArrowRight />
+              <a href="#contact-form" className="contact-hero-link">{t("Send us a message")}
+                <FaArrowRight />
               </a>
             </div>
 
             <div className="contact-hero-visual">
               <img
                 src={
-                  contactInfo.heroImage ||
-                  "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=1000&auto=format&fit=crop&q=85"
+                contactInfo.heroImage ||
+                "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=1000&auto=format&fit=crop&q=85"
                 }
-                alt="Healthcare professional ready to help"
+                alt={t("Healthcare professional ready to help")}
               />
 
               <div className="contact-visual-note">
@@ -207,7 +209,7 @@ export default function Contact() {
                   </strong>
                   <p>
                     {contactInfo.imageNoteDescription ||
-                      "Every question deserves attention."}
+                    "Every question deserves attention."}
                   </p>
                 </div>
               </div>
@@ -218,24 +220,24 @@ export default function Contact() {
         <section className="contact-info-section">
           <div className="contact-container">
             <div className="contact-section-heading">
-              <span className="contact-eyebrow">GET IN TOUCH</span>
-              <h2>How can we help you?</h2>
-              <p>
-                Choose the best way to connect with Bundelkhand Hospital.
+              <span className="contact-eyebrow">{t("GET IN TOUCH")}</span>
+              <h2>{t("How can we help you?")}</h2>
+              <p>{t("Choose the best way to connect with Bundelkhand Hospital.")}
+
               </p>
             </div>
 
-            {pageLoading ? (
-              <div className="hr-state">
-                Loading contact information...
-              </div>
-            ) : (
-              <>
-                {infoError && (
-                  <div className="contact-alert contact-error">
+            {pageLoading ?
+            <div className="hr-state">{t("Loading contact information...")}
+
+            </div> :
+
+            <>
+                {infoError &&
+              <div className="contact-alert contact-error">
                     {infoError}
                   </div>
-                )}
+              }
 
                 <div className="contact-info-grid">
                   <article className="contact-info-card">
@@ -243,19 +245,19 @@ export default function Contact() {
                       <FaEnvelope />
                     </span>
 
-                    <span className="contact-card-label">EMAIL US</span>
-                    <h3>Send an email</h3>
+                    <span className="contact-card-label">{t("EMAIL US")}</span>
+                    <h3>{t("Send an email")}</h3>
 
                     <p>
                       {contactInfo.emailDescription ||
-                        "Have a question? Write to our team and we will be happy to assist."}
+                    "Have a question? Write to our team and we will be happy to assist."}
                     </p>
 
-                    {contactInfo.email && (
-                      <a href={`mailto:${contactInfo.email}`}>
+                    {contactInfo.email &&
+                  <a href={`mailto:${contactInfo.email}`}>
                         {contactInfo.email} <FaArrowRight />
                       </a>
-                    )}
+                  }
                   </article>
 
                   <article className="contact-info-card">
@@ -263,19 +265,19 @@ export default function Contact() {
                       <FaPhone />
                     </span>
 
-                    <span className="contact-card-label">CALL US</span>
-                    <h3>Appointment support</h3>
+                    <span className="contact-card-label">{t("CALL US")}</span>
+                    <h3>{t("Appointment support")}</h3>
 
                     <p>
                       {contactInfo.phoneDescription ||
-                        "Need help with an appointment or finding a clinician? Contact our team."}
+                    "Need help with an appointment or finding a clinician? Contact our team."}
                     </p>
 
-                    {contactInfo.phone && (
-                      <a href={`tel:${contactInfo.phone}`}>
+                    {contactInfo.phone &&
+                  <a href={`tel:${contactInfo.phone}`}>
                         {contactInfo.phone} <FaArrowRight />
                       </a>
-                    )}
+                  }
                   </article>
 
                   <article className="contact-info-card">
@@ -283,55 +285,55 @@ export default function Contact() {
                       <FaLocationDot />
                     </span>
 
-                    <span className="contact-card-label">VISIT US</span>
-                    <h3>Our location</h3>
+                    <span className="contact-card-label">{t("VISIT US")}</span>
+                    <h3>{t("Our location")}</h3>
 
                     <p>
                       {contactInfo.addressDescription ||
-                        "Find our location and connect with Bundelkhand Hospital."}
+                    "Find our location and connect with Bundelkhand Hospital."}
                     </p>
 
-                    {contactInfo.address && (
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          contactInfo.address
-                        )}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Get directions <FaArrowRight />
+                    {contactInfo.address &&
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      contactInfo.address
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >{t("Get directions")}
+                    <FaArrowRight />
                       </a>
-                    )}
+                  }
                   </article>
                 </div>
 
-                {contactInfo.workingHours && (
-                  <div className="contact-promise">
+                {contactInfo.workingHours &&
+              <div className="contact-promise">
                     <span>
                       <FaClock />
                     </span>
                     <div>
-                      <strong>Working hours</strong>
+                      <strong>{t("Working hours")}</strong>
                       <p>{contactInfo.workingHours}</p>
                     </div>
                   </div>
-                )}
+              }
               </>
-            )}
+            }
           </div>
         </section>
 
         <section className="contact-form-section" id="contact-form">
           <div className="contact-container contact-form-layout">
             <div className="contact-form-intro">
-              <span className="contact-eyebrow">LET'S TALK</span>
+              <span className="contact-eyebrow">{t("LET'S TALK")}</span>
 
-              <h2>Tell us what's on your mind.</h2>
+              <h2>{t("Tell us what's on your mind.")}</h2>
 
-              <p>
-                Complete the form and share a little about how we can
-                assist you. Please don't include urgent medical
-                information in this general enquiry form.
+              <p>{t("Complete the form and share a little about how we can assist you. Please don't include urgent medical information in this general enquiry form.")}
+
+
+
               </p>
 
               <div className="contact-promise">
@@ -339,8 +341,8 @@ export default function Contact() {
                   <FaCircleCheck />
                 </span>
                 <div>
-                  <strong>We're listening.</strong>
-                  <p>Your enquiry will be sent securely to our team.</p>
+                  <strong>{t("We're listening.")}</strong>
+                  <p>{t("Your enquiry will be sent securely to our team.")}</p>
                 </div>
               </div>
 
@@ -349,38 +351,38 @@ export default function Contact() {
                   <FaClock />
                 </span>
                 <div>
-                  <strong>One step at a time.</strong>
-                  <p>We'll review your message and respond when possible.</p>
+                  <strong>{t("One step at a time.")}</strong>
+                  <p>{t("We'll review your message and respond when possible.")}</p>
                 </div>
               </div>
             </div>
 
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="contact-form-heading">
-                <span>CONTACT FORM</span>
-                <h3>Send us a message</h3>
-                <p>Fields marked with * are required.</p>
+                <span>{t("CONTACT FORM")}</span>
+                <h3>{t("Send us a message")}</h3>
+                <p>{t("Fields marked with * are required.")}</p>
               </div>
 
-              {success && (
-                <div className="contact-alert contact-success">
+              {success &&
+              <div className="contact-alert contact-success">
                   <FaCircleCheck /> {success}
                 </div>
-              )}
+              }
 
-              {error && (
-                <div className="contact-alert contact-error">
+              {error &&
+              <div className="contact-alert contact-error">
                   {error}
                 </div>
-              )}
+              }
 
               <div className="contact-fields-grid">
-                <label>
-                  Full name *
+                <label>{t("Full name *")}
+
                   <input
                     type="text"
                     name="name"
-                    placeholder="Enter your full name"
+                    placeholder={t("Enter your full name")}
                     value={form.name}
                     onChange={handleChange}
                     required
@@ -389,8 +391,8 @@ export default function Contact() {
                   />
                 </label>
 
-                <label>
-                  Email address *
+                <label>{t("Email address *")}
+
                   <input
                     type="email"
                     name="email"
@@ -402,45 +404,45 @@ export default function Contact() {
                   />
                 </label>
 
-                <label>
-                  Phone number
+                <label>{t("Phone number")}
+
                   <input
                     type="tel"
                     name="phone"
-                    placeholder="Enter your phone number"
+                    placeholder={t("Enter your phone number")}
                     value={form.phone}
                     onChange={handleChange}
                     maxLength={20}
                   />
                 </label>
 
-                <label>
-                  Subject *
+                <label>{t("Subject *")}
+
                   <select
                     name="subject"
                     value={form.subject}
                     onChange={handleChange}
                     required
                   >
-                    <option value="">Select a subject</option>
-                    <option value="General Enquiry">General Enquiry</option>
-                    <option value="Appointment Support">
-                      Appointment Support
+                    <option value="">{t("Select a subject")}</option>
+                    <option value="General Enquiry">{t("General Enquiry")}</option>
+                    <option value="Appointment Support">{t("Appointment Support")}
+
                     </option>
-                    <option value="Finding a Doctor">Finding a Doctor</option>
-                    <option value="Services Information">
-                      Services Information
+                    <option value="Finding a Doctor">{t("Finding a Doctor")}</option>
+                    <option value="Services Information">{t("Services Information")}
+
                     </option>
-                    <option value="Website Support">Website Support</option>
-                    <option value="Other">Other</option>
+                    <option value="Website Support">{t("Website Support")}</option>
+                    <option value="Other">{t("Other")}</option>
                   </select>
                 </label>
 
-                <label className="contact-full-field">
-                  Your message *
+                <label className="contact-full-field">{t("Your message *")}
+
                   <textarea
                     name="message"
-                    placeholder="How can we help you?"
+                    placeholder={t("How can we help you?")}
                     value={form.message}
                     onChange={handleChange}
                     rows="6"
@@ -460,9 +462,9 @@ export default function Contact() {
                 {!loading && <FaArrowRight />}
               </button>
 
-              <p className="contact-form-footnote">
-                By submitting this form, you agree to be contacted
-                regarding your enquiry.
+              <p className="contact-form-footnote">{t("By submitting this form, you agree to be contacted regarding your enquiry.")}
+
+
               </p>
             </form>
           </div>
@@ -472,23 +474,23 @@ export default function Contact() {
           <div className="contact-container">
             <span className="contact-eyebrow">
               {contactInfo.bottomEyebrow ||
-                "BUNDELKHAND HOSPITAL / PATIENT CARE"}
+              "BUNDELKHAND HOSPITAL / PATIENT CARE"}
             </span>
 
             <h2>
               {contactInfo.bottomTitle ||
-                "Better conversations lead to better care."}
+              "Better conversations lead to better care."}
             </h2>
 
             <p>
               {contactInfo.bottomDescription ||
-                "We're committed to making your healthcare journey feel clearer, simpler and more connected."}
+              "We're committed to making your healthcare journey feel clearer, simpler and more connected."}
             </p>
           </div>
         </section>
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }

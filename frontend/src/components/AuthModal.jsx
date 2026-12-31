@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useTranslation } from "react-i18next";import { useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 import { useAuth } from "../context/AuthContext.jsx";
-function AuthModal({ onClose }) {
+function AuthModal({ onClose }) {const { t } = useTranslation();
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const { login } = useAuth();
@@ -12,7 +12,7 @@ function AuthModal({ onClose }) {
       setSubmitted(true);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to sign in. Please try again.",
+        err.response?.data?.message || "Unable to sign in. Please try again."
       );
     }
   };
@@ -34,64 +34,64 @@ function AuthModal({ onClose }) {
           className="modal-close"
           type="button"
           onClick={onClose}
-          aria-label="Close sign-in"
+          aria-label={t("Close sign-in")}
         >
           <FaXmark />
         </button>
-        {submitted ? (
-          <div className="modal-confirmation">
-            <h2>Welcome back</h2>
-            <p>You are signed in to your Bundelkhand Hospital account.</p>
+        {submitted ?
+        <div className="modal-confirmation">
+            <h2>{t("Welcome back")}</h2>
+            <p>{t("You are signed in to your Bundelkhand Hospital account.")}</p>
             <button
-              className="btn btn-primary-custom"
-              type="button"
-              onClick={onClose}
-            >
-              Continue
-            </button>
-          </div>
-        ) : (
-          <>
-            <p className="eyebrow">YOUR BUNDELKHAND HOSPITAL ACCOUNT</p>
-            <h2 id="auth-title">Welcome back</h2>
-            <p className="modal-intro">
-              Sign in to continue to your care dashboard.
-            </p>
+            className="btn btn-primary-custom"
+            type="button"
+            onClick={onClose}
+          >{t("Continue")}
+
+          </button>
+          </div> :
+
+        <>
+            <p className="eyebrow">{t("YOUR BUNDELKHAND HOSPITAL ACCOUNT")}</p>
+            <h2 id="auth-title">{t("Welcome back")}</h2>
+            <p className="modal-intro">{t("Sign in to continue to your care dashboard.")}
+
+          </p>
             <form className="modal-form" onSubmit={submit}>
-              <label>
-                Email address
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  placeholder="you@example.com"
-                />
+              <label>{t("Email address")}
+
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+              />
               </label>
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  minLength="8"
-                  required
-                  placeholder="At least 8 characters"
-                />
+              <label>{t("Password")}
+
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                minLength="8"
+                required
+                placeholder={t("At least 8 characters")}
+              />
               </label>
-              <button className="btn btn-primary-custom w-100" type="submit">
-                Log in
-              </button>
+              <button className="btn btn-primary-custom w-100" type="submit">{t("Log in")}
+
+            </button>
               <p role="alert">{error}</p>
             </form>
             <p className="form-disclaimer">
-              <a href="/register">Create an account</a> ·{" "}
-              <a href="/forgot-password">Forgot password?</a>
+              <a href="/register">{t("Create an account")}</a> ·{" "}
+              <a href="/forgot-password">{t("Forgot password?")}</a>
             </p>
           </>
-        )}
+        }
       </section>
-    </div>
-  );
+    </div>);
+
 }
 export default AuthModal;

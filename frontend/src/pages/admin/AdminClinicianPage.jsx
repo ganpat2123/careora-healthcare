@@ -1,13 +1,14 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import AdminLayout from "./AdminLayout.jsx";
 import ImageUploadField from "../../components/ImageUploadField.jsx";
 import Toast from "../../components/Toast.jsx";
 
 import {
   getClinicianPageContent,
-  updateClinicianPageContent,
-} from "../../services/adminService.js";
+  updateClinicianPageContent } from
+"../../services/adminService.js";
 
 // ========================================
 // DEFAULT CONTENT
@@ -20,7 +21,7 @@ const defaultContent = {
     description: "",
     image: "",
     buttonText: "",
-    points: [],
+    points: []
   },
 
   search: {
@@ -28,35 +29,35 @@ const defaultContent = {
     title: "",
     description: "",
     placeholder: "",
-    buttonText: "",
+    buttonText: ""
   },
 
   specialities: [],
 
   // CARE TEAM VALUES
   values: [
-    {
-      id: "medical-expertise",
-      title: "Medical expertise",
-      description:
-        "Professional knowledge across different care areas.",
-      icon: "doctor",
-    },
-    {
-      id: "patient-first",
-      title: "Patient-first care",
-      description:
-        "Your concerns and wellbeing remain at the centre.",
-      icon: "heart",
-    },
-    {
-      id: "connected-support",
-      title: "Connected support",
-      description:
-        "Guidance to help you take your next step.",
-      icon: "calendar",
-    },
-  ],
+  {
+    id: "medical-expertise",
+    title: "Medical expertise",
+    description:
+    "Professional knowledge across different care areas.",
+    icon: "doctor"
+  },
+  {
+    id: "patient-first",
+    title: "Patient-first care",
+    description:
+    "Your concerns and wellbeing remain at the centre.",
+    icon: "heart"
+  },
+  {
+    id: "connected-support",
+    title: "Connected support",
+    description:
+    "Guidance to help you take your next step.",
+    icon: "calendar"
+  }],
+
 
   clinicians: [],
 
@@ -65,20 +66,20 @@ const defaultContent = {
     title: "",
     description: "",
     cardTag: "",
-    profileButton: "",
+    profileButton: ""
   },
 
   specialitySection: {
     eyebrow: "EXPLORE CARE",
     title: "Explore our specialities",
-    description: "Find the right care for your needs.",
+    description: "Find the right care for your needs."
   },
 
   cta: {
     eyebrow: "",
     title: "",
     description: "",
-    buttonText: "",
+    buttonText: ""
   },
 
   uiText: {
@@ -100,8 +101,8 @@ const defaultContent = {
     findClinicianFloatingDescription: "Focused on your wellbeing",
 
     findClinicianBottomTitle: "Here for your health",
-    findClinicianBottomDescription: "Every step of the way",
-  },
+    findClinicianBottomDescription: "Every step of the way"
+  }
 };
 
 // ========================================
@@ -113,7 +114,7 @@ function Field({
   value,
   onChange,
   type = "text",
-  placeholder = "",
+  placeholder = ""
 }) {
   return (
     <div className="panel-form-field">
@@ -126,8 +127,8 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
-    </div>
-  );
+    </div>);
+
 }
 
 function TextAreaField({
@@ -135,7 +136,7 @@ function TextAreaField({
   value,
   onChange,
   rows = 3,
-  placeholder = "",
+  placeholder = ""
 }) {
   return (
     <div className="panel-form-field full">
@@ -148,8 +149,8 @@ function TextAreaField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
-    </div>
-  );
+    </div>);
+
 }
 
 function SectionHeader({ title, description }) {
@@ -159,15 +160,15 @@ function SectionHeader({ title, description }) {
         <h2 className="panel-card-title">{title}</h2>
         {description && <p>{description}</p>}
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 // ========================================
 // MAIN ADMIN PAGE
 // ========================================
 
-export default function AdminClinicianPage() {
+export default function AdminClinicianPage() {const { t } = useTranslation();
   const [content, setContent] = useState(defaultContent);
 
   const [loading, setLoading] = useState(true);
@@ -195,46 +196,46 @@ export default function AdminClinicianPage() {
 
           hero: {
             ...defaultContent.hero,
-            ...(data?.hero || {}),
+            ...(data?.hero || {})
           },
 
           search: {
             ...defaultContent.search,
-            ...(data?.search || {}),
+            ...(data?.search || {})
           },
 
           clinicianSection: {
             ...defaultContent.clinicianSection,
-            ...(data?.clinicianSection || {}),
+            ...(data?.clinicianSection || {})
           },
 
           specialitySection: {
             ...defaultContent.specialitySection,
-            ...(data?.specialitySection || {}),
+            ...(data?.specialitySection || {})
           },
 
           cta: {
             ...defaultContent.cta,
-            ...(data?.cta || {}),
+            ...(data?.cta || {})
           },
 
           uiText: {
             ...defaultContent.uiText,
-            ...(data?.uiText || {}),
+            ...(data?.uiText || {})
           },
 
-          specialities: Array.isArray(data?.specialities)
-            ? data.specialities
-            : [],
+          specialities: Array.isArray(data?.specialities) ?
+          data.specialities :
+          [],
 
           // LOAD VALUES
-          values: Array.isArray(data?.values)
-            ? data.values
-            : defaultContent.values,
+          values: Array.isArray(data?.values) ?
+          data.values :
+          defaultContent.values,
 
-          clinicians: Array.isArray(data?.clinicians)
-            ? data.clinicians
-            : [],
+          clinicians: Array.isArray(data?.clinicians) ?
+          data.clinicians :
+          []
         });
       } catch (err) {
         console.error("Clinician Page Load Error:", err);
@@ -242,7 +243,7 @@ export default function AdminClinicianPage() {
         if (mounted) {
           setError(
             err.response?.data?.message ||
-              "Unable to load Clinician Page."
+            "Unable to load Clinician Page."
           );
         }
       } finally {
@@ -268,8 +269,8 @@ export default function AdminClinicianPage() {
       ...prev,
       [section]: {
         ...(prev[section] || {}),
-        [key]: value,
-      },
+        [key]: value
+      }
     }));
   };
 
@@ -282,13 +283,13 @@ export default function AdminClinicianPage() {
       ...prev,
 
       [arrayName]: (prev[arrayName] || []).map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              [key]: value,
-            }
-          : item
-      ),
+      i === index ?
+      {
+        ...item,
+        [key]: value
+      } :
+      item
+      )
     }));
   };
 
@@ -299,7 +300,7 @@ export default function AdminClinicianPage() {
   const addItem = (arrayName, item) => {
     setContent((prev) => ({
       ...prev,
-      [arrayName]: [...(prev[arrayName] || []), item],
+      [arrayName]: [...(prev[arrayName] || []), item]
     }));
   };
 
@@ -313,7 +314,7 @@ export default function AdminClinicianPage() {
 
       [arrayName]: (prev[arrayName] || []).filter(
         (_, i) => i !== index
-      ),
+      )
     }));
   };
 
@@ -331,7 +332,7 @@ export default function AdminClinicianPage() {
 
       setToast({
         type: "success",
-        message: "Clinician / Care Team page updated successfully.",
+        message: "Clinician / Care Team page updated successfully."
       });
     } catch (err) {
       console.error("Clinician Page Save Error:", err);
@@ -339,8 +340,8 @@ export default function AdminClinicianPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to update Clinician Page.",
+        err.response?.data?.message ||
+        "Failed to update Clinician Page."
       });
     } finally {
       setSaving(false);
@@ -353,12 +354,12 @@ export default function AdminClinicianPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Clinician / Care Team Page">
-        <div className="panel-loading">
-          Loading Clinician Page...
+      <AdminLayout title={t("Clinician / Care Team Page")}>
+        <div className="panel-loading">{t("Loading Clinician Page...")}
+
         </div>
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   // ========================================
@@ -367,18 +368,18 @@ export default function AdminClinicianPage() {
 
   if (error) {
     return (
-      <AdminLayout title="Clinician / Care Team Page">
+      <AdminLayout title={t("Clinician / Care Team Page")}>
         <div className="panel-error">{error}</div>
 
         <button
           type="button"
           className="panel-btn"
           onClick={() => window.location.reload()}
-        >
-          Try Again
+        >{t("Try Again")}
+
         </button>
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   // ========================================
@@ -386,16 +387,16 @@ export default function AdminClinicianPage() {
   // ========================================
 
   return (
-    <AdminLayout title="Clinician / Care Team Page">
+    <AdminLayout title={t("Clinician / Care Team Page")}>
       <form onSubmit={handleSave}>
 
         {/* =================================
-            1. HERO SECTION
-        ================================= */}
+             1. HERO SECTION
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="1. Hero Section"
+            title={t("1. Hero Section")}
             description="Manage the main banner shown at the top of the Care Team page."
           />
 
@@ -404,7 +405,7 @@ export default function AdminClinicianPage() {
               label="Hero Eyebrow"
               value={content.hero.eyebrow}
               onChange={(v) =>
-                updateSection("hero", "eyebrow", v)
+              updateSection("hero", "eyebrow", v)
               }
             />
 
@@ -412,7 +413,7 @@ export default function AdminClinicianPage() {
               label="Hero Button Text"
               value={content.hero.buttonText}
               onChange={(v) =>
-                updateSection("hero", "buttonText", v)
+              updateSection("hero", "buttonText", v)
               }
             />
 
@@ -420,7 +421,7 @@ export default function AdminClinicianPage() {
               label="Hero Title"
               value={content.hero.title}
               onChange={(v) =>
-                updateSection("hero", "title", v)
+              updateSection("hero", "title", v)
               }
               rows={2}
             />
@@ -429,7 +430,7 @@ export default function AdminClinicianPage() {
               label="Hero Description"
               value={content.hero.description}
               onChange={(v) =>
-                updateSection("hero", "description", v)
+              updateSection("hero", "description", v)
               }
             />
 
@@ -438,10 +439,10 @@ export default function AdminClinicianPage() {
                 label="Hero Image"
                 value={content.hero.image || ""}
                 onChange={(url) =>
-                  updateSection("hero", "image", url)
+                updateSection("hero", "image", url)
                 }
                 onError={(msg) =>
-                  setToast({ type: "error", message: msg })
+                setToast({ type: "error", message: msg })
                 }
               />
             </div>
@@ -452,23 +453,23 @@ export default function AdminClinicianPage() {
               rows={4}
               placeholder={"Patient-first approach\nTrusted care team"}
               onChange={(v) =>
-                updateSection(
-                  "hero",
-                  "points",
-                  v.split("\n")
-                )
+              updateSection(
+                "hero",
+                "points",
+                v.split("\n")
+              )
               }
             />
           </div>
         </div>
 
         {/* =================================
-            2. SEARCH / INTRO SECTION
-        ================================= */}
+             2. SEARCH / INTRO SECTION
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="2. Search / Introduction Section"
+            title={t("2. Search / Introduction Section")}
             description="Manage the introduction and clinician search fields."
           />
 
@@ -477,7 +478,7 @@ export default function AdminClinicianPage() {
               label="Eyebrow"
               value={content.search.eyebrow}
               onChange={(v) =>
-                updateSection("search", "eyebrow", v)
+              updateSection("search", "eyebrow", v)
               }
             />
 
@@ -485,7 +486,7 @@ export default function AdminClinicianPage() {
               label="Section Title"
               value={content.search.title}
               onChange={(v) =>
-                updateSection("search", "title", v)
+              updateSection("search", "title", v)
               }
             />
 
@@ -493,7 +494,7 @@ export default function AdminClinicianPage() {
               label="Description"
               value={content.search.description}
               onChange={(v) =>
-                updateSection("search", "description", v)
+              updateSection("search", "description", v)
               }
             />
 
@@ -501,7 +502,7 @@ export default function AdminClinicianPage() {
               label="Search Placeholder"
               value={content.search.placeholder}
               onChange={(v) =>
-                updateSection("search", "placeholder", v)
+              updateSection("search", "placeholder", v)
               }
             />
 
@@ -509,19 +510,19 @@ export default function AdminClinicianPage() {
               label="Search Button Text"
               value={content.search.buttonText}
               onChange={(v) =>
-                updateSection("search", "buttonText", v)
+              updateSection("search", "buttonText", v)
               }
             />
           </div>
         </div>
 
         {/* =================================
-            3. SPECIALITIES SECTION
-        ================================= */}
+             3. SPECIALITIES SECTION
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="3. Specialities Section"
+            title={t("3. Specialities Section")}
             description="Manage the speciality section heading and speciality cards."
           />
 
@@ -530,7 +531,7 @@ export default function AdminClinicianPage() {
               label="Section Eyebrow"
               value={content.specialitySection.eyebrow}
               onChange={(v) =>
-                updateSection("specialitySection", "eyebrow", v)
+              updateSection("specialitySection", "eyebrow", v)
               }
             />
 
@@ -538,7 +539,7 @@ export default function AdminClinicianPage() {
               label="Section Title"
               value={content.specialitySection.title}
               onChange={(v) =>
-                updateSection("specialitySection", "title", v)
+              updateSection("specialitySection", "title", v)
               }
             />
 
@@ -546,308 +547,308 @@ export default function AdminClinicianPage() {
               label="Section Description"
               value={content.specialitySection.description}
               onChange={(v) =>
-                updateSection("specialitySection", "description", v)
+              updateSection("specialitySection", "description", v)
               }
             />
           </div>
 
-          {(content.specialities || []).map((item, index) => (
-            <div className="panel-card" key={item.id || index}>
+          {(content.specialities || []).map((item, index) =>
+          <div className="panel-card" key={item.id || index}>
               <div className="panel-card-header">
-                <h3 className="panel-card-title">
-                  Speciality {index + 1}
+                <h3 className="panel-card-title">{t("Speciality")}
+                {index + 1}
                 </h3>
 
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-danger"
-                  onClick={() =>
-                    removeItem("specialities", index)
-                  }
-                >
-                  Remove
-                </button>
+                type="button"
+                className="panel-btn panel-btn-danger"
+                onClick={() =>
+                removeItem("specialities", index)
+                }
+              >{t("Remove")}
+
+              </button>
               </div>
 
               <div className="panel-form-grid">
                 <Field
-                  label="Speciality ID"
-                  value={item.id}
-                  onChange={(v) =>
-                    updateArrayItem("specialities", index, "id", v)
-                  }
-                />
+                label="Speciality ID"
+                value={item.id}
+                onChange={(v) =>
+                updateArrayItem("specialities", index, "id", v)
+                }
+              />
 
                 <Field
-                  label="Speciality Name"
-                  value={item.name}
-                  onChange={(v) =>
-                    updateArrayItem("specialities", index, "name", v)
-                  }
-                />
+                label="Speciality Name"
+                value={item.name}
+                onChange={(v) =>
+                updateArrayItem("specialities", index, "name", v)
+                }
+              />
 
                 <Field
-                  label="Icon (heart, brain, bone, tooth, eye, stethoscope)"
-                  value={item.icon}
-                  onChange={(v) =>
-                    updateArrayItem("specialities", index, "icon", v)
-                  }
-                />
+                label="Icon (heart, brain, bone, tooth, eye, stethoscope)"
+                value={item.icon}
+                onChange={(v) =>
+                updateArrayItem("specialities", index, "icon", v)
+                }
+              />
 
                 <ImageUploadField
-                  label="Speciality Image"
-                  value={item.image || ""}
-                  onChange={(url) =>
-                    updateArrayItem("specialities", index, "image", url)
-                  }
-                />
+                label="Speciality Image"
+                value={item.image || ""}
+                onChange={(url) =>
+                updateArrayItem("specialities", index, "image", url)
+                }
+              />
 
                 <TextAreaField
-                  label="Description"
-                  value={item.description}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "specialities",
-                      index,
-                      "description",
-                      v
-                    )
-                  }
-                />
+                label="Description"
+                value={item.description}
+                onChange={(v) =>
+                updateArrayItem(
+                  "specialities",
+                  index,
+                  "description",
+                  v
+                )
+                }
+              />
               </div>
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn"
             onClick={() =>
-              addItem("specialities", {
-                id: `speciality-${Date.now()}`,
-                name: "",
-                description: "",
-                icon: "stethoscope",
-                image: "",
-              })
+            addItem("specialities", {
+              id: `speciality-${Date.now()}`,
+              name: "",
+              description: "",
+              icon: "stethoscope",
+              image: ""
+            })
             }
-          >
-            + Add Speciality
+          >{t("+ Add Speciality")}
+
           </button>
         </div>
 
         {/* =================================
-            4. CARE TEAM VALUES
-        ================================= */}
+             4. CARE TEAM VALUES
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="4. Care Team Values"
+            title={t("4. Care Team Values")}
             description="Manage the values displayed in the Care Team introduction section."
           />
 
-          {(content.values || []).map((item, index) => (
-            <div className="panel-card" key={item.id || index}>
+          {(content.values || []).map((item, index) =>
+          <div className="panel-card" key={item.id || index}>
               <div className="panel-card-header">
-                <h3 className="panel-card-title">
-                  Value {index + 1}
+                <h3 className="panel-card-title">{t("Value")}
+                {index + 1}
                 </h3>
 
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-danger"
-                  onClick={() => removeItem("values", index)}
-                >
-                  Remove Value
-                </button>
+                type="button"
+                className="panel-btn panel-btn-danger"
+                onClick={() => removeItem("values", index)}
+              >{t("Remove Value")}
+
+              </button>
               </div>
 
               <div className="panel-form-grid">
                 <Field
-                  label="Value ID"
-                  value={item.id}
-                  onChange={(v) =>
-                    updateArrayItem("values", index, "id", v)
-                  }
-                />
+                label="Value ID"
+                value={item.id}
+                onChange={(v) =>
+                updateArrayItem("values", index, "id", v)
+                }
+              />
 
                 <Field
-                  label="Value Title"
-                  value={item.title}
-                  onChange={(v) =>
-                    updateArrayItem("values", index, "title", v)
-                  }
-                />
+                label="Value Title"
+                value={item.title}
+                onChange={(v) =>
+                updateArrayItem("values", index, "title", v)
+                }
+              />
 
                 <Field
-                  label="Icon (doctor, heart, calendar)"
-                  value={item.icon}
-                  onChange={(v) =>
-                    updateArrayItem("values", index, "icon", v)
-                  }
-                />
+                label="Icon (doctor, heart, calendar)"
+                value={item.icon}
+                onChange={(v) =>
+                updateArrayItem("values", index, "icon", v)
+                }
+              />
 
                 <TextAreaField
-                  label="Value Description"
-                  value={item.description}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "values",
-                      index,
-                      "description",
-                      v
-                    )
-                  }
-                />
+                label="Value Description"
+                value={item.description}
+                onChange={(v) =>
+                updateArrayItem(
+                  "values",
+                  index,
+                  "description",
+                  v
+                )
+                }
+              />
               </div>
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn"
             onClick={() =>
-              addItem("values", {
-                id: `value-${Date.now()}`,
-                title: "",
-                description: "",
-                icon: "doctor",
-              })
+            addItem("values", {
+              id: `value-${Date.now()}`,
+              title: "",
+              description: "",
+              icon: "doctor"
+            })
             }
-          >
-            + Add Value
+          >{t("+ Add Value")}
+
           </button>
         </div>
 
         {/* =================================
-            5. CLINICIAN CARDS
-        ================================= */}
+             5. CLINICIAN CARDS
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="5. Clinician Cards"
+            title={t("5. Clinician Cards")}
             description="Add, edit or remove clinicians shown on the public page."
           />
 
-          {(content.clinicians || []).map((doctor, index) => (
-            <div className="panel-card" key={doctor.id || index}>
+          {(content.clinicians || []).map((doctor, index) =>
+          <div className="panel-card" key={doctor.id || index}>
               <div className="panel-card-header">
-                <h3 className="panel-card-title">
-                  Clinician {index + 1}
+                <h3 className="panel-card-title">{t("Clinician")}
+                {index + 1}
                 </h3>
 
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-danger"
-                  onClick={() =>
-                    removeItem("clinicians", index)
-                  }
-                >
-                  Remove Clinician
-                </button>
+                type="button"
+                className="panel-btn panel-btn-danger"
+                onClick={() =>
+                removeItem("clinicians", index)
+                }
+              >{t("Remove Clinician")}
+
+              </button>
               </div>
 
               <div className="panel-form-grid">
                 <Field
-                  label="Clinician ID"
-                  value={doctor.id}
-                  onChange={(v) =>
-                    updateArrayItem("clinicians", index, "id", v)
-                  }
-                />
+                label="Clinician ID"
+                value={doctor.id}
+                onChange={(v) =>
+                updateArrayItem("clinicians", index, "id", v)
+                }
+              />
 
                 <Field
-                  label="Clinician Name"
-                  value={doctor.name}
-                  onChange={(v) =>
-                    updateArrayItem("clinicians", index, "name", v)
-                  }
-                />
+                label="Clinician Name"
+                value={doctor.name}
+                onChange={(v) =>
+                updateArrayItem("clinicians", index, "name", v)
+                }
+              />
 
                 <Field
-                  label="Speciality"
-                  value={doctor.speciality}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "clinicians",
-                      index,
-                      "speciality",
-                      v
-                    )
-                  }
-                />
+                label="Speciality"
+                value={doctor.speciality}
+                onChange={(v) =>
+                updateArrayItem(
+                  "clinicians",
+                  index,
+                  "speciality",
+                  v
+                )
+                }
+              />
 
                 <Field
-                  label="Experience"
-                  value={doctor.experience}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "clinicians",
-                      index,
-                      "experience",
-                      v
-                    )
-                  }
-                />
+                label="Experience"
+                value={doctor.experience}
+                onChange={(v) =>
+                updateArrayItem(
+                  "clinicians",
+                  index,
+                  "experience",
+                  v
+                )
+                }
+              />
 
                 <Field
-                  label="Location"
-                  value={doctor.location}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "clinicians",
-                      index,
-                      "location",
-                      v
-                    )
-                  }
-                />
+                label="Location"
+                value={doctor.location}
+                onChange={(v) =>
+                updateArrayItem(
+                  "clinicians",
+                  index,
+                  "location",
+                  v
+                )
+                }
+              />
 
                 <div className="panel-form-field full">
                   <ImageUploadField
-                    label="Clinician Photo"
-                    value={doctor.image || ""}
-                    onChange={(url) =>
-                      updateArrayItem(
-                        "clinicians",
-                        index,
-                        "image",
-                        url
-                      )
-                    }
-                    onError={(msg) =>
-                      setToast({ type: "error", message: msg })
-                    }
-                  />
+                  label="Clinician Photo"
+                  value={doctor.image || ""}
+                  onChange={(url) =>
+                  updateArrayItem(
+                    "clinicians",
+                    index,
+                    "image",
+                    url
+                  )
+                  }
+                  onError={(msg) =>
+                  setToast({ type: "error", message: msg })
+                  }
+                />
                 </div>
               </div>
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn"
             onClick={() =>
-              addItem("clinicians", {
-                id: `clinician-${Date.now()}`,
-                name: "",
-                speciality: "",
-                experience: "",
-                location: "",
-                image: "",
-              })
+            addItem("clinicians", {
+              id: `clinician-${Date.now()}`,
+              name: "",
+              speciality: "",
+              experience: "",
+              location: "",
+              image: ""
+            })
             }
-          >
-            + Add Clinician
+          >{t("+ Add Clinician")}
+
           </button>
         </div>
 
         {/* =================================
-            6. CLINICIAN LISTING SECTION
-        ================================= */}
+             6. CLINICIAN LISTING SECTION
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="6. Clinician Listing Section"
+            title={t("6. Clinician Listing Section")}
             description="Control the heading and buttons displayed above clinician cards."
           />
 
@@ -856,7 +857,7 @@ export default function AdminClinicianPage() {
               label="Eyebrow"
               value={content.clinicianSection.eyebrow}
               onChange={(v) =>
-                updateSection("clinicianSection", "eyebrow", v)
+              updateSection("clinicianSection", "eyebrow", v)
               }
             />
 
@@ -864,7 +865,7 @@ export default function AdminClinicianPage() {
               label="Section Title"
               value={content.clinicianSection.title}
               onChange={(v) =>
-                updateSection("clinicianSection", "title", v)
+              updateSection("clinicianSection", "title", v)
               }
             />
 
@@ -872,7 +873,7 @@ export default function AdminClinicianPage() {
               label="Description"
               value={content.clinicianSection.description}
               onChange={(v) =>
-                updateSection("clinicianSection", "description", v)
+              updateSection("clinicianSection", "description", v)
               }
             />
 
@@ -880,7 +881,7 @@ export default function AdminClinicianPage() {
               label="Clinician Card Tag"
               value={content.clinicianSection.cardTag}
               onChange={(v) =>
-                updateSection("clinicianSection", "cardTag", v)
+              updateSection("clinicianSection", "cardTag", v)
               }
             />
 
@@ -888,19 +889,19 @@ export default function AdminClinicianPage() {
               label="Profile Button Text"
               value={content.clinicianSection.profileButton}
               onChange={(v) =>
-                updateSection("clinicianSection", "profileButton", v)
+              updateSection("clinicianSection", "profileButton", v)
               }
             />
           </div>
         </div>
 
         {/* =================================
-            7. CTA SECTION
-        ================================= */}
+             7. CTA SECTION
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="7. Call To Action Section"
+            title={t("7. Call To Action Section")}
             description="Manage the appointment call-to-action at the bottom of the page."
           />
 
@@ -909,7 +910,7 @@ export default function AdminClinicianPage() {
               label="CTA Eyebrow"
               value={content.cta.eyebrow}
               onChange={(v) =>
-                updateSection("cta", "eyebrow", v)
+              updateSection("cta", "eyebrow", v)
               }
             />
 
@@ -917,7 +918,7 @@ export default function AdminClinicianPage() {
               label="CTA Title"
               value={content.cta.title}
               onChange={(v) =>
-                updateSection("cta", "title", v)
+              updateSection("cta", "title", v)
               }
             />
 
@@ -925,7 +926,7 @@ export default function AdminClinicianPage() {
               label="CTA Description"
               value={content.cta.description}
               onChange={(v) =>
-                updateSection("cta", "description", v)
+              updateSection("cta", "description", v)
               }
             />
 
@@ -933,19 +934,19 @@ export default function AdminClinicianPage() {
               label="CTA Button Text"
               value={content.cta.buttonText}
               onChange={(v) =>
-                updateSection("cta", "buttonText", v)
+              updateSection("cta", "buttonText", v)
               }
             />
           </div>
         </div>
 
         {/* =================================
-            8. PUBLIC PAGE TEXT SETTINGS
-        ================================= */}
+             8. PUBLIC PAGE TEXT SETTINGS
+          ================================= */}
 
         <div className="panel-card">
           <SectionHeader
-            title="8. Public Page Text Settings"
+            title={t("8. Public Page Text Settings")}
             description="Manage additional text displayed on Care Team and Find a Clinician pages."
           />
 
@@ -954,7 +955,7 @@ export default function AdminClinicianPage() {
               label="Appointment Button Text"
               value={content.uiText.appointmentButton}
               onChange={(v) =>
-                updateSection("uiText", "appointmentButton", v)
+              updateSection("uiText", "appointmentButton", v)
               }
             />
 
@@ -962,7 +963,7 @@ export default function AdminClinicianPage() {
               label="Care Team Hero Floating Title"
               value={content.uiText.heroFloatingTitle}
               onChange={(v) =>
-                updateSection("uiText", "heroFloatingTitle", v)
+              updateSection("uiText", "heroFloatingTitle", v)
               }
             />
 
@@ -970,7 +971,7 @@ export default function AdminClinicianPage() {
               label="Care Team Hero Floating Description"
               value={content.uiText.heroFloatingDescription}
               onChange={(v) =>
-                updateSection("uiText", "heroFloatingDescription", v)
+              updateSection("uiText", "heroFloatingDescription", v)
               }
             />
 
@@ -978,7 +979,7 @@ export default function AdminClinicianPage() {
               label="All Specialities Filter Label"
               value={content.uiText.specialityFilterAll}
               onChange={(v) =>
-                updateSection("uiText", "specialityFilterAll", v)
+              updateSection("uiText", "specialityFilterAll", v)
               }
             />
 
@@ -986,7 +987,7 @@ export default function AdminClinicianPage() {
               label="Clinician Count Label"
               value={content.uiText.clinicianCountLabel}
               onChange={(v) =>
-                updateSection("uiText", "clinicianCountLabel", v)
+              updateSection("uiText", "clinicianCountLabel", v)
               }
             />
 
@@ -994,7 +995,7 @@ export default function AdminClinicianPage() {
               label="No Results Heading"
               value={content.uiText.noResultsTitle}
               onChange={(v) =>
-                updateSection("uiText", "noResultsTitle", v)
+              updateSection("uiText", "noResultsTitle", v)
               }
             />
 
@@ -1002,7 +1003,7 @@ export default function AdminClinicianPage() {
               label="No Results Description"
               value={content.uiText.noResultsDescription}
               onChange={(v) =>
-                updateSection("uiText", "noResultsDescription", v)
+              updateSection("uiText", "noResultsDescription", v)
               }
             />
 
@@ -1010,7 +1011,7 @@ export default function AdminClinicianPage() {
               label="Clear Search Button"
               value={content.uiText.clearSearchButton}
               onChange={(v) =>
-                updateSection("uiText", "clearSearchButton", v)
+              updateSection("uiText", "clearSearchButton", v)
               }
             />
 
@@ -1018,7 +1019,7 @@ export default function AdminClinicianPage() {
               label="Patient Focused Care Text"
               value={content.uiText.patientFocusedText}
               onChange={(v) =>
-                updateSection("uiText", "patientFocusedText", v)
+              updateSection("uiText", "patientFocusedText", v)
               }
             />
 
@@ -1026,11 +1027,11 @@ export default function AdminClinicianPage() {
               label="Find Clinician Floating Title"
               value={content.uiText.findClinicianFloatingTitle}
               onChange={(v) =>
-                updateSection(
-                  "uiText",
-                  "findClinicianFloatingTitle",
-                  v
-                )
+              updateSection(
+                "uiText",
+                "findClinicianFloatingTitle",
+                v
+              )
               }
             />
 
@@ -1038,11 +1039,11 @@ export default function AdminClinicianPage() {
               label="Find Clinician Floating Description"
               value={content.uiText.findClinicianFloatingDescription}
               onChange={(v) =>
-                updateSection(
-                  "uiText",
-                  "findClinicianFloatingDescription",
-                  v
-                )
+              updateSection(
+                "uiText",
+                "findClinicianFloatingDescription",
+                v
+              )
               }
             />
 
@@ -1050,11 +1051,11 @@ export default function AdminClinicianPage() {
               label="Find Clinician Bottom Title"
               value={content.uiText.findClinicianBottomTitle}
               onChange={(v) =>
-                updateSection(
-                  "uiText",
-                  "findClinicianBottomTitle",
-                  v
-                )
+              updateSection(
+                "uiText",
+                "findClinicianBottomTitle",
+                v
+              )
               }
             />
 
@@ -1062,26 +1063,26 @@ export default function AdminClinicianPage() {
               label="Find Clinician Bottom Description"
               value={content.uiText.findClinicianBottomDescription}
               onChange={(v) =>
-                updateSection(
-                  "uiText",
-                  "findClinicianBottomDescription",
-                  v
-                )
+              updateSection(
+                "uiText",
+                "findClinicianBottomDescription",
+                v
+              )
               }
             />
           </div>
         </div>
 
         {/* =================================
-            SAVE BUTTON
-        ================================= */}
+             SAVE BUTTON
+          ================================= */}
 
         <div
           style={{
             display: "flex",
             justifyContent: "flex-end",
             gap: 12,
-            marginBottom: 24,
+            marginBottom: 24
           }}
         >
           <button
@@ -1089,9 +1090,9 @@ export default function AdminClinicianPage() {
             className="panel-btn panel-btn-primary"
             disabled={saving}
           >
-            {saving
-              ? "Saving..."
-              : "Save All Clinician Page Changes"}
+            {saving ?
+            "Saving..." :
+            "Save All Clinician Page Changes"}
           </button>
         </div>
       </form>
@@ -1100,6 +1101,6 @@ export default function AdminClinicianPage() {
         toast={toast}
         onClose={() => setToast(null)}
       />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

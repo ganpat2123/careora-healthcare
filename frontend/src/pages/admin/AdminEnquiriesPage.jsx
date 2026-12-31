@@ -1,31 +1,32 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AdminLayout from "./AdminLayout.jsx";
 import StatusBadge, {
-  ALL_ENQUIRY_STATUSES,
-} from "../../components/StatusBadge.jsx";
+  ALL_ENQUIRY_STATUSES } from
+"../../components/StatusBadge.jsx";
 import Toast from "../../components/Toast.jsx";
 import {
   getAdminEnquiries,
-  getAdminDoctors,
-} from "../../services/adminService.js";
+  getAdminDoctors } from
+"../../services/adminService.js";
 
 const initialFilters = {
   search: "",
   doctorId: "",
   status: "",
   dateFrom: "",
-  dateTo: "",
+  dateTo: ""
 };
 
 const initialPagination = {
   total: 0,
   page: 1,
   limit: 10,
-  totalPages: 1,
+  totalPages: 1
 };
 
-export default function AdminEnquiriesPage({ defaultType = "all" }) {
+export default function AdminEnquiriesPage({ defaultType = "all" }) {const { t } = useTranslation();
   const [enquiries, setEnquiries] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [pagination, setPagination] = useState(initialPagination);
@@ -41,15 +42,15 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
   useEffect(() => {
     let mounted = true;
 
-    getAdminDoctors()
-      .then((res) => {
-        if (mounted) {
-          setDoctors(Array.isArray(res?.doctors) ? res.doctors : []);
-        }
-      })
-      .catch(() => {
-        if (mounted) setDoctors([]);
-      });
+    getAdminDoctors().
+    then((res) => {
+      if (mounted) {
+        setDoctors(Array.isArray(res?.doctors) ? res.doctors : []);
+      }
+    }).
+    catch(() => {
+      if (mounted) setDoctors([]);
+    });
 
     return () => {
       mounted = false;
@@ -68,7 +69,7 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
           ...appliedFilters,
           recordType: defaultType,
           page,
-          limit: 10,
+          limit: 10
         });
 
         if (!mounted) return;
@@ -80,7 +81,7 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
 
         setError(
           err.response?.data?.message ||
-            "Unable to load enquiries or appointments."
+          "Unable to load enquiries or appointments."
         );
         setEnquiries([]);
       } finally {
@@ -98,7 +99,7 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
   const updateFilter = (key, value) => {
     setFilters((prev) => ({
       ...prev,
-      [key]: value,
+      [key]: value
     }));
   };
 
@@ -106,13 +107,13 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
     e.preventDefault();
 
     if (
-      filters.dateFrom &&
-      filters.dateTo &&
-      filters.dateFrom > filters.dateTo
-    ) {
+    filters.dateFrom &&
+    filters.dateTo &&
+    filters.dateFrom > filters.dateTo)
+    {
       setToast({
         type: "error",
-        message: "From date cannot be later than To date.",
+        message: "From date cannot be later than To date."
       });
       return;
     }
@@ -128,12 +129,12 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
   };
 
   const title =
-    defaultType === "appointment"
-      ? "Appointments Management"
-      : "Patient Enquiries";
+  defaultType === "appointment" ?
+  "Appointments Management" :
+  "Patient Enquiries";
 
   const recordLabel =
-    defaultType === "appointment" ? "appointments" : "enquiries";
+  defaultType === "appointment" ? "appointments" : "enquiries";
 
   return (
     <AdminLayout title={title}>
@@ -141,13 +142,13 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
         <div className="panel-card-header">
           <div>
             <h2 className="panel-card-title">{title}</h2>
-            <p style={{ color: "#64748b", margin: "6px 0 0" }}>
-              Search, filter and manage patient {recordLabel}.
+            <p style={{ color: "#64748b", margin: "6px 0 0" }}>{t("Search, filter and manage patient")}
+              {recordLabel}.
             </p>
           </div>
 
-          <div style={{ color: "#64748b", fontSize: "0.9rem" }}>
-            Total: <strong>{pagination.total}</strong>
+          <div style={{ color: "#64748b", fontSize: "0.9rem" }}>{t("Total:")}
+            <strong>{pagination.total}</strong>
           </div>
         </div>
 
@@ -159,13 +160,13 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
             gap: 10,
             flexWrap: "wrap",
             alignItems: "center",
-            marginBottom: 20,
+            marginBottom: 20
           }}
         >
           <input
             type="text"
             className="panel-input"
-            placeholder="Search patient name, mobile, email..."
+            placeholder={t("Search patient name, mobile, email...")}
             value={filters.search}
             onChange={(e) => updateFilter("search", e.target.value)}
             style={{ minWidth: 230, flex: "1 1 230px" }}
@@ -175,30 +176,30 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
             className="panel-select"
             value={filters.doctorId}
             onChange={(e) => updateFilter("doctorId", e.target.value)}
-            aria-label="Filter by doctor"
+            aria-label={t("Filter by doctor")}
           >
-            <option value="">All Doctors</option>
+            <option value="">{t("All Doctors")}</option>
 
-            {doctors.map((doc) => (
-              <option key={doc._id} value={doc._id}>
+            {doctors.map((doc) =>
+            <option key={doc._id} value={doc._id}>
                 {doc.name} ({doc.specialty})
               </option>
-            ))}
+            )}
           </select>
 
           <select
             className="panel-select"
             value={filters.status}
             onChange={(e) => updateFilter("status", e.target.value)}
-            aria-label="Filter by status"
+            aria-label={t("Filter by status")}
           >
-            <option value="">All Statuses</option>
+            <option value="">{t("All Statuses")}</option>
 
-            {ALL_ENQUIRY_STATUSES.map((statusOption) => (
-              <option key={statusOption} value={statusOption}>
+            {ALL_ENQUIRY_STATUSES.map((statusOption) =>
+            <option key={statusOption} value={statusOption}>
                 {statusOption}
               </option>
-            ))}
+            )}
           </select>
 
           <input
@@ -206,8 +207,8 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
             className="panel-input"
             value={filters.dateFrom}
             onChange={(e) => updateFilter("dateFrom", e.target.value)}
-            title="From date"
-            aria-label="From date"
+            title={t("From date")}
+            aria-label={t("From date")}
           />
 
           <input
@@ -216,16 +217,16 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
             value={filters.dateTo}
             min={filters.dateFrom || undefined}
             onChange={(e) => updateFilter("dateTo", e.target.value)}
-            title="To date"
-            aria-label="To date"
+            title={t("To date")}
+            aria-label={t("To date")}
           />
 
           <button
             type="submit"
             className="panel-btn panel-btn-primary"
             disabled={loading}
-          >
-            Apply Filters
+          >{t("Apply Filters")}
+
           </button>
 
           <button
@@ -233,60 +234,60 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
             className="panel-btn panel-btn-secondary"
             onClick={handleReset}
             disabled={loading}
-          >
-            Reset
+          >{t("Reset")}
+
           </button>
         </form>
 
-        {loading ? (
-          <div className="panel-loading">Loading records...</div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading records...")}</div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
             <button
-              type="button"
-              className="panel-btn panel-btn-secondary panel-btn-sm"
-              onClick={() => {
-                setAppliedFilters({ ...appliedFilters });
-              }}
-              style={{ marginLeft: 12 }}
-            >
-              Retry
-            </button>
-          </div>
-        ) : enquiries.length === 0 ? (
-          <div className="panel-empty">
-            No matching {recordLabel} found. Try changing or resetting the filters.
-          </div>
-        ) : (
-          <>
+            type="button"
+            className="panel-btn panel-btn-secondary panel-btn-sm"
+            onClick={() => {
+              setAppliedFilters({ ...appliedFilters });
+            }}
+            style={{ marginLeft: 12 }}
+          >{t("Retry")}
+
+          </button>
+          </div> :
+        enquiries.length === 0 ?
+        <div className="panel-empty">{t("No matching")}
+          {recordLabel}{t("found. Try changing or resetting the filters.")}
+        </div> :
+
+        <>
             <div className="panel-table-wrap">
               <table className="panel-table">
                 <thead>
                   <tr>
-                    <th>Patient</th>
-                    <th>Mobile & Email</th>
-                    <th>Doctor / Speciality</th>
-                    <th>Appointment</th>
-                    <th>Enquiry Details</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Action</th>
+                    <th>{t("Patient")}</th>
+                    <th>{t("Mobile & Email")}</th>
+                    <th>{t("Doctor / Speciality")}</th>
+                    <th>{t("Appointment")}</th>
+                    <th>{t("Enquiry Details")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Created")}</th>
+                    <th>{t("Action")}</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {enquiries.map((item) => (
-                    <tr key={`${item.recordType || "record"}-${item._id}`}>
+                  {enquiries.map((item) =>
+                <tr key={`${item.recordType || "record"}-${item._id}`}>
                       <td>
                         <strong>{item.patientName || "Unknown Patient"}</strong>
                         <div>
                           <small
-                            style={{
-                              color: "#64748b",
-                              textTransform: "capitalize",
-                            }}
-                          >
+                        style={{
+                          color: "#64748b",
+                          textTransform: "capitalize"
+                        }}
+                      >
                             {item.recordType || "Enquiry"}
                           </small>
                         </div>
@@ -302,8 +303,8 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
                       <td>
                         <div>
                           {item.assignedDoctorName ||
-                            item.doctorName ||
-                            "Unassigned"}
+                      item.doctorName ||
+                      "Unassigned"}
                         </div>
                         <small style={{ color: "#64748b" }}>
                           {item.speciality || "—"}
@@ -311,27 +312,27 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
                       </td>
 
                       <td>
-                        {item.appointmentDate ? (
-                          <>
+                        {item.appointmentDate ?
+                    <>
                             <div>{item.appointmentDate}</div>
                             <small style={{ color: "#64748b" }}>
                               {item.appointmentTime || "—"}
                             </small>
-                          </>
-                        ) : (
-                          "—"
-                        )}
+                          </> :
+
+                    "—"
+                    }
                       </td>
 
                       <td style={{ maxWidth: 220 }}>
                         <div
-                          style={{
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                          title={item.message || item.subject || ""}
-                        >
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap"
+                      }}
+                      title={item.message || item.subject || ""}
+                    >
                           {item.message || item.subject || "—"}
                         </div>
                       </td>
@@ -342,62 +343,62 @@ export default function AdminEnquiriesPage({ defaultType = "all" }) {
 
                       <td>
                         <small style={{ color: "#64748b" }}>
-                          {item.createdAt
-                            ? new Date(item.createdAt).toLocaleDateString()
-                            : "—"}
+                          {item.createdAt ?
+                      new Date(item.createdAt).toLocaleDateString() :
+                      "—"}
                         </small>
                       </td>
 
                       <td>
                         <Link
-                          to={`/admin/enquiries/${item._id}`}
-                          state={{ recordType: item.recordType }}
-                          className="panel-btn panel-btn-primary panel-btn-sm"
-                        >
-                          Manage
-                        </Link>
+                      to={`/admin/enquiries/${item._id}`}
+                      state={{ recordType: item.recordType }}
+                      className="panel-btn panel-btn-primary panel-btn-sm"
+                    >{t("Manage")}
+
+                    </Link>
                       </td>
                     </tr>
-                  ))}
+                )}
                 </tbody>
               </table>
             </div>
 
             <div className="panel-pagination">
-              <span>
-                Showing page {pagination.page} of{" "}
-                {pagination.totalPages} ({pagination.total} total)
-              </span>
+              <span>{t("Showing page")}
+              {pagination.page}{t("of")}{" "}
+                {pagination.totalPages} ({pagination.total}{t("total)")}
+            </span>
 
               <div style={{ display: "flex", gap: 8 }}>
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary panel-btn-sm"
-                  disabled={page <= 1 || loading}
-                  onClick={() =>
-                    setPage((current) => Math.max(1, current - 1))
-                  }
-                >
-                  Previous
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary panel-btn-sm"
+                disabled={page <= 1 || loading}
+                onClick={() =>
+                setPage((current) => Math.max(1, current - 1))
+                }
+              >{t("Previous")}
+
+              </button>
 
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary panel-btn-sm"
-                  disabled={
-                    page >= (pagination.totalPages || 1) || loading
-                  }
-                  onClick={() => setPage((current) => current + 1)}
-                >
-                  Next
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary panel-btn-sm"
+                disabled={
+                page >= (pagination.totalPages || 1) || loading
+                }
+                onClick={() => setPage((current) => current + 1)}
+              >{t("Next")}
+
+              </button>
               </div>
             </div>
           </>
-        )}
+        }
       </div>
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

@@ -1,6 +1,8 @@
 
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import generatedEn from "./generated-en.json";
+import generatedHi from "./generated-hi.json";
 
 export const LANGUAGE_STORAGE_KEY = "bundelkhand-language";
 
@@ -346,11 +348,58 @@ const hi = {
   "Edit": "संपादित करें",
   "Active": "सक्रिय",
   "Inactive": "निष्क्रिय",
+  "Name must contain at least 2 characters.": "नाम में कम से कम 2 अक्षर होने चाहिए।",
+  "Please enter a valid 10-digit Indian mobile number.": "कृपया एक मान्य 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।",
+  "Password must contain at least 8 characters.": "पासवर्ड में कम से कम 8 अक्षर होने चाहिए।",
+  "Passwords do not match.": "पासवर्ड मेल नहीं खाते।",
+  "Unable to create your account. Please try again.": "आपका खाता बनाने में असमर्थ। कृपया पुनः प्रयास करें।",
+  "Create your account": "अपना खाता बनाएँ",
+  "Full Name": "पूरा नाम",
+  "Email Address": "ईमेल पता",
+  "Phone Number": "फ़ोन नंबर",
+  "Password": "पासवर्ड",
+  "Confirm Password": "पासवर्ड की पुष्टि करें",
+  "Already have an account?": "क्या आपका पहले से खाता है?",
+  "Send Message": "संदेश भेजें",
+  "Subject": "विषय",
+  "Message": "संदेश",
+  "Working Hours": "कार्य समय",
+  "Our Location": "हमारा पता",
+  "Find a Clinician": "चिकित्सक खोजें",
+  "Our Care Team": "हमारी देखभाल टीम",
+  "Book an Appointment": "अपॉइंटमेंट बुक करें",
+  "Select Date": "तिथि चुनें",
+  "Select Time": "समय चुनें",
+  "Select Doctor": "डॉक्टर चुनें",
+  "Select Speciality": "विशेषता चुनें",
+  "Reason for Visit": "आने का कारण",
+  "Submit Request": "अनुरोध सबमिट करें",
+  "Search results": "खोज परिणाम",
+  "No results found.": "कोई परिणाम नहीं मिला।",
+  "Back to Home": "होम पर वापस जाएँ",
+  "Save Changes": "परिवर्तन सहेजें",
+  "Cancel": "रद्द करें",
+  "Loading...": "लोड हो रहा है...",
+  "Try Again": "पुनः प्रयास करें",
+  "View Details": "विवरण देखें",
+  "Read More": "और पढ़ें",
+  "Close": "बंद करें",
+  "Logout": "लॉग आउट",
+  "Dashboard": "डैशबोर्ड",
+  "Appointments": "अपॉइंटमेंट्स",
+  "Profile": "प्रोफ़ाइल",
+  "Settings": "सेटिंग्स",
+  "Enquiries": "पूछताछ",
+  "Status": "स्थिति",
+  "Pending": "लंबित",
+  "Confirmed": "पुष्टि की गई",
+  "Completed": "पूर्ण",
+  "Cancelled": "रद्द किया गया",
 };
 
 const resources = {
-  en: { translation: en },
-  hi: { translation: hi },
+  en: { translation: { ...generatedEn, ...en } },
+  hi: { translation: { ...generatedHi, ...hi } },
 };
 
 const initialLanguage = getInitialLanguage();

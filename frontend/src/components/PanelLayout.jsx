@@ -1,11 +1,11 @@
-
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   FaBars,
   FaRightFromBracket,
-  FaArrowUpRightFromSquare,
-} from "react-icons/fa6";
+  FaArrowUpRightFromSquare } from
+"react-icons/fa6";
 import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/panels.css";
 
@@ -13,8 +13,8 @@ export default function PanelLayout({
   title,
   badge,
   navItems,
-  children,
-}) {
+  children
+}) {const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -28,31 +28,31 @@ export default function PanelLayout({
     <div className="panel-shell">
       <aside className={`panel-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <div className="panel-brand">
-          <h2 className="panel-brand-title">Bundelkhand Hospital</h2>
+          <h2 className="panel-brand-title">{t("Bundelkhand Hospital")}</h2>
           <span className="panel-brand-badge">{badge}</span>
         </div>
 
         <nav className="panel-nav" aria-label={`${badge} navigation`}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end
-              className={({ isActive }) =>
-                `panel-nav-link ${isActive ? "is-active" : ""}`
-              }
-              onClick={() => setSidebarOpen(false)}
-            >
+          {navItems.map((item) =>
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end
+            className={({ isActive }) =>
+            `panel-nav-link ${isActive ? "is-active" : ""}`
+            }
+            onClick={() => setSidebarOpen(false)}
+          >
               {item.icon}
               <span>{item.label}</span>
             </NavLink>
-          ))}
+          )}
         </nav>
 
         <div className="panel-sidebar-footer">
           <Link to="/" className="panel-nav-link">
             <FaArrowUpRightFromSquare />
-            <span>View Public Website</span>
+            <span>{t("View Public Website")}</span>
           </Link>
 
           <button
@@ -61,7 +61,7 @@ export default function PanelLayout({
             onClick={handleLogout}
           >
             <FaRightFromBracket />
-            <span>Logout</span>
+            <span>{t("Logout")}</span>
           </button>
         </div>
       </aside>
@@ -73,7 +73,7 @@ export default function PanelLayout({
               type="button"
               className="panel-mobile-toggle"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
+              aria-label={t("Toggle navigation menu")}
             >
               <FaBars />
             </button>
@@ -91,6 +91,6 @@ export default function PanelLayout({
 
         <main className="panel-content">{children}</main>
       </div>
-    </div>
-  );
+    </div>);
+
 }

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaHeartPulse,
@@ -13,8 +14,8 @@ import {
   FaClipboardCheck,
   FaCalendarCheck,
   FaHospital,
-  FaCheck,
-} from "react-icons/fa6";
+  FaCheck } from
+"react-icons/fa6";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
@@ -32,7 +33,7 @@ const teamIconMap = {
   users: FaUsers,
   comments: FaComments,
   "clipboard-check": FaClipboardCheck,
-  "calendar-check": FaCalendarCheck,
+  "calendar-check": FaCalendarCheck
 };
 
 function TeamIcon({ name }) {
@@ -47,14 +48,15 @@ function mergeCareTeamContent(existing, updates) {
 
   return Object.entries(updates).reduce((result, [key, value]) => {
     const current = existing?.[key];
-    result[key] = value && typeof value === "object" && !Array.isArray(value)
-      ? mergeCareTeamContent(current || {}, value)
-      : value;
+    result[key] = value && typeof value === "object" && !Array.isArray(value) ?
+    mergeCareTeamContent(current || {}, value) :
+    value;
     return result;
   }, { ...(existing || {}) });
 }
 
 export default function CareTeam() {
+  const { t } = useTranslation();
   const [content, setContent] = useState(careTeamDefaultContent);
 
   useEffect(() => {
@@ -67,9 +69,9 @@ export default function CareTeam() {
           setContent(mergeCareTeamContent(careTeamDefaultContent, data));
         }
       } catch {
+
         // Keep the existing page content when the optional record is not initialized.
-      }
-    };
+      }};
 
     loadContent();
     const refreshTimer = window.setInterval(loadContent, 30000);
@@ -113,8 +115,8 @@ export default function CareTeam() {
                     {content.hero.primaryLabel} <FaArrowRight />
                   </a>
 
-                  <Link to="/appointments" className="ct-outline-btn">
-                    Get In Touch
+                  <Link to="/appointments" className="ct-outline-btn">{t("Get In Touch")}
+
                   </Link>
                 </div>
 
@@ -165,9 +167,9 @@ export default function CareTeam() {
               </div>
 
               <div className="ct-intro-copy">
-                {(content.introduction.paragraphs || []).map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
+                {(content.introduction.paragraphs || []).map((paragraph, index) =>
+                <p key={index}>{paragraph}</p>
+                )}
               </div>
             </div>
           </div>
@@ -191,17 +193,17 @@ export default function CareTeam() {
             </div>
 
             <div className="ct-department-grid">
-              {teamDepartments.map((department) => (
-                <article
-                  className="ct-department-card"
-                  key={department.number}
-                >
+              {teamDepartments.map((department) =>
+              <article
+                className="ct-department-card"
+                key={department.number}
+              >
                   <div className="ct-department-image">
                     <img
-                      src={department.image}
-                      alt={department.imageAlt || department.title}
-                      loading="lazy"
-                    />
+                    src={department.image}
+                    alt={department.imageAlt || department.title}
+                    loading="lazy"
+                  />
 
                     <span className="ct-department-number">
                       {department.number}
@@ -219,7 +221,7 @@ export default function CareTeam() {
                     <p>{department.description}</p>
                   </div>
                 </article>
-              ))}
+              )}
             </div>
           </div>
         </section>
@@ -253,9 +255,9 @@ export default function CareTeam() {
                 <p>{content.collaboration.description}</p>
 
                 <ul>
-                  {(content.collaboration.bullets || []).map((bullet, index) => (
-                    <li key={index}><FaCheck />{bullet}</li>
-                  ))}
+                  {(content.collaboration.bullets || []).map((bullet, index) =>
+                  <li key={index}><FaCheck />{bullet}</li>
+                  )}
                 </ul>
 
                 <Link
@@ -287,8 +289,8 @@ export default function CareTeam() {
             </div>
 
             <div className="ct-values-grid">
-              {teamValues.map((value, index) => (
-                <article className="ct-value-card" key={value.title}>
+              {teamValues.map((value, index) =>
+              <article className="ct-value-card" key={value.title}>
                   <span className="ct-value-number">
                     0{index + 1}
                   </span>
@@ -298,7 +300,7 @@ export default function CareTeam() {
                   <h3>{value.title}</h3>
                   <p>{value.description}</p>
                 </article>
-              ))}
+              )}
             </div>
           </div>
         </section>
@@ -317,8 +319,8 @@ export default function CareTeam() {
             </div>
 
             <div className="ct-steps-grid">
-              {careSteps.map((step) => (
-                <article className="ct-step-card" key={step.number}>
+              {careSteps.map((step) =>
+              <article className="ct-step-card" key={step.number}>
                   <div className="ct-step-top">
                     <span>{step.number}</span>
                     <div><TeamIcon name={step.icon} /></div>
@@ -327,7 +329,7 @@ export default function CareTeam() {
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </article>
-              ))}
+              )}
             </div>
           </div>
         </section>
@@ -367,6 +369,6 @@ export default function CareTeam() {
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }

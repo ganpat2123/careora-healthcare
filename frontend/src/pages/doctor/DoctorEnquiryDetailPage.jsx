@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa6";
 import DoctorLayout from "./DoctorLayout.jsx";
 import StatusBadge, {
-  DOCTOR_ENQUIRY_STATUSES,
-} from "../../components/StatusBadge.jsx";
+  DOCTOR_ENQUIRY_STATUSES } from
+"../../components/StatusBadge.jsx";
 import Toast from "../../components/Toast.jsx";
 import {
   getDoctorEnquiryById,
   updateDoctorEnquiryStatus,
-  addDoctorFollowUpNote,
-} from "../../services/doctorPanelService.js";
+  addDoctorFollowUpNote } from
+"../../services/doctorPanelService.js";
 
-export default function DoctorEnquiryDetailPage() {
+export default function DoctorEnquiryDetailPage() {const { t } = useTranslation();
   const { id } = useParams();
   const [enquiry, setEnquiry] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +37,7 @@ export default function DoctorEnquiryDetailPage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load enquiry or access denied."
+        "Unable to load enquiry or access denied."
       );
     } finally {
       setLoading(false);
@@ -53,7 +54,7 @@ export default function DoctorEnquiryDetailPage() {
       setSaving(true);
       const res = await updateDoctorEnquiryStatus(id, {
         status: nextStatus,
-        remarks: statusRemarks,
+        remarks: statusRemarks
       });
       setEnquiry(res.data);
       setStatusRemarks("");
@@ -61,7 +62,7 @@ export default function DoctorEnquiryDetailPage() {
     } catch (err) {
       setToast({
         type: "error",
-        message: err.response?.data?.message || "Failed to update status.",
+        message: err.response?.data?.message || "Failed to update status."
       });
     } finally {
       setSaving(false);
@@ -80,7 +81,7 @@ export default function DoctorEnquiryDetailPage() {
     } catch (err) {
       setToast({
         type: "error",
-        message: err.response?.data?.message || "Failed to add follow-up note.",
+        message: err.response?.data?.message || "Failed to add follow-up note."
       });
     } finally {
       setSaving(false);
@@ -88,24 +89,24 @@ export default function DoctorEnquiryDetailPage() {
   };
 
   return (
-    <DoctorLayout title="Patient & Enquiry Details">
+    <DoctorLayout title={t("Patient & Enquiry Details")}>
       <div style={{ marginBottom: "16px" }}>
         <Link
           to="/doctor/enquiries"
           className="panel-btn panel-btn-secondary panel-btn-sm"
         >
-          <FaArrowLeft /> Back to My Enquiries
+          <FaArrowLeft />{t("Back to My Enquiries")}
         </Link>
       </div>
 
-      {loading ? (
-        <div className="panel-loading">Loading patient details...</div>
-      ) : error ? (
-        <div className="panel-error" role="alert">
+      {loading ?
+      <div className="panel-loading">{t("Loading patient details...")}</div> :
+      error ?
+      <div className="panel-error" role="alert">
           {error}
-        </div>
-      ) : !enquiry ? null : (
-        <div className="panel-detail-grid">
+        </div> :
+      !enquiry ? null :
+      <div className="panel-detail-grid">
           <div>
             <div className="panel-card">
               <div className="panel-card-header">
@@ -115,29 +116,29 @@ export default function DoctorEnquiryDetailPage() {
 
               <div className="panel-form-grid">
                 <div>
-                  <small style={{ color: "#64748b" }}>Mobile Number</small>
+                  <small style={{ color: "#64748b" }}>{t("Mobile Number")}</small>
                   <div><strong>{enquiry.phone || "—"}</strong></div>
                 </div>
                 <div>
-                  <small style={{ color: "#64748b" }}>Email Address</small>
+                  <small style={{ color: "#64748b" }}>{t("Email Address")}</small>
                   <div><strong>{enquiry.email}</strong></div>
                 </div>
                 <div>
-                  <small style={{ color: "#64748b" }}>Speciality</small>
+                  <small style={{ color: "#64748b" }}>{t("Speciality")}</small>
                   <div><strong>{enquiry.speciality || "—"}</strong></div>
                 </div>
                 <div>
-                  <small style={{ color: "#64748b" }}>Appointment Date & Time</small>
+                  <small style={{ color: "#64748b" }}>{t("Appointment Date & Time")}</small>
                   <div>
                     <strong>
-                      {enquiry.appointmentDate
-                        ? `${enquiry.appointmentDate} at ${enquiry.appointmentTime || "—"}`
-                        : "—"}
+                      {enquiry.appointmentDate ?
+                    `${enquiry.appointmentDate} at ${enquiry.appointmentTime || "—"}` :
+                    "—"}
                     </strong>
                   </div>
                 </div>
                 <div className="panel-form-field full" style={{ marginTop: "8px" }}>
-                  <small style={{ color: "#64748b" }}>Enquiry Details</small>
+                  <small style={{ color: "#64748b" }}>{t("Enquiry Details")}</small>
                   <p style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>
                     {enquiry.message || "No additional details provided."}
                   </p>
@@ -146,13 +147,13 @@ export default function DoctorEnquiryDetailPage() {
             </div>
 
             <div className="panel-card">
-              <h3 className="panel-card-title" style={{ marginBottom: "14px" }}>
-                Status History
-              </h3>
-              {enquiry.statusHistory?.length ? (
-                <div className="panel-timeline">
-                  {[...enquiry.statusHistory].reverse().map((entry, idx) => (
-                    <div className="panel-timeline-item" key={entry._id || idx}>
+              <h3 className="panel-card-title" style={{ marginBottom: "14px" }}>{t("Status History")}
+
+            </h3>
+              {enquiry.statusHistory?.length ?
+            <div className="panel-timeline">
+                  {[...enquiry.statusHistory].reverse().map((entry, idx) =>
+              <div className="panel-timeline-item" key={entry._id || idx}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                         <strong>
                           {entry.previousStatus ? `${entry.previousStatus} → ` : ""}
@@ -162,93 +163,93 @@ export default function DoctorEnquiryDetailPage() {
                           {new Date(entry.updatedAt).toLocaleString()}
                         </small>
                       </div>
-                      <div style={{ color: "#475569", marginTop: "4px" }}>
-                        By: {entry.updatedByName || "System"} ({entry.updatedByRole || "—"})
+                      <div style={{ color: "#475569", marginTop: "4px" }}>{t("By:")}
+                  {entry.updatedByName || "System"} ({entry.updatedByRole || "—"})
                       </div>
-                      {entry.remarks && (
-                        <div style={{ color: "#334155", marginTop: "4px" }}>
-                          Remarks: {entry.remarks}
+                      {entry.remarks &&
+                <div style={{ color: "#334155", marginTop: "4px" }}>{t("Remarks:")}
+                  {entry.remarks}
                         </div>
-                      )}
+                }
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="panel-empty">No status history recorded yet.</div>
               )}
+                </div> :
+
+            <div className="panel-empty">{t("No status history recorded yet.")}</div>
+            }
             </div>
           </div>
 
           <div>
             <div className="panel-card">
-              <h3 className="panel-card-title" style={{ marginBottom: "12px" }}>
-                Update Enquiry Status
-              </h3>
+              <h3 className="panel-card-title" style={{ marginBottom: "12px" }}>{t("Update Enquiry Status")}
+
+            </h3>
               <form
-                onSubmit={handleStatusUpdate}
-                style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-              >
+              onSubmit={handleStatusUpdate}
+              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+            >
                 <select
-                  className="panel-select"
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value)}
-                >
-                  {DOCTOR_ENQUIRY_STATUSES.map((s) => (
-                    <option key={s} value={s}>
+                className="panel-select"
+                value={nextStatus}
+                onChange={(e) => setNextStatus(e.target.value)}
+              >
+                  {DOCTOR_ENQUIRY_STATUSES.map((s) =>
+                <option key={s} value={s}>
                       {s}
                     </option>
-                  ))}
+                )}
                 </select>
                 <input
-                  className="panel-input"
-                  placeholder="Remarks (optional)"
-                  value={statusRemarks}
-                  onChange={(e) => setStatusRemarks(e.target.value)}
-                />
+                className="panel-input"
+                placeholder={t("Remarks (optional)")}
+                value={statusRemarks}
+                onChange={(e) => setStatusRemarks(e.target.value)}
+              />
                 <button
-                  type="submit"
-                  className="panel-btn panel-btn-primary"
-                  disabled={saving}
-                >
-                  Update Status
-                </button>
+                type="submit"
+                className="panel-btn panel-btn-primary"
+                disabled={saving}
+              >{t("Update Status")}
+
+              </button>
               </form>
             </div>
 
             <div className="panel-card">
-              <h3 className="panel-card-title" style={{ marginBottom: "12px" }}>
-                Follow-up Notes
-              </h3>
+              <h3 className="panel-card-title" style={{ marginBottom: "12px" }}>{t("Follow-up Notes")}
+
+            </h3>
               <form
-                onSubmit={handleAddNote}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                  marginBottom: "14px",
-                }}
-              >
+              onSubmit={handleAddNote}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+                marginBottom: "14px"
+              }}
+            >
                 <textarea
-                  className="panel-textarea"
-                  rows={3}
-                  placeholder="Add clinical or follow-up notes..."
-                  value={followUpNote}
-                  onChange={(e) => setFollowUpNote(e.target.value)}
-                  required
-                />
+                className="panel-textarea"
+                rows={3}
+                placeholder={t("Add clinical or follow-up notes...")}
+                value={followUpNote}
+                onChange={(e) => setFollowUpNote(e.target.value)}
+                required
+              />
                 <button
-                  type="submit"
-                  className="panel-btn panel-btn-secondary"
-                  disabled={saving}
-                >
-                  Save Follow-up Note
-                </button>
+                type="submit"
+                className="panel-btn panel-btn-secondary"
+                disabled={saving}
+              >{t("Save Follow-up Note")}
+
+              </button>
               </form>
 
-              {enquiry.followUpNotes?.length ? (
-                <div className="panel-timeline">
-                  {[...enquiry.followUpNotes].reverse().map((item, idx) => (
-                    <div className="panel-timeline-item" key={item._id || idx}>
+              {enquiry.followUpNotes?.length ?
+            <div className="panel-timeline">
+                  {[...enquiry.followUpNotes].reverse().map((item, idx) =>
+              <div className="panel-timeline-item" key={item._id || idx}>
                       <div style={{ display: "flex", justifyContent: "space-between" }}>
                         <strong>{item.addedByName || "Doctor"}</strong>
                         <small style={{ color: "#64748b" }}>
@@ -257,19 +258,19 @@ export default function DoctorEnquiryDetailPage() {
                       </div>
                       <p style={{ margin: "4px 0 0" }}>{item.note}</p>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ color: "#64748b", fontSize: "0.85rem", margin: 0 }}>
-                  No follow-up notes yet.
-                </p>
               )}
+                </div> :
+
+            <p style={{ color: "#64748b", fontSize: "0.85rem", margin: 0 }}>{t("No follow-up notes yet.")}
+
+            </p>
+            }
             </div>
           </div>
         </div>
-      )}
+      }
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </DoctorLayout>
-  );
+    </DoctorLayout>);
+
 }

@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   FaCalendarCheck,
@@ -14,15 +15,15 @@ import {
   FaHeartPulse,
   FaStethoscope,
   FaBan,
-  FaShieldHeart,
-} from "react-icons/fa6";
+  FaShieldHeart } from
+"react-icons/fa6";
 
 import PageShell from "../components/PageShell.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
   getAppointments,
-  cancelAppointment,
-} from "../services/appointmentService.js";
+  cancelAppointment } from
+"../services/appointmentService.js";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Date unavailable";
@@ -34,7 +35,7 @@ const formatDate = (dateString) => {
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
-    year: "numeric",
+    year: "numeric"
   });
 };
 
@@ -58,9 +59,9 @@ const getStatusLabel = (status = "") => {
 
 function AppointmentCard({ appointment, onCancel, cancelling }) {
   const canCancel = ![
-    "Cancelled",
-    "Completed",
-  ].includes(appointment.status);
+  "Cancelled",
+  "Completed"].
+  includes(appointment.status);
 
   return (
     <article className="patient-appointment-card">
@@ -82,11 +83,11 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
           {appointment.doctorName || "Doctor"}
         </p>
 
-        {appointment.reason && (
-          <p className="patient-appointment-reason">
+        {appointment.reason &&
+        <p className="patient-appointment-reason">
             Reason: {appointment.reason}
           </p>
-        )}
+        }
       </div>
 
       <div className="patient-appointment-actions">
@@ -98,23 +99,23 @@ function AppointmentCard({ appointment, onCancel, cancelling }) {
           {getStatusLabel(appointment.status)}
         </span>
 
-        {canCancel && (
-          <button
-            type="button"
-            className="patient-cancel-button"
-            disabled={cancelling}
-            onClick={() => onCancel(appointment)}
-          >
+        {canCancel &&
+        <button
+          type="button"
+          className="patient-cancel-button"
+          disabled={cancelling}
+          onClick={() => onCancel(appointment)}
+        >
             <FaBan />
             {cancelling ? "Cancelling..." : "Cancel"}
           </button>
-        )}
+        }
       </div>
-    </article>
-  );
+    </article>);
+
 }
 
-export default function UserDashboard() {
+export default function UserDashboard() {const { t } = useTranslation();
   const { user } = useAuth();
 
   const [appointments, setAppointments] = useState([]);
@@ -139,7 +140,7 @@ export default function UserDashboard() {
 
       setError(
         err?.response?.data?.message ||
-          "Unable to load your appointments. Please try again."
+        "Unable to load your appointments. Please try again."
       );
     } finally {
       setLoading(false);
@@ -162,8 +163,8 @@ export default function UserDashboard() {
       return (
         !Number.isNaN(date.getTime()) &&
         date >= today &&
-        !["Cancelled", "Completed"].includes(item.status)
-      );
+        !["Cancelled", "Completed"].includes(item.status));
+
     });
   }, [appointments]);
 
@@ -204,11 +205,11 @@ export default function UserDashboard() {
       await cancelAppointment(appointment._id);
 
       setAppointments((previous) =>
-        previous.map((item) =>
-          item._id === appointment._id
-            ? { ...item, status: "Cancelled" }
-            : item
-        )
+      previous.map((item) =>
+      item._id === appointment._id ?
+      { ...item, status: "Cancelled" } :
+      item
+      )
       );
 
       setNotice("Your appointment has been cancelled successfully.");
@@ -217,7 +218,7 @@ export default function UserDashboard() {
 
       setError(
         err?.response?.data?.message ||
-          "Unable to cancel this appointment."
+        "Unable to cancel this appointment."
       );
     } finally {
       setCancellingId("");
@@ -225,15 +226,15 @@ export default function UserDashboard() {
   };
 
   const patientName =
-    user?.name ||
-    user?.fullName ||
-    "Patient";
+  user?.name ||
+  user?.fullName ||
+  "Patient";
 
   const firstName = patientName.split(" ")[0];
 
   return (
     <PageShell
-      title="Your health, all in one place."
+      title={t("Your health, all in one place.")}
       eyebrow="PATIENT PORTAL / MY DASHBOARD"
       description="Manage your appointments, follow your care journey and stay connected with your healthcare team."
       variant="patient-dashboard-page"
@@ -243,19 +244,19 @@ export default function UserDashboard() {
         {/* Welcome panel */}
         <section className="patient-welcome-panel">
           <div className="patient-welcome-copy">
-            <span>YOUR PERSONAL HEALTH SPACE</span>
-            <h2>Welcome back, {firstName}.</h2>
-            <p>
-              Your care journey matters. Keep track of your
-              consultations and stay on top of your health.
+            <span>{t("YOUR PERSONAL HEALTH SPACE")}</span>
+            <h2>{t("Welcome back,")}{firstName}.</h2>
+            <p>{t("Your care journey matters. Keep track of your consultations and stay on top of your health.")}
+
+
             </p>
 
             <Link
               to="/appointments"
               className="patient-primary-button"
             >
-              <FaCalendarPlus />
-              Book an appointment
+              <FaCalendarPlus />{t("Book an appointment")}
+
               <FaArrowRight />
             </Link>
           </div>
@@ -264,9 +265,9 @@ export default function UserDashboard() {
             <div className="patient-welcome-icon">
               <FaHeartPulse />
             </div>
-            <span>BUNDELKHAND HOSPITAL PATIENT CARE</span>
-            <strong>Your wellbeing comes first.</strong>
-            <small>Compassionate care, every step of the way.</small>
+            <span>{t("BUNDELKHAND HOSPITAL PATIENT CARE")}</span>
+            <strong>{t("Your wellbeing comes first.")}</strong>
+            <small>{t("Compassionate care, every step of the way.")}</small>
           </div>
         </section>
 
@@ -277,7 +278,7 @@ export default function UserDashboard() {
               <FaClipboardList />
             </span>
             <div>
-              <small>Total appointments</small>
+              <small>{t("Total appointments")}</small>
               <strong>{appointments.length}</strong>
             </div>
           </article>
@@ -287,7 +288,7 @@ export default function UserDashboard() {
               <FaCalendarCheck />
             </span>
             <div>
-              <small>Upcoming appointments</small>
+              <small>{t("Upcoming appointments")}</small>
               <strong>{upcomingAppointments.length}</strong>
             </div>
           </article>
@@ -297,7 +298,7 @@ export default function UserDashboard() {
               <FaCircleCheck />
             </span>
             <div>
-              <small>Completed appointments</small>
+              <small>{t("Completed appointments")}</small>
               <strong>{completedAppointments.length}</strong>
             </div>
           </article>
@@ -307,7 +308,7 @@ export default function UserDashboard() {
               <FaUserDoctor />
             </span>
             <div>
-              <small>Care specialists</small>
+              <small>{t("Care specialists")}</small>
               <strong>
                 {new Set(
                   appointments.map(
@@ -326,14 +327,14 @@ export default function UserDashboard() {
           </div>
 
           <div>
-            <span>YOUR ACCOUNT</span>
+            <span>{t("YOUR ACCOUNT")}</span>
             <h3>{patientName}</h3>
             <p>{user?.email || "Patient account"}</p>
           </div>
 
           <div className="patient-profile-role">
-            <FaShieldHeart />
-            Patient account
+            <FaShieldHeart />{t("Patient account")}
+
           </div>
         </section>
 
@@ -341,10 +342,10 @@ export default function UserDashboard() {
         <section className="patient-appointments-section">
           <div className="patient-section-heading">
             <div>
-              <span>YOUR CARE SCHEDULE</span>
-              <h2>My appointments</h2>
-              <p>
-                View and manage all your appointment requests.
+              <span>{t("YOUR CARE SCHEDULE")}</span>
+              <h2>{t("My appointments")}</h2>
+              <p>{t("View and manage all your appointment requests.")}
+
               </p>
             </div>
 
@@ -354,90 +355,90 @@ export default function UserDashboard() {
               onClick={loadAppointments}
               disabled={loading}
             >
-              <FaRotate />
-              Refresh
+              <FaRotate />{t("Refresh")}
+
             </button>
           </div>
 
-          {notice && (
-            <div className="patient-success-message">
+          {notice &&
+          <div className="patient-success-message">
               <FaCircleCheck />
               {notice}
             </div>
-          )}
+          }
 
-          {error && (
-            <div className="patient-error-message">
+          {error &&
+          <div className="patient-error-message">
               <FaCircleXmark />
               {error}
             </div>
-          )}
+          }
 
           <div className="patient-appointment-filters">
             {[
-              ["all", "All appointments"],
-              ["upcoming", "Upcoming"],
-              ["completed", "Completed"],
-              ["cancelled", "Cancelled"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={filter === value ? "active" : ""}
-                onClick={() => setFilter(value)}
-              >
+            ["all", "All appointments"],
+            ["upcoming", "Upcoming"],
+            ["completed", "Completed"],
+            ["cancelled", "Cancelled"]].
+            map(([value, label]) =>
+            <button
+              key={value}
+              type="button"
+              className={filter === value ? "active" : ""}
+              onClick={() => setFilter(value)}
+            >
                 {label}
               </button>
-            ))}
+            )}
           </div>
 
-          {loading ? (
-            <div className="patient-dashboard-loading">
+          {loading ?
+          <div className="patient-dashboard-loading">
               <span className="patient-dashboard-spinner" />
-              <p>Loading your appointments...</p>
-            </div>
-          ) : filteredAppointments.length > 0 ? (
-            <div className="patient-appointment-list">
-              {filteredAppointments.map((appointment) => (
-                <AppointmentCard
-                  key={appointment._id}
-                  appointment={appointment}
-                  onCancel={handleCancel}
-                  cancelling={
-                    cancellingId === appointment._id
-                  }
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="patient-dashboard-empty">
+              <p>{t("Loading your appointments...")}</p>
+            </div> :
+          filteredAppointments.length > 0 ?
+          <div className="patient-appointment-list">
+              {filteredAppointments.map((appointment) =>
+            <AppointmentCard
+              key={appointment._id}
+              appointment={appointment}
+              onCancel={handleCancel}
+              cancelling={
+              cancellingId === appointment._id
+              }
+            />
+            )}
+            </div> :
+
+          <div className="patient-dashboard-empty">
               <span>
                 <FaCalendarCheck />
               </span>
 
               <h3>
-                {filter === "all"
-                  ? "No appointments yet"
-                  : "No appointments found"}
+                {filter === "all" ?
+              "No appointments yet" :
+              "No appointments found"}
               </h3>
 
               <p>
-                {filter === "all"
-                  ? "Your appointment requests will appear here after you book a consultation."
-                  : "There are no appointments in this category right now."}
+                {filter === "all" ?
+              "Your appointment requests will appear here after you book a consultation." :
+              "There are no appointments in this category right now."}
               </p>
 
-              {filter === "all" && (
-                <Link
-                  to="/appointments"
-                  className="patient-primary-button"
-                >
-                  Book your first appointment
-                  <FaArrowRight />
+              {filter === "all" &&
+            <Link
+              to="/appointments"
+              className="patient-primary-button"
+            >{t("Book your first appointment")}
+
+              <FaArrowRight />
                 </Link>
-              )}
+            }
             </div>
-          )}
+          }
         </section>
 
         {/* Quick links */}
@@ -445,8 +446,8 @@ export default function UserDashboard() {
           <Link to="/doctors">
             <FaUserDoctor />
             <span>
-              <strong>Find a clinician</strong>
-              <small>Meet our healthcare team</small>
+              <strong>{t("Find a clinician")}</strong>
+              <small>{t("Meet our healthcare team")}</small>
             </span>
             <FaArrowRight />
           </Link>
@@ -454,8 +455,8 @@ export default function UserDashboard() {
           <Link to="/services">
             <FaStethoscope />
             <span>
-              <strong>Explore care services</strong>
-              <small>Discover available treatments</small>
+              <strong>{t("Explore care services")}</strong>
+              <small>{t("Discover available treatments")}</small>
             </span>
             <FaArrowRight />
           </Link>
@@ -463,14 +464,14 @@ export default function UserDashboard() {
           <Link to="/contact">
             <FaClock />
             <span>
-              <strong>Need assistance?</strong>
-              <small>Contact our care team</small>
+              <strong>{t("Need assistance?")}</strong>
+              <small>{t("Contact our care team")}</small>
             </span>
             <FaArrowRight />
           </Link>
         </section>
 
       </div>
-    </PageShell>
-  );
+    </PageShell>);
+
 }

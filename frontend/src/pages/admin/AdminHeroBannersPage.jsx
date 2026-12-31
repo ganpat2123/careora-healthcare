@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FaPlus,
   FaPenToSquare,
@@ -7,8 +8,8 @@ import {
   FaEye,
   FaUpload,
   FaArrowUp,
-  FaArrowDown,
-} from "react-icons/fa6";
+  FaArrowDown } from
+"react-icons/fa6";
 
 import AdminLayout from "./AdminLayout.jsx";
 import ConfirmDialog from "../../components/ConfirmDialog.jsx";
@@ -22,8 +23,8 @@ import {
   updateHeroBannerOrder,
   deleteHeroBanner,
   uploadHeroBannerImage,
-  resolveBannerImageUrl,
-} from "../../services/heroBannerService.js";
+  resolveBannerImageUrl } from
+"../../services/heroBannerService.js";
 
 const emptyForm = {
   heading: "",
@@ -52,20 +53,20 @@ const emptyForm = {
   emergencyCardTitle: "",
   emergencyCardDesc: "",
   isActive: true,
-  displayOrder: 0,
+  displayOrder: 0
 };
 
 const imageFields = [
-  { field: "imageUrl", label: "Hero Image", required: true },
-];
+{ field: "imageUrl", label: "Hero Image", required: true }];
+
 
 const imageAccept = "image/jpeg,image/png,image/webp,image/gif";
 const allowedImageTypes = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-];
+"image/jpeg",
+"image/png",
+"image/webp",
+"image/gif"];
+
 
 const isValidUrl = (value) => {
   if (!value) return true;
@@ -78,7 +79,7 @@ const isValidUrl = (value) => {
   }
 };
 
-export default function AdminHeroBannersPage() {
+export default function AdminHeroBannersPage() {const { t } = useTranslation();
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -107,7 +108,7 @@ export default function AdminHeroBannersPage() {
 
       const data = await getAllHeroBanners({
         search: search.trim(),
-        status: statusFilter,
+        status: statusFilter
       });
 
       setBanners(Array.isArray(data) ? data : []);
@@ -134,7 +135,7 @@ export default function AdminHeroBannersPage() {
 
     setForm({
       ...emptyForm,
-      displayOrder: banners.length,
+      displayOrder: banners.length
     });
 
     resetUploadState();
@@ -171,7 +172,7 @@ export default function AdminHeroBannersPage() {
       emergencyCardTitle: banner.emergencyCardTitle || "",
       emergencyCardDesc: banner.emergencyCardDesc || "",
       isActive: Boolean(banner.isActive),
-      displayOrder: Number(banner.displayOrder ?? 0),
+      displayOrder: Number(banner.displayOrder ?? 0)
     });
 
     resetUploadState();
@@ -196,7 +197,7 @@ export default function AdminHeroBannersPage() {
     if (!allowedImageTypes.includes(file.type)) {
       setToast({
         type: "error",
-        message: "Only JPG, PNG, WEBP and GIF images are allowed.",
+        message: "Only JPG, PNG, WEBP and GIF images are allowed."
       });
       return;
     }
@@ -204,7 +205,7 @@ export default function AdminHeroBannersPage() {
     if (file.size > 5 * 1024 * 1024) {
       setToast({
         type: "error",
-        message: "Image size must be less than 5 MB.",
+        message: "Image size must be less than 5 MB."
       });
       return;
     }
@@ -212,18 +213,18 @@ export default function AdminHeroBannersPage() {
     try {
       setUploadingFields((prev) => ({
         ...prev,
-        [field]: true,
+        [field]: true
       }));
 
       setUploadProgress((prev) => ({
         ...prev,
-        [field]: 0,
+        [field]: 0
       }));
 
       const uploaded = await uploadHeroBannerImage(file, (percentage) => {
         setUploadProgress((prev) => ({
           ...prev,
-          [field]: percentage,
+          [field]: percentage
         }));
       });
 
@@ -233,27 +234,27 @@ export default function AdminHeroBannersPage() {
 
       setForm((prev) => ({
         ...prev,
-        [field]: uploaded.imageUrl,
+        [field]: uploaded.imageUrl
       }));
 
       setToast({
         type: "success",
         message: `${
-          imageFields.find((item) => item.field === field)?.label
-        } uploaded successfully.`,
+        imageFields.find((item) => item.field === field)?.label} uploaded successfully.`
+
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          err.message ||
-          "Image upload failed.",
+        err.response?.data?.message ||
+        err.message ||
+        "Image upload failed."
       });
     } finally {
       setUploadingFields((prev) => ({
         ...prev,
-        [field]: false,
+        [field]: false
       }));
     }
   };
@@ -274,14 +275,14 @@ export default function AdminHeroBannersPage() {
             display: "flex",
             gap: 10,
             alignItems: "center",
-            flexWrap: "wrap",
+            flexWrap: "wrap"
           }}
         >
           <label
             className="panel-btn panel-btn-secondary"
             style={{
               cursor: isUploading || saving ? "not-allowed" : "pointer",
-              opacity: isUploading || saving ? 0.65 : 1,
+              opacity: isUploading || saving ? 0.65 : 1
             }}
           >
             <FaUpload />
@@ -302,73 +303,73 @@ export default function AdminHeroBannersPage() {
             id={`hb-${field}`}
             className="panel-input"
             style={{ flex: 1, minWidth: 200 }}
-            placeholder="Or paste image URL"
+            placeholder={t("Or paste image URL")}
             value={imageUrl}
             onChange={(event) =>
-              setForm((prev) => ({
-                ...prev,
-                [field]: event.target.value,
-              }))
+            setForm((prev) => ({
+              ...prev,
+              [field]: event.target.value
+            }))
             }
             required={required}
             disabled={saving || isUploading}
           />
         </div>
 
-        {isUploading && (
-          <div
+        {isUploading &&
+        <div
+          style={{
+            width: "100%",
+            height: 6,
+            background: "#e2e8f0",
+            borderRadius: 10,
+            overflow: "hidden",
+            marginTop: 8
+          }}
+        >
+            <div
             style={{
-              width: "100%",
-              height: 6,
-              background: "#e2e8f0",
-              borderRadius: 10,
-              overflow: "hidden",
-              marginTop: 8,
+              width: `${progress}%`,
+              height: "100%",
+              background: "#159b91",
+              transition: "width 0.2s ease"
+            }}
+          />
+          </div>
+        }
+
+        {imageUrl &&
+        <div style={{ marginTop: 10 }}>
+            <img
+            src={resolveBannerImageUrl(imageUrl)}
+            alt={`${label} preview`}
+            onError={(event) => {
+              event.currentTarget.style.opacity = "0.35";
+            }}
+            style={{
+              width: field === "imageUrl" ? "100%" : 180,
+              height: field === "imageUrl" ? 160 : 180,
+              objectFit: "cover",
+              objectPosition: "center",
+              borderRadius: 8,
+              border: "1px solid #e2e8f0",
+              background: "#f1f5f9"
+            }}
+          />
+
+            <div
+            style={{
+              fontSize: "0.78rem",
+              color: "#64748b",
+              marginTop: 5
             }}
           >
-            <div
-              style={{
-                width: `${progress}%`,
-                height: "100%",
-                background: "#159b91",
-                transition: "width 0.2s ease",
-              }}
-            />
+              {label}{t("Preview")}
           </div>
-        )}
-
-        {imageUrl && (
-          <div style={{ marginTop: 10 }}>
-            <img
-              src={resolveBannerImageUrl(imageUrl)}
-              alt={`${label} preview`}
-              onError={(event) => {
-                event.currentTarget.style.opacity = "0.35";
-              }}
-              style={{
-                width: field === "imageUrl" ? "100%" : 180,
-                height: field === "imageUrl" ? 160 : 180,
-                objectFit: "cover",
-                objectPosition: "center",
-                borderRadius: 8,
-                border: "1px solid #e2e8f0",
-                background: "#f1f5f9",
-              }}
-            />
-
-            <div
-              style={{
-                fontSize: "0.78rem",
-                color: "#64748b",
-                marginTop: 5,
-              }}
-            >
-              {label} Preview
-            </div>
           </div>
-        )}
-      </div>
-    );
+        }
+      </div>);
+
   };
 
   const handleSave = async (event) => {
@@ -377,7 +378,7 @@ export default function AdminHeroBannersPage() {
     if (!form.heading.trim() || !form.imageUrl.trim()) {
       setToast({
         type: "error",
-        message: "Heading and background image are required.",
+        message: "Heading and background image are required."
       });
       return;
     }
@@ -385,22 +386,22 @@ export default function AdminHeroBannersPage() {
     if (Object.values(uploadingFields).some(Boolean)) {
       setToast({
         type: "error",
-        message: "Please wait until all image uploads finish.",
+        message: "Please wait until all image uploads finish."
       });
       return;
     }
 
     const imageValues = [
-      form.imageUrl,
-      form.doctorImage1Url,
-      form.doctorImage2Url,
-      form.doctorImage3Url,
-    ];
+    form.imageUrl,
+    form.doctorImage1Url,
+    form.doctorImage2Url,
+    form.doctorImage3Url];
+
 
     if (imageValues.some((value) => !isValidUrl(value))) {
       setToast({
         type: "error",
-        message: "Please enter valid image URLs.",
+        message: "Please enter valid image URLs."
       });
       return;
     }
@@ -433,7 +434,7 @@ export default function AdminHeroBannersPage() {
       emergencyCardTitle: (form.emergencyCardTitle || "").trim(),
       emergencyCardDesc: (form.emergencyCardDesc || "").trim(),
       displayOrder: Number(form.displayOrder) || 0,
-      isActive: Boolean(form.isActive),
+      isActive: Boolean(form.isActive)
     };
 
     try {
@@ -444,14 +445,14 @@ export default function AdminHeroBannersPage() {
 
         setToast({
           type: "success",
-          message: "Hero banner updated successfully.",
+          message: "Hero banner updated successfully."
         });
       } else {
         await createHeroBanner(payload);
 
         setToast({
           type: "success",
-          message: "Hero banner created successfully.",
+          message: "Hero banner created successfully."
         });
       }
 
@@ -465,7 +466,7 @@ export default function AdminHeroBannersPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to save hero banner.",
+        err.response?.data?.message || "Failed to save hero banner."
       });
     } finally {
       setSaving(false);
@@ -478,7 +479,7 @@ export default function AdminHeroBannersPage() {
 
       setToast({
         type: "success",
-        message: `Banner ${!banner.isActive ? "activated" : "deactivated"}.`,
+        message: `Banner ${!banner.isActive ? "activated" : "deactivated"}.`
       });
 
       await loadBanners();
@@ -486,7 +487,7 @@ export default function AdminHeroBannersPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Unable to update status.",
+        err.response?.data?.message || "Unable to update status."
       });
     }
   };
@@ -504,7 +505,7 @@ export default function AdminHeroBannersPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Unable to update order.",
+        err.response?.data?.message || "Unable to update order."
       });
     }
   };
@@ -519,7 +520,7 @@ export default function AdminHeroBannersPage() {
 
       setToast({
         type: "success",
-        message: "Hero banner deleted successfully.",
+        message: "Hero banner deleted successfully."
       });
 
       setDeleteTarget(null);
@@ -528,7 +529,7 @@ export default function AdminHeroBannersPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Unable to delete banner.",
+        err.response?.data?.message || "Unable to delete banner."
       });
     } finally {
       setDeleting(false);
@@ -536,11 +537,11 @@ export default function AdminHeroBannersPage() {
   };
 
   return (
-    <AdminLayout title="Hero Banner Management">
+    <AdminLayout title={t("Hero Banner Management")}>
       <div className="panel-card">
         <div className="panel-card-header">
-          <h2 className="panel-card-title">
-            Hero Banners ({banners.length})
+          <h2 className="panel-card-title">{t("Hero Banners (")}
+            {banners.length})
           </h2>
 
           <button
@@ -548,7 +549,7 @@ export default function AdminHeroBannersPage() {
             className="panel-btn panel-btn-primary"
             onClick={openCreateModal}
           >
-            <FaPlus /> Add Banner
+            <FaPlus />{t("Add Banner")}
           </button>
         </div>
 
@@ -556,7 +557,7 @@ export default function AdminHeroBannersPage() {
           <input
             type="text"
             className="panel-input"
-            placeholder="Search heading or subheading..."
+            placeholder={t("Search heading or subheading...")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -572,9 +573,9 @@ export default function AdminHeroBannersPage() {
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="inactive">Inactive Only</option>
+            <option value="">{t("All Statuses")}</option>
+            <option value="active">{t("Active Only")}</option>
+            <option value="inactive">{t("Inactive Only")}</option>
           </select>
 
           <button
@@ -587,54 +588,54 @@ export default function AdminHeroBannersPage() {
           </button>
         </div>
 
-        {loading ? (
-          <div className="panel-loading">Loading hero banners...</div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading hero banners...")}</div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
             <button
-              type="button"
-              className="panel-btn panel-btn-secondary panel-btn-sm"
-              style={{ marginLeft: 10 }}
-              onClick={loadBanners}
-            >
-              Retry
-            </button>
-          </div>
-        ) : banners.length === 0 ? (
-          <div className="panel-empty">
-            No hero banners found. Add a banner to manage your Home page hero
-            section.
-          </div>
-        ) : (
-          <div className="panel-table-wrap">
+            type="button"
+            className="panel-btn panel-btn-secondary panel-btn-sm"
+            style={{ marginLeft: 10 }}
+            onClick={loadBanners}
+          >{t("Retry")}
+
+          </button>
+          </div> :
+        banners.length === 0 ?
+        <div className="panel-empty">{t("No hero banners found. Add a banner to manage your Home page hero section.")}
+
+
+        </div> :
+
+        <div className="panel-table-wrap">
             <table className="panel-table">
               <thead>
                 <tr>
-                  <th>Preview</th>
-                  <th>Heading & Subheading</th>
-                  <th>CTA</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t("Preview")}</th>
+                  <th>{t("Heading & Subheading")}</th>
+                  <th>{t("CTA")}</th>
+                  <th>{t("Order")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {banners.map((banner) => (
-                  <tr key={banner._id}>
+                {banners.map((banner) =>
+              <tr key={banner._id}>
                     <td>
                       <img
-                        src={resolveBannerImageUrl(banner.imageUrl)}
-                        alt={banner.heading}
-                        style={{
-                          width: 96,
-                          height: 54,
-                          objectFit: "cover",
-                          borderRadius: 6,
-                          border: "1px solid #e2e8f0",
-                        }}
-                      />
+                    src={resolveBannerImageUrl(banner.imageUrl)}
+                    alt={banner.heading}
+                    style={{
+                      width: 96,
+                      height: 54,
+                      objectFit: "cover",
+                      borderRadius: 6,
+                      border: "1px solid #e2e8f0"
+                    }}
+                  />
                     </td>
 
                     <td>
@@ -653,31 +654,31 @@ export default function AdminHeroBannersPage() {
 
                     <td>
                       <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6
+                    }}
+                  >
                         <span>{banner.displayOrder ?? 0}</span>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => handleOrderStep(banner, -1)}
-                          disabled={loading}
-                          aria-label="Move up"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => handleOrderStep(banner, -1)}
+                      disabled={loading}
+                      aria-label={t("Move up")}
+                    >
                           <FaArrowUp />
                         </button>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => handleOrderStep(banner, 1)}
-                          disabled={loading}
-                          aria-label="Move down"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => handleOrderStep(banner, 1)}
+                      disabled={loading}
+                      aria-label={t("Move down")}
+                    >
                           <FaArrowDown />
                         </button>
                       </div>
@@ -685,15 +686,15 @@ export default function AdminHeroBannersPage() {
 
                     <td>
                       <button
-                        type="button"
-                        className={`panel-btn panel-btn-sm ${
-                          banner.isActive
-                            ? "panel-btn-primary"
-                            : "panel-btn-secondary"
-                        }`}
-                        onClick={() => handleToggleStatus(banner)}
-                        disabled={loading}
-                      >
+                    type="button"
+                    className={`panel-btn panel-btn-sm ${
+                    banner.isActive ?
+                    "panel-btn-primary" :
+                    "panel-btn-secondary"}`
+                    }
+                    onClick={() => handleToggleStatus(banner)}
+                    disabled={loading}
+                  >
                         {banner.isActive ? "Active" : "Inactive"}
                       </button>
                     </td>
@@ -701,49 +702,49 @@ export default function AdminHeroBannersPage() {
                     <td>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => setPreviewBanner(banner)}
-                          title="Preview"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => setPreviewBanner(banner)}
+                      title={t("Preview")}
+                    >
                           <FaEye />
                         </button>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => openEditModal(banner)}
-                          title="Edit"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => openEditModal(banner)}
+                      title={t("Edit")}
+                    >
                           <FaPenToSquare />
                         </button>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-danger panel-btn-sm"
-                          onClick={() => setDeleteTarget(banner)}
-                          title="Delete"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-danger panel-btn-sm"
+                      onClick={() => setDeleteTarget(banner)}
+                      title={t("Delete")}
+                    >
                           <FaTrash />
                         </button>
                       </div>
                     </td>
                   </tr>
-                ))}
+              )}
               </tbody>
             </table>
           </div>
-        )}
+        }
       </div>
 
-      {modalOpen && (
-        <div className="panel-modal-backdrop" role="presentation">
+      {modalOpen &&
+      <div className="panel-modal-backdrop" role="presentation">
           <div
-            className="panel-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hero-modal-title"
-          >
+          className="panel-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hero-modal-title"
+        >
             <h3 id="hero-modal-title" style={{ marginTop: 0 }}>
               {editingBanner ? "Edit Hero Banner" : "Create Hero Banner"}
             </h3>
@@ -751,260 +752,260 @@ export default function AdminHeroBannersPage() {
             <form onSubmit={handleSave}>
               <div className="panel-form-grid">
                 <div className="panel-form-field full">
-                  <label htmlFor="hb-heading">Heading *</label>
+                  <label htmlFor="hb-heading">{t("Heading *")}</label>
                   <input
-                    id="hb-heading"
-                    className="panel-input"
-                    value={form.heading}
-                    maxLength={150}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        heading: event.target.value,
-                      }))
-                    }
-                    required
-                    disabled={saving}
-                  />
+                  id="hb-heading"
+                  className="panel-input"
+                  value={form.heading}
+                  maxLength={150}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    heading: event.target.value
+                  }))
+                  }
+                  required
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="hb-subheading">
-                    Subheading / Eyebrow
-                  </label>
+                  <label htmlFor="hb-subheading">{t("Subheading / Eyebrow")}
+
+                </label>
                   <input
-                    id="hb-subheading"
-                    className="panel-input"
-                    value={form.subheading}
-                    maxLength={200}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        subheading: event.target.value,
-                      }))
-                    }
-                    disabled={saving}
-                  />
+                  id="hb-subheading"
+                  className="panel-input"
+                  value={form.subheading}
+                  maxLength={200}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    subheading: event.target.value
+                  }))
+                  }
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="hb-description">Description</label>
+                  <label htmlFor="hb-description">{t("Description")}</label>
                   <textarea
-                    id="hb-description"
-                    className="panel-textarea"
-                    rows={3}
-                    maxLength={1000}
-                    value={form.description}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        description: event.target.value,
-                      }))
-                    }
-                    disabled={saving}
-                  />
+                  id="hb-description"
+                  className="panel-textarea"
+                  rows={3}
+                  maxLength={1000}
+                  value={form.description}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    description: event.target.value
+                  }))
+                  }
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <h4 style={{ margin: "8px 0 0" }}>
-                    Hero Images Management
-                  </h4>
+                  <h4 style={{ margin: "8px 0 0" }}>{t("Hero Images Management")}
+
+                </h4>
                   <p
-                    style={{
-                      color: "#64748b",
-                      fontSize: "0.84rem",
-                      margin: 0,
-                    }}
-                  >
-                    Change the background and doctor images separately.
-                    Maximum image size: 5 MB.
-                  </p>
+                  style={{
+                    color: "#64748b",
+                    fontSize: "0.84rem",
+                    margin: 0
+                  }}
+                >{t("Change the background and doctor images separately. Maximum image size: 5 MB.")}
+
+
+                </p>
                 </div>
 
                 {imageFields.map(renderImageField)}
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-btn-text">CTA Button Text</label>
+                  <label htmlFor="hb-btn-text">{t("CTA Button Text")}</label>
                   <input
-                    id="hb-btn-text"
-                    className="panel-input"
-                    value={form.buttonText}
-                    maxLength={80}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        buttonText: event.target.value,
-                      }))
-                    }
-                    placeholder="Book an appointment"
-                    disabled={saving}
-                  />
+                  id="hb-btn-text"
+                  className="panel-input"
+                  value={form.buttonText}
+                  maxLength={80}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    buttonText: event.target.value
+                  }))
+                  }
+                  placeholder={t("Book an appointment")}
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-btn-url">CTA Redirect URL</label>
+                  <label htmlFor="hb-btn-url">{t("CTA Redirect URL")}</label>
                   <input
-                    id="hb-btn-url"
-                    className="panel-input"
-                    value={form.buttonUrl}
-                    maxLength={300}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        buttonUrl: event.target.value,
-                      }))
-                    }
-                    placeholder="/appointments or #care-finder"
-                    disabled={saving}
-                  />
+                  id="hb-btn-url"
+                  className="panel-input"
+                  value={form.buttonUrl}
+                  maxLength={300}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    buttonUrl: event.target.value
+                  }))
+                  }
+                  placeholder="/appointments or #care-finder"
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-sec-btn-text">Secondary Button Text</label>
+                  <label htmlFor="hb-sec-btn-text">{t("Secondary Button Text")}</label>
                   <input
-                    id="hb-sec-btn-text"
-                    className="panel-input"
-                    value={form.secondaryButtonText}
-                    onChange={(e) => setForm((p) => ({ ...p, secondaryButtonText: e.target.value }))}
-                    placeholder="Emergency Call"
-                    disabled={saving}
-                  />
+                  id="hb-sec-btn-text"
+                  className="panel-input"
+                  value={form.secondaryButtonText}
+                  onChange={(e) => setForm((p) => ({ ...p, secondaryButtonText: e.target.value }))}
+                  placeholder={t("Emergency Call")}
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-sec-btn-url">Secondary Button URL</label>
+                  <label htmlFor="hb-sec-btn-url">{t("Secondary Button URL")}</label>
                   <input
-                    id="hb-sec-btn-url"
-                    className="panel-input"
-                    value={form.secondaryButtonUrl}
-                    onChange={(e) => setForm((p) => ({ ...p, secondaryButtonUrl: e.target.value }))}
-                    placeholder="/contact or tel:+919876543210"
-                    disabled={saving}
-                  />
+                  id="hb-sec-btn-url"
+                  className="panel-input"
+                  value={form.secondaryButtonUrl}
+                  onChange={(e) => setForm((p) => ({ ...p, secondaryButtonUrl: e.target.value }))}
+                  placeholder="/contact or tel:+919876543210"
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-em-phone">Emergency Helpline Phone</label>
+                  <label htmlFor="hb-em-phone">{t("Emergency Helpline Phone")}</label>
                   <input
-                    id="hb-em-phone"
-                    className="panel-input"
-                    value={form.emergencyPhone}
-                    onChange={(e) => setForm((p) => ({ ...p, emergencyPhone: e.target.value }))}
-                    placeholder="+91 98765 43210"
-                    disabled={saving}
-                  />
+                  id="hb-em-phone"
+                  className="panel-input"
+                  value={form.emergencyPhone}
+                  onChange={(e) => setForm((p) => ({ ...p, emergencyPhone: e.target.value }))}
+                  placeholder="+91 98765 43210"
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="hb-order">Display Order</label>
+                  <label htmlFor="hb-order">{t("Display Order")}</label>
                   <input
-                    id="hb-order"
-                    type="number"
-                    min="0"
-                    className="panel-input"
-                    value={form.displayOrder}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        displayOrder: Number(event.target.value),
-                      }))
-                    }
-                    disabled={saving}
-                  />
+                  id="hb-order"
+                  type="number"
+                  min="0"
+                  className="panel-input"
+                  value={form.displayOrder}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    displayOrder: Number(event.target.value)
+                  }))
+                  }
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
                   <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginTop: 18,
-                    }}
-                  >
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginTop: 18
+                  }}
+                >
                     <input
-                      type="checkbox"
-                      checked={form.isActive}
-                      onChange={(event) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          isActive: event.target.checked,
-                        }))
-                      }
-                      disabled={saving}
-                    />
-                    <span>Active on Home Page</span>
+                    type="checkbox"
+                    checked={form.isActive}
+                    onChange={(event) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      isActive: event.target.checked
+                    }))
+                    }
+                    disabled={saving}
+                  />
+                    <span>{t("Active on Home Page")}</span>
                   </label>
                 </div>
               </div>
 
               <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10,
-                  marginTop: 20,
-                  flexWrap: "wrap",
-                }}
-              >
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 10,
+                marginTop: 20,
+                flexWrap: "wrap"
+              }}
+            >
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary"
-                  onClick={closeModal}
-                  disabled={
-                    saving || Object.values(uploadingFields).some(Boolean)
-                  }
-                >
-                  Cancel
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary"
+                onClick={closeModal}
+                disabled={
+                saving || Object.values(uploadingFields).some(Boolean)
+                }
+              >{t("Cancel")}
+
+              </button>
 
                 <button
-                  type="submit"
-                  className="panel-btn panel-btn-primary"
-                  disabled={
-                    saving || Object.values(uploadingFields).some(Boolean)
-                  }
-                >
+                type="submit"
+                className="panel-btn panel-btn-primary"
+                disabled={
+                saving || Object.values(uploadingFields).some(Boolean)
+                }
+              >
                   {saving ? "Saving..." : "Save Banner"}
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      }
 
-      {previewBanner && (
-        <div className="panel-modal-backdrop" role="presentation">
+      {previewBanner &&
+      <div className="panel-modal-backdrop" role="presentation">
           <div
-            className="panel-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="banner-preview-title"
-          >
-            <h3 id="banner-preview-title" style={{ marginTop: 0 }}>
-              Banner Preview
-            </h3>
+          className="panel-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="banner-preview-title"
+        >
+            <h3 id="banner-preview-title" style={{ marginTop: 0 }}>{t("Banner Preview")}
+
+          </h3>
 
             <img
-              src={resolveBannerImageUrl(previewBanner.imageUrl)}
-              alt={previewBanner.heading}
-              style={{
-                width: "100%",
-                maxHeight: 220,
-                objectFit: "cover",
-                borderRadius: 8,
-                marginBottom: 14,
-              }}
-            />
+            src={resolveBannerImageUrl(previewBanner.imageUrl)}
+            alt={previewBanner.heading}
+            style={{
+              width: "100%",
+              maxHeight: 220,
+              objectFit: "cover",
+              borderRadius: 8,
+              marginBottom: 14
+            }}
+          />
 
             <p
-              style={{
-                fontSize: "0.8rem",
-                color: "#0f766e",
-                fontWeight: 700,
-                margin: "0 0 6px",
-              }}
-            >
+            style={{
+              fontSize: "0.8rem",
+              color: "#0f766e",
+              fontWeight: 700,
+              margin: "0 0 6px"
+            }}
+          >
               {previewBanner.subheading || "—"}
             </p>
 
@@ -1016,89 +1017,89 @@ export default function AdminHeroBannersPage() {
               {previewBanner.description || "—"}
             </p>
 
-            <h4>Doctor Images</h4>
+            <h4>{t("Doctor Images")}</h4>
 
             <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: 10,
-              }}
-            >
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              gap: 10
+            }}
+          >
               {[
-                previewBanner.doctorImage1Url,
-                previewBanner.doctorImage2Url,
-                previewBanner.doctorImage3Url,
-              ].map((image, index) => (
-                <div key={index}>
-                  {image ? (
-                    <img
-                      src={resolveBannerImageUrl(image)}
-                      alt={`Doctor ${index + 1}`}
-                      style={{
-                        width: "100%",
-                        height: 130,
-                        objectFit: "cover",
-                        borderRadius: 8,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        height: 130,
-                        display: "grid",
-                        placeItems: "center",
-                        background: "#f1f5f9",
-                        borderRadius: 8,
-                        color: "#64748b",
-                        fontSize: "0.8rem",
-                        textAlign: "center",
-                      }}
-                    >
-                      Original Home Image
-                    </div>
-                  )}
+            previewBanner.doctorImage1Url,
+            previewBanner.doctorImage2Url,
+            previewBanner.doctorImage3Url].
+            map((image, index) =>
+            <div key={index}>
+                  {image ?
+              <img
+                src={resolveBannerImageUrl(image)}
+                alt={`Doctor ${index + 1}`}
+                style={{
+                  width: "100%",
+                  height: 130,
+                  objectFit: "cover",
+                  borderRadius: 8
+                }}
+              /> :
 
-                  <small>Doctor {index + 1}</small>
+              <div
+                style={{
+                  height: 130,
+                  display: "grid",
+                  placeItems: "center",
+                  background: "#f1f5f9",
+                  borderRadius: 8,
+                  color: "#64748b",
+                  fontSize: "0.8rem",
+                  textAlign: "center"
+                }}
+              >{t("Original Home Image")}
+
+              </div>
+              }
+
+                  <small>{t("Doctor")}{index + 1}</small>
                 </div>
-              ))}
+            )}
             </div>
 
             <p
-              style={{
-                fontSize: "0.85rem",
-                color: "#64748b",
-                marginTop: 14,
-              }}
-            >
-              CTA: <strong>{previewBanner.buttonText || "Default"}</strong>{" "}
-              {previewBanner.buttonUrl
-                ? `→ ${previewBanner.buttonUrl}`
-                : ""}
+            style={{
+              fontSize: "0.85rem",
+              color: "#64748b",
+              marginTop: 14
+            }}
+          >{t("CTA:")}
+            <strong>{previewBanner.buttonText || "Default"}</strong>{" "}
+              {previewBanner.buttonUrl ?
+            `→ ${previewBanner.buttonUrl}` :
+            ""}
             </p>
 
             <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                marginTop: 16,
-              }}
-            >
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: 16
+            }}
+          >
               <button
-                type="button"
-                className="panel-btn panel-btn-secondary"
-                onClick={() => setPreviewBanner(null)}
-              >
-                Close
-              </button>
+              type="button"
+              className="panel-btn panel-btn-secondary"
+              onClick={() => setPreviewBanner(null)}
+            >{t("Close")}
+
+            </button>
             </div>
           </div>
         </div>
-      )}
+      }
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Hero Banner"
+        title={t("Delete Hero Banner")}
         message={`Are you sure you want to delete "${deleteTarget?.heading}"?`}
         confirmLabel="Delete"
         loading={deleting}
@@ -1107,6 +1108,6 @@ export default function AdminHeroBannersPage() {
       />
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

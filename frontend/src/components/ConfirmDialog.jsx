@@ -1,12 +1,12 @@
-export default function ConfirmDialog({
+import { useTranslation } from "react-i18next";export default function ConfirmDialog({
   open,
   title,
   message,
   confirmLabel = "Confirm",
   onConfirm,
   onCancel,
-  loading = false,
-}) {
+  loading = false
+}) {const { t } = useTranslation();
   if (!open) return null;
 
   return (
@@ -25,8 +25,8 @@ export default function ConfirmDialog({
             className="panel-btn panel-btn-secondary"
             onClick={onCancel}
             disabled={loading}
-          >
-            Cancel
+          >{t("Cancel")}
+
           </button>
           <button
             type="button"
@@ -38,6 +38,6 @@ export default function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }

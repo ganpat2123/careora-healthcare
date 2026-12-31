@@ -6,8 +6,8 @@ import {
   FaLocationDot,
   FaUserDoctor,
   FaCalendarCheck,
-  FaGraduationCap,
-} from "react-icons/fa6";
+  FaGraduationCap } from
+"react-icons/fa6";
 
 import SectionHeading from "./SectionHeading.jsx";
 
@@ -16,14 +16,14 @@ function DoctorsSection({
   doctors = [],
   onBook,
   isFiltered = false,
-  onClear,
+  onClear
 }) {
   const { t } = useTranslation();
   if (!content) return null;
 
-  const safeDoctors = Array.isArray(doctors)
-    ? doctors.slice(0, 10)
-    : [];
+  const safeDoctors = Array.isArray(doctors) ?
+  doctors.slice(0, 10) :
+  [];
 
   return (
     <section
@@ -31,104 +31,104 @@ function DoctorsSection({
       id="doctors"
     >
       <div className="container">
-        {isFiltered && (
-          <div className="search-results-bar" role="status">
+        {isFiltered &&
+        <div className="search-results-bar" role="status">
             <span>
               {safeDoctors.length}{" "}
-              {safeDoctors.length === 1
-                ? "clinician"
-                : "clinicians"}{" "}
-              match your search
-            </span>
+              {safeDoctors.length === 1 ?
+            "clinician" :
+            "clinicians"}{" "}{t("match your search")}
 
-            <button type="button" onClick={onClear}>
-              Clear filters
-            </button>
+          </span>
+
+            <button type="button" onClick={onClear}>{t("Clear filters")}
+
+          </button>
           </div>
-        )}
+        }
 
         <SectionHeading
           eyebrow={content.eyebrow || "MEET THE PEOPLE WHO CARE"}
           title={content.title || "A good connection changes everything."}
           accent={content.accent || ""}
           description={
-            content.description ||
-            "Meet the doctors who are part of our available care team. Find a clinician whose approach feels right for you."
+          content.description ||
+          "Meet the doctors who are part of our available care team. Find a clinician whose approach feels right for you."
           }
         />
 
-        {safeDoctors.length > 0 ? (
-          <>
+        {safeDoctors.length > 0 ?
+        <>
             <div className="care-team-heading-row">
               <div>
                 <span className="care-team-kicker">
-                  <FaUserDoctor />
-                  OUR AVAILABLE CARE TEAM
-                </span>
+                  <FaUserDoctor />{t("OUR AVAILABLE CARE TEAM")}
 
-                <p>
-                  Meet our medical experts and find the right care.
-                </p>
+              </span>
+
+                <p>{t("Meet our medical experts and find the right care.")}
+
+              </p>
               </div>
 
               <span className="care-team-count">
                 {String(safeDoctors.length).padStart(2, "0")}{" "}
-                <small>Doctors</small>
+                <small>{t("Doctors")}</small>
               </span>
             </div>
 
             <div className="care-team-grid">
               {safeDoctors.map((doctor, index) => {
-                const doctorId = doctor.id || doctor._id;
+              const doctorId = doctor.id || doctor._id;
 
-                const doctorName =
-                  doctor.name || "Hospital Doctor";
+              const doctorName =
+              doctor.name || "Hospital Doctor";
 
-                const specialty =
-                  typeof doctor.specialty === "string"
-                    ? doctor.specialty
-                    : doctor.specialty?.name ||
-                      doctor.department?.name ||
-                      "Medical Specialist";
+              const specialty =
+              typeof doctor.specialty === "string" ?
+              doctor.specialty :
+              doctor.specialty?.name ||
+              doctor.department?.name ||
+              "Medical Specialist";
 
-                const experience =
-                  doctor.experience || "Experienced Professional";
+              const experience =
+              doctor.experience || "Experienced Professional";
 
-                const location =
-                  typeof doctor.location === "string"
-                    ? doctor.location
-                    : doctor.location?.name ||
-                      "Bundelkhand Hospital";
+              const location =
+              typeof doctor.location === "string" ?
+              doctor.location :
+              doctor.location?.name ||
+              "Bundelkhand Hospital";
 
-                const image =
-                  doctor.imageUrl ||
-                  doctor.doctorImage ||
-                  doctor.profileImage ||
-                  doctor.photo ||
-                  "";
+              const image =
+              doctor.imageUrl ||
+              doctor.doctorImage ||
+              doctor.profileImage ||
+              doctor.photo ||
+              "";
 
-                return (
-                  <article
-                    className="care-team-card"
-                    key={doctorId || `${doctorName}-${index}`}
-                  >
+              return (
+                <article
+                  className="care-team-card"
+                  key={doctorId || `${doctorName}-${index}`}
+                >
                     <div className="care-team-image">
-                      {image ? (
-                        <img
-                          src={image}
-                          alt={doctorName}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src =
-                              "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
-                          }}
-                        />
-                      ) : (
-                        <div className="care-team-image-placeholder">
+                      {image ?
+                    <img
+                      src={image}
+                      alt={doctorName}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src =
+                        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80";
+                      }}
+                    /> :
+
+                    <div className="care-team-image-placeholder">
                           <FaUserDoctor />
                         </div>
-                      )}
+                    }
 
                       <span className="care-team-specialty">
                         {specialty}
@@ -136,8 +136,8 @@ function DoctorsSection({
                     </div>
 
                     <div className="care-team-card-content">
-                      <span className="care-team-number">
-                        DOCTOR {String(index + 1).padStart(2, "0")}
+                      <span className="care-team-number">{t("DOCTOR")}
+                      {String(index + 1).padStart(2, "0")}
                       </span>
 
                       <h3>{doctorName}</h3>
@@ -152,81 +152,81 @@ function DoctorsSection({
                         <span>{location}</span>
                       </div>
 
-                      {doctor.qualifications && (
-                        <p className="care-team-qualification">
-                          {Array.isArray(doctor.qualifications)
-                            ? doctor.qualifications.join(", ")
-                            : doctor.qualifications}
+                      {doctor.qualifications &&
+                    <p className="care-team-qualification">
+                          {Array.isArray(doctor.qualifications) ?
+                      doctor.qualifications.join(", ") :
+                      doctor.qualifications}
                         </p>
-                      )}
+                    }
 
                       <div className="care-team-card-actions">
                         <Link
-                          className="care-profile-link"
-                          to={
-                            doctorId
-                              ? `/doctors/${doctorId}`
-                              : "/doctors"
-                          }
-                        >
-                          View Profile
-                          <FaArrowRight />
+                        className="care-profile-link"
+                        to={
+                        doctorId ?
+                        `/doctors/${doctorId}` :
+                        "/doctors"
+                        }
+                      >{t("View Profile")}
+
+                        <FaArrowRight />
                         </Link>
 
                         <button
-                          className="care-book-button"
-                          type="button"
-                          onClick={() => onBook?.(doctor)}
-                        >
-                          <FaCalendarCheck />
-                          Book
-                        </button>
+                        className="care-book-button"
+                        type="button"
+                        onClick={() => onBook?.(doctor)}
+                      >
+                          <FaCalendarCheck />{t("Book")}
+
+                      </button>
                       </div>
                     </div>
-                  </article>
-                );
-              })}
+                  </article>);
+
+            })}
             </div>
 
             <div className="care-team-bottom">
-              <p>
-                The right care starts with the right connection.
-              </p>
+              <p>{t("The right care starts with the right connection.")}
+
+            </p>
 
               <Link
-                className="care-team-all-link"
-                to="/doctors"
-              >
-                View All Doctors
-                <FaArrowRight />
+              className="care-team-all-link"
+              to="/doctors"
+            >{t("View All Doctors")}
+
+              <FaArrowRight />
               </Link>
             </div>
-          </>
-        ) : (
-          <div className="care-team-empty">
+          </> :
+
+        <div className="care-team-empty">
             <FaUserDoctor />
             <h3>
               {content.emptyTitle || "Our care team is being updated"}
             </h3>
             <p>
               {content.emptyDescription ||
-                "Please visit our doctors directory to explore available clinicians."}
+            "Please visit our doctors directory to explore available clinicians."}
             </p>
 
-            {isFiltered && (
-              <button type="button" onClick={onClear}>
-                Clear filters
-              </button>
-            )}
+            {isFiltered &&
+          <button type="button" onClick={onClear}>{t("Clear filters")}
 
-            <Link to="/doctors">
-              Explore Doctors <FaArrowRight />
+          </button>
+          }
+
+            <Link to="/doctors">{t("Explore Doctors")}
+            <FaArrowRight />
             </Link>
           </div>
-        )}
+        }
       </div>
-    </section>
-  );
+    </section>);
+
 }
 
 export default DoctorsSection;

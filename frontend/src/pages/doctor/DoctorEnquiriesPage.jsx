@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import DoctorLayout from "./DoctorLayout.jsx";
 import StatusBadge, {
-  ALL_ENQUIRY_STATUSES,
-} from "../../components/StatusBadge.jsx";
+  ALL_ENQUIRY_STATUSES } from
+"../../components/StatusBadge.jsx";
 import { getDoctorEnquiries } from "../../services/doctorPanelService.js";
 
-export default function DoctorEnquiriesPage() {
+export default function DoctorEnquiriesPage() {const { t } = useTranslation();
   const [enquiries, setEnquiries] = useState([]);
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
     limit: 10,
-    totalPages: 1,
+    totalPages: 1
   });
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -28,7 +29,7 @@ export default function DoctorEnquiriesPage() {
         search,
         status,
         page: targetPage,
-        limit: 10,
+        limit: 10
       });
       setEnquiries(res.data || []);
       setPagination(
@@ -54,13 +55,13 @@ export default function DoctorEnquiriesPage() {
   };
 
   return (
-    <DoctorLayout title="My Enquiries">
+    <DoctorLayout title={t("My Enquiries")}>
       <div className="panel-card">
         <form className="panel-filters" onSubmit={handleSearch}>
           <input
             type="text"
             className="panel-input"
-            placeholder="Search patient name, phone, email..."
+            placeholder={t("Search patient name, phone, email...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ minWidth: "240px" }}
@@ -73,44 +74,44 @@ export default function DoctorEnquiriesPage() {
               setStatus(e.target.value);
             }}
           >
-            <option value="">All Statuses</option>
-            {ALL_ENQUIRY_STATUSES.map((s) => (
-              <option key={s} value={s}>
+            <option value="">{t("All Statuses")}</option>
+            {ALL_ENQUIRY_STATUSES.map((s) =>
+            <option key={s} value={s}>
                 {s}
               </option>
-            ))}
+            )}
           </select>
-          <button type="submit" className="panel-btn panel-btn-primary">
-            Search
+          <button type="submit" className="panel-btn panel-btn-primary">{t("Search")}
+
           </button>
         </form>
 
-        {loading ? (
-          <div className="panel-loading">Loading your assigned enquiries...</div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading your assigned enquiries...")}</div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
-          </div>
-        ) : enquiries.length === 0 ? (
-          <div className="panel-empty">No assigned enquiries found.</div>
-        ) : (
-          <>
+          </div> :
+        enquiries.length === 0 ?
+        <div className="panel-empty">{t("No assigned enquiries found.")}</div> :
+
+        <>
             <div className="panel-table-wrap">
               <table className="panel-table">
                 <thead>
                   <tr>
-                    <th>Patient</th>
-                    <th>Mobile & Email</th>
-                    <th>Speciality</th>
-                    <th>Appointment</th>
-                    <th>Enquiry Details</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>{t("Patient")}</th>
+                    <th>{t("Mobile & Email")}</th>
+                    <th>{t("Speciality")}</th>
+                    <th>{t("Appointment")}</th>
+                    <th>{t("Enquiry Details")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {enquiries.map((item) => (
-                    <tr key={item._id}>
+                  {enquiries.map((item) =>
+                <tr key={item._id}>
                       <td><strong>{item.patientName}</strong></td>
                       <td>
                         <div>{item.phone || "—"}</div>
@@ -118,26 +119,26 @@ export default function DoctorEnquiriesPage() {
                       </td>
                       <td>{item.speciality || "—"}</td>
                       <td>
-                        {item.appointmentDate ? (
-                          <>
+                        {item.appointmentDate ?
+                    <>
                             <div>{item.appointmentDate}</div>
                             <small style={{ color: "#64748b" }}>
                               {item.appointmentTime || "—"}
                             </small>
-                          </>
-                        ) : (
-                          "—"
-                        )}
+                          </> :
+
+                    "—"
+                    }
                       </td>
                       <td style={{ maxWidth: "220px" }}>
                         <div
-                          style={{
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                          title={item.message}
-                        >
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap"
+                      }}
+                      title={item.message}
+                    >
                           {item.message || "—"}
                         </div>
                       </td>
@@ -146,44 +147,44 @@ export default function DoctorEnquiriesPage() {
                       </td>
                       <td>
                         <Link
-                          to={`/doctor/enquiries/${item._id}`}
-                          className="panel-btn panel-btn-primary panel-btn-sm"
-                        >
-                          View & Update
-                        </Link>
+                      to={`/doctor/enquiries/${item._id}`}
+                      className="panel-btn panel-btn-primary panel-btn-sm"
+                    >{t("View & Update")}
+
+                    </Link>
                       </td>
                     </tr>
-                  ))}
+                )}
                 </tbody>
               </table>
             </div>
 
             <div className="panel-pagination">
-              <span>
-                Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
-              </span>
+              <span>{t("Page")}
+              {pagination.page}{t("of")}{pagination.totalPages} ({pagination.total}{t("total)")}
+            </span>
               <div style={{ display: "flex", gap: "8px" }}>
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary panel-btn-sm"
-                  disabled={pagination.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary panel-btn-sm"
+                disabled={pagination.page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >{t("Previous")}
+
+              </button>
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary panel-btn-sm"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary panel-btn-sm"
+                disabled={pagination.page >= pagination.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >{t("Next")}
+
+              </button>
               </div>
             </div>
           </>
-        )}
+        }
       </div>
-    </DoctorLayout>
-  );
+    </DoctorLayout>);
+
 }

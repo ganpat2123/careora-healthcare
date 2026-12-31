@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaUser,
   FaEnvelope,
@@ -10,13 +11,14 @@ import {
   FaEyeSlash,
   FaArrowRight,
   FaHeartPulse,
-  FaShieldHeart,
-} from "react-icons/fa6";
+  FaShieldHeart } from
+"react-icons/fa6";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import "./login.css";
 
 export default function Register() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { register } = useAuth();
 
@@ -25,7 +27,7 @@ export default function Register() {
     email: "",
     phoneNumber: "",
     password: "",
-    confirmPassword: "",
+    confirmPassword: ""
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -51,22 +53,22 @@ export default function Register() {
     setError("");
 
     if (formData.name.trim().length < 2) {
-      setError("Name must contain at least 2 characters.");
+      setError(t("Name must contain at least 2 characters."));
       return;
     }
 
     if (!/^[6-9]\d{9}$/.test(formData.phoneNumber)) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
+      setError(t("Please enter a valid 10-digit Indian mobile number."));
       return;
     }
 
     if (formData.password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+      setError(t("Password must contain at least 8 characters."));
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("Passwords do not match."));
       return;
     }
 
@@ -77,15 +79,15 @@ export default function Register() {
         name: formData.name.trim(),
         email: formData.email.trim(),
         phoneNumber: formData.phoneNumber,
-        password: formData.password,
+        password: formData.password
       });
 
       navigate("/", { replace: true });
     } catch (err) {
       setError(
         err?.response?.data?.message ||
-          err?.message ||
-          "Unable to create your account. Please try again."
+        err?.message ||
+        t("Unable to create your account. Please try again.")
       );
     } finally {
       setLoading(false);
@@ -101,19 +103,19 @@ export default function Register() {
         <section className="login-visual">
           <div className="login-visual-content">
             <span className="login-mini-label">
-              <FaHeartPulse />
-              BUNDELKHAND HOSPITAL
+              <FaHeartPulse />{t("BUNDELKHAND HOSPITAL")}
+
             </span>
 
-            <h1>
-              Better care,
-              <br />
-              starts <span>with you.</span>
+            <h1>{t("Better care,")}
+
+              <br />{t("starts")}
+              <span>{t("with you.")}</span>
             </h1>
 
-            <p>
-              Create your Bundelkhand Hospital account and manage your healthcare
-              simpler, more connected, and more convenient.
+            <p>{t("Create your Bundelkhand Hospital account and manage your healthcare simpler, more connected, and more convenient.")}
+
+
             </p>
 
             <div className="login-trust-points">
@@ -122,8 +124,8 @@ export default function Register() {
                   <FaShieldHeart />
                 </span>
                 <div>
-                  <strong>Your care, protected</strong>
-                  <small>Secure access to your account.</small>
+                  <strong>{t("Your care, protected")}</strong>
+                  <small>{t("Secure access to your account.")}</small>
                 </div>
               </div>
 
@@ -132,48 +134,48 @@ export default function Register() {
                   <FaHeartPulse />
                 </span>
                 <div>
-                  <strong>Healthcare made simpler</strong>
-                  <small>Stay connected with your care team.</small>
+                  <strong>{t("Healthcare made simpler")}</strong>
+                  <small>{t("Stay connected with your care team.")}</small>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="login-visual-bottom">
-            <span>BUNDELKHAND HOSPITAL</span>
-            <span>YOUR CARE, CONNECTED.</span>
+            <span>{t("BUNDELKHAND HOSPITAL")}</span>
+            <span>{t("YOUR CARE, CONNECTED.")}</span>
           </div>
         </section>
 
         <section className="login-form-section">
           <div className="login-form-wrapper">
             <div className="login-mobile-brand">
-              <FaHeartPulse />
-              BUNDELKHAND HOSPITAL
+              <FaHeartPulse />{t("BUNDELKHAND HOSPITAL")}
+
             </div>
 
-            <span className="login-eyebrow">JOIN BUNDELKHAND HOSPITAL</span>
-            <h2>Create Account</h2>
-            <p className="login-subtitle">
-              Sign up to get started with your care journey.
+            <span className="login-eyebrow">{t("JOIN BUNDELKHAND HOSPITAL")}</span>
+            <h2>{t("Create Account")}</h2>
+            <p className="login-subtitle">{t("Sign up to get started with your care journey.")}
+
             </p>
 
-            {error && (
-              <div className="login-error-message" role="alert">
+            {error &&
+            <div className="login-error-message" role="alert">
                 {error}
               </div>
-            )}
+            }
 
             <form onSubmit={handleSubmit}>
               <div className="login-field">
-                <label htmlFor="register-name">Full name</label>
+                <label htmlFor="register-name">{t("Full name")}</label>
                 <div className="login-input-wrap">
                   <FaUser />
                   <input
                     id="register-name"
                     type="text"
                     name="name"
-                    placeholder="Enter your full name"
+                    placeholder={t("Enter your full name")}
                     value={formData.name}
                     onChange={handleChange}
                     autoComplete="name"
@@ -184,7 +186,7 @@ export default function Register() {
               </div>
 
               <div className="login-field">
-                <label htmlFor="register-email">Email address</label>
+                <label htmlFor="register-email">{t("Email address")}</label>
                 <div className="login-input-wrap">
                   <FaEnvelope />
                   <input
@@ -201,35 +203,35 @@ export default function Register() {
               </div>
 
               <div className="login-field">
-                <label htmlFor="register-phone">Phone number</label>
+                <label htmlFor="register-phone">{t("Phone number")}</label>
                 <div className="login-input-wrap">
                   <FaPhone />
                   <input
                     id="register-phone"
                     type="tel"
                     name="phoneNumber"
-                    placeholder="Enter 10-digit mobile number"
+                    placeholder={t("Enter 10-digit mobile number")}
                     value={formData.phoneNumber}
                     onChange={handleChange}
                     autoComplete="tel-national"
                     inputMode="numeric"
                     maxLength={10}
                     pattern="[6-9][0-9]{9}"
-                    title="Enter a valid 10-digit Indian mobile number"
+                    title={t("Enter a valid 10-digit Indian mobile number")}
                     required
                   />
                 </div>
               </div>
 
               <div className="login-field">
-                <label htmlFor="register-password">Password</label>
+                <label htmlFor="register-password">{t("Password")}</label>
                 <div className="login-input-wrap">
                   <FaLock />
                   <input
                     id="register-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    placeholder="Create a password"
+                    placeholder={t("Create a password")}
                     value={formData.password}
                     onChange={handleChange}
                     autoComplete="new-password"
@@ -248,8 +250,8 @@ export default function Register() {
               </div>
 
               <div className="login-field">
-                <label htmlFor="register-confirm-password">
-                  Confirm password
+                <label htmlFor="register-confirm-password">{t("Confirm password")}
+
                 </label>
                 <div className="login-input-wrap">
                   <FaLock />
@@ -257,7 +259,7 @@ export default function Register() {
                     id="register-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
-                    placeholder="Enter your password again"
+                    placeholder={t("Enter your password again")}
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     autoComplete="new-password"
@@ -269,7 +271,7 @@ export default function Register() {
                     className="login-password-toggle"
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
                     aria-label={
-                      showConfirmPassword ? "Hide password" : "Show password"
+                    showConfirmPassword ? "Hide password" : "Show password"
                     }
                   >
                     {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
@@ -287,18 +289,18 @@ export default function Register() {
               </button>
             </form>
 
-            <div className="login-register-link">
-              Already have an account?
-              <Link to="/login"> Login</Link>
+            <div className="login-register-link">{t("Already have an account?")}
+
+              <Link to="/login">{t("Login")}</Link>
             </div>
 
-            <div className="login-form-footer">
-              Your information is used to create and manage your Bundelkhand Hospital
-              account.
+            <div className="login-form-footer">{t("Your information is used to create and manage your Bundelkhand Hospital account.")}
+
+
             </div>
           </div>
         </section>
       </div>
-    </main>
-  );
+    </main>);
+
 }

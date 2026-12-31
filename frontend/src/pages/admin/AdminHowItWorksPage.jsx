@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaPlus, FaTrash } from "react-icons/fa6";
 import AdminLayout from "./AdminLayout.jsx";
 import ImageUploadField from "../../components/ImageUploadField.jsx";
@@ -7,8 +8,8 @@ import Toast from "../../components/Toast.jsx";
 import {
   getHowItWorksContent,
   updateHowItWorksContent,
-  initializeHowItWorksContent,
-} from "../../services/adminService.js";
+  initializeHowItWorksContent } from
+"../../services/adminService.js";
 
 const defaultContent = {
   hero: {
@@ -24,13 +25,13 @@ const defaultContent = {
     buttonLink: "/find-a-clinician",
     secondaryButtonText: "",
     secondaryButtonLink: "/services",
-    trustPoints: [],
+    trustPoints: []
   },
   process: {
     eyebrow: "",
     title: "",
     description: "",
-    steps: [],
+    steps: []
   },
   experience: {
     eyebrow: "",
@@ -40,7 +41,7 @@ const defaultContent = {
     imageAlt: "",
     benefits: [],
     buttonText: "",
-    buttonLink: "/find-a-clinician",
+    buttonLink: "/find-a-clinician"
   },
   cta: {
     eyebrow: "",
@@ -49,8 +50,8 @@ const defaultContent = {
     buttonText: "",
     buttonLink: "/find-a-clinician",
     secondaryButtonText: "",
-    secondaryButtonLink: "/services",
-  },
+    secondaryButtonLink: "/services"
+  }
 };
 
 const normalizeContent = (data = {}) => ({
@@ -59,28 +60,28 @@ const normalizeContent = (data = {}) => ({
   hero: {
     ...defaultContent.hero,
     ...(data.hero || {}),
-    trustPoints: Array.isArray(data.hero?.trustPoints)
-      ? data.hero.trustPoints
-      : [],
+    trustPoints: Array.isArray(data.hero?.trustPoints) ?
+    data.hero.trustPoints :
+    []
   },
   process: {
     ...defaultContent.process,
     ...(data.process || {}),
-    steps: Array.isArray(data.process?.steps)
-      ? data.process.steps
-      : [],
+    steps: Array.isArray(data.process?.steps) ?
+    data.process.steps :
+    []
   },
   experience: {
     ...defaultContent.experience,
     ...(data.experience || {}),
-    benefits: Array.isArray(data.experience?.benefits)
-      ? data.experience.benefits
-      : [],
+    benefits: Array.isArray(data.experience?.benefits) ?
+    data.experience.benefits :
+    []
   },
   cta: {
     ...defaultContent.cta,
-    ...(data.cta || {}),
-  },
+    ...(data.cta || {})
+  }
 });
 
 function TextField({
@@ -88,29 +89,29 @@ function TextField({
   value,
   onChange,
   multiline = false,
-  placeholder = "",
+  placeholder = ""
 }) {
   return (
     <div className="panel-form-field">
       <label>{label}</label>
-      {multiline ? (
-        <textarea
-          className="panel-textarea"
-          rows={3}
-          value={value ?? ""}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      ) : (
-        <input
-          className="panel-input"
-          value={value ?? ""}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </div>
-  );
+      {multiline ?
+      <textarea
+        className="panel-textarea"
+        rows={3}
+        value={value ?? ""}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      /> :
+
+      <input
+        className="panel-input"
+        value={value ?? ""}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      }
+    </div>);
+
 }
 
 function SectionHeader({ title, description }) {
@@ -120,11 +121,11 @@ function SectionHeader({ title, description }) {
         <h2 className="panel-card-title">{title}</h2>
         {description && <p>{description}</p>}
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
-export default function AdminHowItWorksPage() {
+export default function AdminHowItWorksPage() {const { t } = useTranslation();
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -150,7 +151,7 @@ export default function AdminHowItWorksPage() {
       } else {
         setError(
           err.response?.data?.message ||
-            "Unable to load How It Works page."
+          "Unable to load How It Works page."
         );
       }
     } finally {
@@ -167,8 +168,8 @@ export default function AdminHowItWorksPage() {
       ...previous,
       [section]: {
         ...(previous?.[section] || {}),
-        [field]: value,
-      },
+        [field]: value
+      }
     }));
   };
 
@@ -181,8 +182,8 @@ export default function AdminHowItWorksPage() {
         ...previous,
         [section]: {
           ...(previous?.[section] || {}),
-          [arrayName]: items,
-        },
+          [arrayName]: items
+        }
       };
     });
   };
@@ -193,10 +194,10 @@ export default function AdminHowItWorksPage() {
       [section]: {
         ...(previous?.[section] || {}),
         [arrayName]: [
-          ...(previous?.[section]?.[arrayName] || []),
-          "",
-        ],
-      },
+        ...(previous?.[section]?.[arrayName] || []),
+        ""]
+
+      }
     }));
   };
 
@@ -207,8 +208,8 @@ export default function AdminHowItWorksPage() {
         ...(previous?.[section] || {}),
         [arrayName]: (previous?.[section]?.[arrayName] || []).filter(
           (_, itemIndex) => itemIndex !== index
-        ),
-      },
+        )
+      }
     }));
   };
 
@@ -216,14 +217,14 @@ export default function AdminHowItWorksPage() {
     const steps = content?.process?.steps || [];
 
     updateSection("process", "steps", [
-      ...steps,
-      {
-        number: String(steps.length + 1).padStart(2, "0"),
-        icon: "search",
-        title: "",
-        description: "",
-      },
-    ]);
+    ...steps,
+    {
+      number: String(steps.length + 1).padStart(2, "0"),
+      icon: "search",
+      title: "",
+      description: ""
+    }]
+    );
   };
 
   const updateStep = (index, field, value) => {
@@ -240,14 +241,14 @@ export default function AdminHowItWorksPage() {
       setNeedsInitialization(false);
       setToast({
         type: "success",
-        message: "Default How It Works content initialized.",
+        message: "Default How It Works content initialized."
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Unable to initialize How It Works page.",
+        err.response?.data?.message ||
+        "Unable to initialize How It Works page."
       });
     } finally {
       setInitializing(false);
@@ -263,14 +264,14 @@ export default function AdminHowItWorksPage() {
 
       setToast({
         type: "success",
-        message: "How It Works page updated successfully.",
+        message: "How It Works page updated successfully."
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to update How It Works page.",
+        err.response?.data?.message ||
+        "Failed to update How It Works page."
       });
     } finally {
       setSaving(false);
@@ -290,71 +291,71 @@ export default function AdminHowItWorksPage() {
             onClick={() => addStringItem(section, arrayName)}
             disabled={saving}
           >
-            <FaPlus /> Add
+            <FaPlus />{t("Add")}
           </button>
         </div>
 
-        {items.map((item, index) => (
-          <div
-            key={`${section}-${arrayName}-${index}`}
-            style={{
-              display: "flex",
-              gap: 10,
-              alignItems: "center",
-              marginBottom: 10,
-            }}
-          >
+        {items.map((item, index) =>
+        <div
+          key={`${section}-${arrayName}-${index}`}
+          style={{
+            display: "flex",
+            gap: 10,
+            alignItems: "center",
+            marginBottom: 10
+          }}
+        >
             <input
-              className="panel-input"
-              value={item || ""}
-              placeholder={placeholder}
-              onChange={(event) =>
-                updateArrayItem(
-                  section,
-                  arrayName,
-                  index,
-                  event.target.value
-                )
-              }
-            />
+            className="panel-input"
+            value={item || ""}
+            placeholder={placeholder}
+            onChange={(event) =>
+            updateArrayItem(
+              section,
+              arrayName,
+              index,
+              event.target.value
+            )
+            }
+          />
             <button
-              type="button"
-              className="panel-btn panel-btn-danger panel-btn-sm"
-              onClick={() =>
-                removeArrayItem(section, arrayName, index)
-              }
-              disabled={saving}
-              aria-label={`Remove ${title} ${index + 1}`}
-            >
+            type="button"
+            className="panel-btn panel-btn-danger panel-btn-sm"
+            onClick={() =>
+            removeArrayItem(section, arrayName, index)
+            }
+            disabled={saving}
+            aria-label={`Remove ${title} ${index + 1}`}
+          >
               <FaTrash />
             </button>
           </div>
-        ))}
-      </div>
-    );
+        )}
+      </div>);
+
   };
 
   if (loading) {
     return (
-      <AdminLayout title="How It Works Management">
-        <div className="panel-loading">
-          Loading How It Works content...
+      <AdminLayout title={t("How It Works Management")}>
+        <div className="panel-loading">{t("Loading How It Works content...")}
+
         </div>
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   if (needsInitialization) {
     return (
-      <AdminLayout title="How It Works Management">
+      <AdminLayout title={t("How It Works Management")}>
         <div className="panel-card">
           <SectionHeader
-            title="Initialize How It Works Page"
+            title={t("Initialize How It Works Page")}
             description="The page content has not been created in the database yet."
           />
-          <p>
-            Click below to create the initial content. You can edit every
-            section after initialization.
+          <p>{t("Click below to create the initial content. You can edit every section after initialization.")}
+
+
           </p>
           <button
             type="button"
@@ -366,13 +367,13 @@ export default function AdminHowItWorksPage() {
           </button>
         </div>
         <Toast toast={toast} onClose={() => setToast(null)} />
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   if (error || !content) {
     return (
-      <AdminLayout title="How It Works Management">
+      <AdminLayout title={t("How It Works Management")}>
         <div className="panel-error" role="alert">
           {error || "How It Works content is unavailable."}
           <button
@@ -380,24 +381,24 @@ export default function AdminHowItWorksPage() {
             className="panel-btn panel-btn-secondary panel-btn-sm"
             style={{ marginLeft: 10 }}
             onClick={loadContent}
-          >
-            Retry
+          >{t("Retry")}
+
           </button>
         </div>
         <Toast toast={toast} onClose={() => setToast(null)} />
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   const { hero, process, experience, cta } = content;
 
   return (
-    <AdminLayout title="How It Works Management">
+    <AdminLayout title={t("How It Works Management")}>
       <form onSubmit={handleSave}>
         {/* HERO */}
         <div className="panel-card">
           <div className="panel-card-header">
-            <h2 className="panel-card-title">Hero Section</h2>
+            <h2 className="panel-card-title">{t("Hero Section")}</h2>
             <button
               type="submit"
               className="panel-btn panel-btn-primary"
@@ -458,14 +459,14 @@ export default function AdminHowItWorksPage() {
               label="Secondary Button Text"
               value={hero.secondaryButtonText}
               onChange={(v) =>
-                updateSection("hero", "secondaryButtonText", v)
+              updateSection("hero", "secondaryButtonText", v)
               }
             />
             <TextField
               label="Secondary Button Link"
               value={hero.secondaryButtonLink}
               onChange={(v) =>
-                updateSection("hero", "secondaryButtonLink", v)
+              updateSection("hero", "secondaryButtonLink", v)
               }
             />
 
@@ -475,7 +476,7 @@ export default function AdminHowItWorksPage() {
                 value={hero.image || ""}
                 onChange={(url) => updateSection("hero", "image", url)}
                 onError={(message) =>
-                  setToast({ type: "error", message })
+                setToast({ type: "error", message })
                 }
               />
             </div>
@@ -491,7 +492,7 @@ export default function AdminHowItWorksPage() {
 
         {/* PROCESS INTRO */}
         <div className="panel-card">
-          <SectionHeader title="Process Section Heading" />
+          <SectionHeader title={t("Process Section Heading")} />
           <div className="panel-form-grid">
             <TextField
               label="Eyebrow"
@@ -509,7 +510,7 @@ export default function AdminHowItWorksPage() {
                 value={process.description}
                 multiline
                 onChange={(v) =>
-                  updateSection("process", "description", v)
+                updateSection("process", "description", v)
                 }
               />
             </div>
@@ -519,8 +520,8 @@ export default function AdminHowItWorksPage() {
         {/* PROCESS STEPS */}
         <div className="panel-card">
           <div className="panel-card-header">
-            <h2 className="panel-card-title">
-              Process Steps ({process.steps.length})
+            <h2 className="panel-card-title">{t("Process Steps (")}
+              {process.steps.length})
             </h2>
             <button
               type="button"
@@ -528,61 +529,61 @@ export default function AdminHowItWorksPage() {
               onClick={addStep}
               disabled={saving}
             >
-              <FaPlus /> Add Step
+              <FaPlus />{t("Add Step")}
             </button>
           </div>
 
-          {process.steps.length === 0 && (
-            <div className="panel-empty">No process steps added.</div>
-          )}
+          {process.steps.length === 0 &&
+          <div className="panel-empty">{t("No process steps added.")}</div>
+          }
 
-          {process.steps.map((step, index) => (
-            <div className="panel-card" key={step._id || index}>
+          {process.steps.map((step, index) =>
+          <div className="panel-card" key={step._id || index}>
               <div className="panel-card-header">
-                <strong>Step {index + 1}</strong>
+                <strong>{t("Step")}{index + 1}</strong>
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-danger panel-btn-sm"
-                  onClick={() => removeArrayItem("process", "steps", index)}
-                  disabled={saving}
-                >
-                  <FaTrash /> Remove Step
-                </button>
+                type="button"
+                className="panel-btn panel-btn-danger panel-btn-sm"
+                onClick={() => removeArrayItem("process", "steps", index)}
+                disabled={saving}
+              >
+                  <FaTrash />{t("Remove Step")}
+              </button>
               </div>
 
               <div className="panel-form-grid">
                 <TextField
-                  label="Step Number"
-                  value={step.number}
-                  onChange={(v) => updateStep(index, "number", v)}
-                />
+                label="Step Number"
+                value={step.number}
+                onChange={(v) => updateStep(index, "number", v)}
+              />
                 <TextField
-                  label="Step Title"
-                  value={step.title}
-                  onChange={(v) => updateStep(index, "title", v)}
-                />
+                label="Step Title"
+                value={step.title}
+                onChange={(v) => updateStep(index, "title", v)}
+              />
                 <TextField
-                  label="Step Icon"
-                  value={step.icon}
-                  placeholder="search, doctor, calendar, heart"
-                  onChange={(v) => updateStep(index, "icon", v)}
-                />
+                label="Step Icon"
+                value={step.icon}
+                placeholder={t("search, doctor, calendar, heart")}
+                onChange={(v) => updateStep(index, "icon", v)}
+              />
                 <div className="panel-form-field full">
                   <TextField
-                    label="Step Description"
-                    value={step.description}
-                    multiline
-                    onChange={(v) => updateStep(index, "description", v)}
-                  />
+                  label="Step Description"
+                  value={step.description}
+                  multiline
+                  onChange={(v) => updateStep(index, "description", v)}
+                />
                 </div>
               </div>
             </div>
-          ))}
+          )}
         </div>
 
         {/* EXPERIENCE */}
         <div className="panel-card">
-          <SectionHeader title="Patient Experience Section" />
+          <SectionHeader title={t("Patient Experience Section")} />
           <div className="panel-form-grid">
             <TextField
               label="Eyebrow"
@@ -600,7 +601,7 @@ export default function AdminHowItWorksPage() {
                 value={experience.description}
                 multiline
                 onChange={(v) =>
-                  updateSection("experience", "description", v)
+                updateSection("experience", "description", v)
                 }
               />
             </div>
@@ -608,21 +609,21 @@ export default function AdminHowItWorksPage() {
               label="Image Alt Text"
               value={experience.imageAlt}
               onChange={(v) =>
-                updateSection("experience", "imageAlt", v)
+              updateSection("experience", "imageAlt", v)
               }
             />
             <TextField
               label="Button Text"
               value={experience.buttonText}
               onChange={(v) =>
-                updateSection("experience", "buttonText", v)
+              updateSection("experience", "buttonText", v)
               }
             />
             <TextField
               label="Button Link"
               value={experience.buttonLink}
               onChange={(v) =>
-                updateSection("experience", "buttonLink", v)
+              updateSection("experience", "buttonLink", v)
               }
             />
             <div className="panel-form-field full">
@@ -630,10 +631,10 @@ export default function AdminHowItWorksPage() {
                 label="Experience Image"
                 value={experience.image || ""}
                 onChange={(url) =>
-                  updateSection("experience", "image", url)
+                updateSection("experience", "image", url)
                 }
                 onError={(message) =>
-                  setToast({ type: "error", message })
+                setToast({ type: "error", message })
                 }
               />
             </div>
@@ -648,7 +649,7 @@ export default function AdminHowItWorksPage() {
 
         {/* CTA */}
         <div className="panel-card">
-          <SectionHeader title="Call To Action Section" />
+          <SectionHeader title={t("Call To Action Section")} />
           <div className="panel-form-grid">
             <TextField
               label="Eyebrow"
@@ -682,14 +683,14 @@ export default function AdminHowItWorksPage() {
               label="Secondary Button Text"
               value={cta.secondaryButtonText}
               onChange={(v) =>
-                updateSection("cta", "secondaryButtonText", v)
+              updateSection("cta", "secondaryButtonText", v)
               }
             />
             <TextField
               label="Secondary Button Link"
               value={cta.secondaryButtonLink}
               onChange={(v) =>
-                updateSection("cta", "secondaryButtonLink", v)
+              updateSection("cta", "secondaryButtonLink", v)
               }
             />
           </div>
@@ -699,7 +700,7 @@ export default function AdminHowItWorksPage() {
           style={{
             display: "flex",
             justifyContent: "flex-end",
-            marginBottom: 24,
+            marginBottom: 24
           }}
         >
           <button
@@ -713,6 +714,6 @@ export default function AdminHowItWorksPage() {
       </form>
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

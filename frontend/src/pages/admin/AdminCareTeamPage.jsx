@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FaPlus,
   FaTrash,
   FaChevronDown,
-  FaSave,
-} from "react-icons/fa";
+  FaSave } from
+"react-icons/fa";
 
 import AdminLayout from "./AdminLayout.jsx";
 import Toast from "../../components/Toast.jsx";
@@ -15,11 +16,11 @@ import careTeamDefaultContent from "../../data/careTeamDefaultContent.js";
 import {
   getCareTeamPage,
   initializeCareTeamPage,
-  updateCareTeamPage,
-} from "../../services/careTeamPageService.js";
+  updateCareTeamPage } from
+"../../services/careTeamPageService.js";
 
 const cloneDefaults = () =>
-  JSON.parse(JSON.stringify(careTeamDefaultContent));
+JSON.parse(JSON.stringify(careTeamDefaultContent));
 
 function Field({
   label,
@@ -27,37 +28,37 @@ function Field({
   onChange,
   multiline = false,
   hint = "",
-  type = "text",
+  type = "text"
 }) {
   return (
     <div className="panel-form-field">
       <label>{label}</label>
 
-      {multiline ? (
-        <textarea
-          className="panel-textarea"
-          rows={4}
-          value={value ?? ""}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={`Enter ${label.toLowerCase()}`}
-        />
-      ) : (
-        <input
-          type={type}
-          className="panel-input"
-          value={value ?? ""}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={`Enter ${label.toLowerCase()}`}
-        />
-      )}
+      {multiline ?
+      <textarea
+        className="panel-textarea"
+        rows={4}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={`Enter ${label.toLowerCase()}`}
+      /> :
 
-      {hint && (
-        <small style={{ color: "#64748b", marginTop: 5 }}>
+      <input
+        type={type}
+        className="panel-input"
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={`Enter ${label.toLowerCase()}`}
+      />
+      }
+
+      {hint &&
+      <small style={{ color: "#64748b", marginTop: 5 }}>
           {hint}
         </small>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
 
 function SectionCard({ number, title, description, children }) {
@@ -79,8 +80,8 @@ function SectionCard({ number, title, description, children }) {
       <div className="ct-admin-section-body">
         {children}
       </div>
-    </details>
-  );
+    </details>);
+
 }
 
 function ItemHeader({ title, index, onRemove }) {
@@ -97,11 +98,11 @@ function ItemHeader({ title, index, onRemove }) {
       >
         <FaTrash /> Remove
       </button>
-    </div>
-  );
+    </div>);
+
 }
 
-export default function AdminCareTeamPage() {
+export default function AdminCareTeamPage() {const { t } = useTranslation();
   const [content, setContent] = useState(cloneDefaults);
   const [loading, setLoading] = useState(true);
 
@@ -128,8 +129,8 @@ export default function AdminCareTeamPage() {
           setToast({
             type: "error",
             message:
-              err.response?.data?.message ||
-              "Unable to load Care Team content.",
+            err.response?.data?.message ||
+            "Unable to load Care Team content."
           });
         }
       } finally {
@@ -145,28 +146,28 @@ export default function AdminCareTeamPage() {
       ...prev,
       [section]: {
         ...(prev[section] || {}),
-        [field]: value,
-      },
+        [field]: value
+      }
     }));
   };
 
   const updateArrayItem = (
-    section,
-    arrayName,
-    index,
-    field,
-    value
-  ) => {
+  section,
+  arrayName,
+  index,
+  field,
+  value) =>
+  {
     setContent((prev) => {
       const items = [...(prev[section]?.[arrayName] || [])];
 
       if (
-        typeof items[index] === "object" &&
-        items[index] !== null
-      ) {
+      typeof items[index] === "object" &&
+      items[index] !== null)
+      {
         items[index] = {
           ...items[index],
-          [field]: value,
+          [field]: value
         };
       } else {
         items[index] = value;
@@ -176,8 +177,8 @@ export default function AdminCareTeamPage() {
         ...prev,
         [section]: {
           ...(prev[section] || {}),
-          [arrayName]: items,
-        },
+          [arrayName]: items
+        }
       };
     });
   };
@@ -188,10 +189,10 @@ export default function AdminCareTeamPage() {
       [section]: {
         ...(prev[section] || {}),
         [arrayName]: [
-          ...(prev[section]?.[arrayName] || []),
-          item,
-        ],
-      },
+        ...(prev[section]?.[arrayName] || []),
+        item]
+
+      }
     }));
   };
 
@@ -201,9 +202,9 @@ export default function AdminCareTeamPage() {
       [section]: {
         ...(prev[section] || {}),
         [arrayName]: (
-          prev[section]?.[arrayName] || []
-        ).filter((_, i) => i !== index),
-      },
+        prev[section]?.[arrayName] || []).
+        filter((_, i) => i !== index)
+      }
     }));
   };
 
@@ -216,7 +217,7 @@ export default function AdminCareTeamPage() {
 
         setToast({
           type: "success",
-          message: "Care Team content updated successfully.",
+          message: "Care Team content updated successfully."
         });
       } else {
         await initializeCareTeamPage(content);
@@ -225,15 +226,15 @@ export default function AdminCareTeamPage() {
 
         setToast({
           type: "success",
-          message: "Care Team content saved successfully.",
+          message: "Care Team content saved successfully."
         });
       }
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to save Care Team content.",
+        err.response?.data?.message ||
+        "Failed to save Care Team content."
       });
     } finally {
       setSaving(false);
@@ -242,12 +243,12 @@ export default function AdminCareTeamPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Care Team Content">
-        <div className="panel-card panel-loading">
-          Loading Care Team content...
+      <AdminLayout title={t("Care Team Content")}>
+        <div className="panel-card panel-loading">{t("Loading Care Team content...")}
+
         </div>
-      </AdminLayout>
-    );
+      </AdminLayout>);
+
   }
 
   const hero = content.hero || {};
@@ -259,25 +260,25 @@ export default function AdminCareTeamPage() {
   const cta = content.cta || {};
 
   return (
-    <AdminLayout title="Care Team Content">
+    <AdminLayout title={t("Care Team Content")}>
       <div className="ct-admin-page">
 
         {/* PAGE HEADER */}
         <div className="panel-card">
           <div className="panel-card-header">
             <div>
-              <h2 className="panel-card-title">
-                Care Team Page Content
+              <h2 className="panel-card-title">{t("Care Team Page Content")}
+
               </h2>
 
-              <p style={{ color: "#64748b", margin: "6px 0 0" }}>
-                Manage the content displayed on your public Care Team page.
+              <p style={{ color: "#64748b", margin: "6px 0 0" }}>{t("Manage the content displayed on your public Care Team page.")}
+
               </p>
             </div>
 
             <span className="ct-admin-status active">
-              <span />
-              Care Team Editor
+              <span />{t("Care Team Editor")}
+
             </span>
           </div>
         </div>
@@ -285,7 +286,7 @@ export default function AdminCareTeamPage() {
         {/* HERO */}
         <SectionCard
           number="01"
-          title="Hero Section"
+          title={t("Hero Section")}
           description="Main heading, description and hero image."
         >
           <div className="panel-form-grid">
@@ -348,7 +349,7 @@ export default function AdminCareTeamPage() {
               label="Image Label Description"
               value={hero.imageLabelDescription}
               onChange={(v) =>
-                updateField("hero", "imageLabelDescription", v)
+              updateField("hero", "imageLabelDescription", v)
               }
             />
           </div>
@@ -360,21 +361,21 @@ export default function AdminCareTeamPage() {
             onChange={(v) => updateField("hero", "description", v)}
           />
 
-          {hero.image && (
-            <div className="ct-admin-image-preview">
-              <label>Hero Image Preview</label>
+          {hero.image &&
+          <div className="ct-admin-image-preview">
+              <label>{t("Hero Image Preview")}</label>
               <img
-                src={hero.image}
-                alt={hero.imageAlt || "Hero preview"}
-              />
+              src={hero.image}
+              alt={hero.imageAlt || "Hero preview"}
+            />
             </div>
-          )}
+          }
         </SectionCard>
 
         {/* INTRODUCTION */}
         <SectionCard
           number="02"
-          title="Introduction"
+          title={t("Introduction")}
           description="Introduction heading and paragraphs."
         >
           <div className="panel-form-grid">
@@ -382,7 +383,7 @@ export default function AdminCareTeamPage() {
               label="Eyebrow"
               value={intro.eyebrow}
               onChange={(v) =>
-                updateField("introduction", "eyebrow", v)
+              updateField("introduction", "eyebrow", v)
               }
             />
 
@@ -390,58 +391,58 @@ export default function AdminCareTeamPage() {
               label="Section Title"
               value={intro.title}
               onChange={(v) =>
-                updateField("introduction", "title", v)
+              updateField("introduction", "title", v)
               }
             />
           </div>
 
           <div className="ct-admin-list-heading">
-            <h4>Introduction Paragraphs</h4>
-            <span>{(intro.paragraphs || []).length} paragraphs</span>
+            <h4>{t("Introduction Paragraphs")}</h4>
+            <span>{(intro.paragraphs || []).length}{t("paragraphs")}</span>
           </div>
 
-          {(intro.paragraphs || []).map((paragraph, index) => (
-            <div className="ct-admin-item" key={index}>
+          {(intro.paragraphs || []).map((paragraph, index) =>
+          <div className="ct-admin-item" key={index}>
               <ItemHeader
-                title="Paragraph"
-                index={index}
-                onRemove={() =>
-                  removeItem("introduction", "paragraphs", index)
-                }
-              />
+              title={t("Paragraph")}
+              index={index}
+              onRemove={() =>
+              removeItem("introduction", "paragraphs", index)
+              }
+            />
 
               <Field
-                label="Paragraph Content"
-                multiline
-                value={paragraph}
-                onChange={(v) =>
-                  updateArrayItem(
-                    "introduction",
-                    "paragraphs",
-                    index,
-                    null,
-                    v
-                  )
-                }
-              />
+              label="Paragraph Content"
+              multiline
+              value={paragraph}
+              onChange={(v) =>
+              updateArrayItem(
+                "introduction",
+                "paragraphs",
+                index,
+                null,
+                v
+              )
+              }
+            />
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn panel-btn-secondary"
             onClick={() =>
-              addItem("introduction", "paragraphs", "")
+            addItem("introduction", "paragraphs", "")
             }
           >
-            <FaPlus /> Add Paragraph
+            <FaPlus />{t("Add Paragraph")}
           </button>
         </SectionCard>
 
         {/* DEPARTMENTS */}
         <SectionCard
           number="03"
-          title="Team Departments"
+          title={t("Team Departments")}
           description="Manage the healthcare department cards."
         >
           <div className="panel-form-grid">
@@ -449,7 +450,7 @@ export default function AdminCareTeamPage() {
               label="Eyebrow"
               value={departments.eyebrow}
               onChange={(v) =>
-                updateField("departments", "eyebrow", v)
+              updateField("departments", "eyebrow", v)
               }
             />
 
@@ -457,7 +458,7 @@ export default function AdminCareTeamPage() {
               label="Title First Part"
               value={departments.titleStart}
               onChange={(v) =>
-                updateField("departments", "titleStart", v)
+              updateField("departments", "titleStart", v)
               }
             />
 
@@ -465,7 +466,7 @@ export default function AdminCareTeamPage() {
               label="Title Emphasis"
               value={departments.titleEmphasis}
               onChange={(v) =>
-                updateField("departments", "titleEmphasis", v)
+              updateField("departments", "titleEmphasis", v)
               }
             />
           </div>
@@ -475,125 +476,125 @@ export default function AdminCareTeamPage() {
             multiline
             value={departments.description}
             onChange={(v) =>
-              updateField("departments", "description", v)
+            updateField("departments", "description", v)
             }
           />
 
           <div className="ct-admin-list-heading">
-            <h4>Department Cards</h4>
-            <span>{(departments.items || []).length} departments</span>
+            <h4>{t("Department Cards")}</h4>
+            <span>{(departments.items || []).length}{t("departments")}</span>
           </div>
 
-          {(departments.items || []).map((item, index) => (
-            <div className="ct-admin-item" key={index}>
+          {(departments.items || []).map((item, index) =>
+          <div className="ct-admin-item" key={index}>
               <ItemHeader
-                title="Department"
-                index={index}
-                onRemove={() =>
-                  removeItem("departments", "items", index)
-                }
-              />
+              title={t("Department")}
+              index={index}
+              onRemove={() =>
+              removeItem("departments", "items", index)
+              }
+            />
 
               <div className="panel-form-grid">
                 <Field
-                  label="Number"
-                  value={item.number}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "departments", "items", index, "number", v
-                    )
-                  }
-                />
-
-                <Field
-                  label="Icon Name"
-                  value={item.icon}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "departments", "items", index, "icon", v
-                    )
-                  }
-                  hint="Example: user-doctor, hospital"
-                />
-
-                <Field
-                  label="Department Title"
-                  value={item.title}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "departments", "items", index, "title", v
-                    )
-                  }
-                />
-
-                <Field
-                  label="Tag"
-                  value={item.tag}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "departments", "items", index, "tag", v
-                    )
-                  }
-                />
-
-                <Field
-                  label="Image URL"
-                  value={item.image}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "departments", "items", index, "image", v
-                    )
-                  }
-                />
-              </div>
-
-              <Field
-                label="Department Description"
-                multiline
-                value={item.description}
+                label="Number"
+                value={item.number}
                 onChange={(v) =>
-                  updateArrayItem(
-                    "departments", "items", index, "description", v
-                  )
+                updateArrayItem(
+                  "departments", "items", index, "number", v
+                )
                 }
               />
 
-              {item.image && (
-                <div className="ct-admin-image-preview">
-                  <label>Department Image Preview</label>
+                <Field
+                label="Icon Name"
+                value={item.icon}
+                onChange={(v) =>
+                updateArrayItem(
+                  "departments", "items", index, "icon", v
+                )
+                }
+                hint="Example: user-doctor, hospital"
+              />
+
+                <Field
+                label="Department Title"
+                value={item.title}
+                onChange={(v) =>
+                updateArrayItem(
+                  "departments", "items", index, "title", v
+                )
+                }
+              />
+
+                <Field
+                label="Tag"
+                value={item.tag}
+                onChange={(v) =>
+                updateArrayItem(
+                  "departments", "items", index, "tag", v
+                )
+                }
+              />
+
+                <Field
+                label="Image URL"
+                value={item.image}
+                onChange={(v) =>
+                updateArrayItem(
+                  "departments", "items", index, "image", v
+                )
+                }
+              />
+              </div>
+
+              <Field
+              label="Department Description"
+              multiline
+              value={item.description}
+              onChange={(v) =>
+              updateArrayItem(
+                "departments", "items", index, "description", v
+              )
+              }
+            />
+
+              {item.image &&
+            <div className="ct-admin-image-preview">
+                  <label>{t("Department Image Preview")}</label>
                   <img
-                    src={item.image}
-                    alt={item.title || "Department"}
-                  />
+                src={item.image}
+                alt={item.title || "Department"}
+              />
                 </div>
-              )}
+            }
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn panel-btn-secondary"
             onClick={() =>
-              addItem("departments", "items", {
-                number: String(
-                  (departments.items || []).length + 1
-                ).padStart(2, "0"),
-                icon: "user-doctor",
-                title: "",
-                description: "",
-                image: "",
-                tag: "",
-              })
+            addItem("departments", "items", {
+              number: String(
+                (departments.items || []).length + 1
+              ).padStart(2, "0"),
+              icon: "user-doctor",
+              title: "",
+              description: "",
+              image: "",
+              tag: ""
+            })
             }
           >
-            <FaPlus /> Add Department
+            <FaPlus />{t("Add Department")}
           </button>
         </SectionCard>
 
         {/* COLLABORATION */}
         <SectionCard
           number="04"
-          title="Collaboration"
+          title={t("Collaboration")}
           description="Explain how the healthcare team works together."
         >
           <div className="panel-form-grid">
@@ -601,7 +602,7 @@ export default function AdminCareTeamPage() {
               label="Eyebrow"
               value={collaboration.eyebrow}
               onChange={(v) =>
-                updateField("collaboration", "eyebrow", v)
+              updateField("collaboration", "eyebrow", v)
               }
             />
 
@@ -609,7 +610,7 @@ export default function AdminCareTeamPage() {
               label="Image URL"
               value={collaboration.image}
               onChange={(v) =>
-                updateField("collaboration", "image", v)
+              updateField("collaboration", "image", v)
               }
             />
 
@@ -617,7 +618,7 @@ export default function AdminCareTeamPage() {
               label="Image Alt Text"
               value={collaboration.imageAlt}
               onChange={(v) =>
-                updateField("collaboration", "imageAlt", v)
+              updateField("collaboration", "imageAlt", v)
               }
             />
 
@@ -625,7 +626,7 @@ export default function AdminCareTeamPage() {
               label="Image Caption"
               value={collaboration.caption}
               onChange={(v) =>
-                updateField("collaboration", "caption", v)
+              updateField("collaboration", "caption", v)
               }
             />
 
@@ -633,7 +634,7 @@ export default function AdminCareTeamPage() {
               label="Link Label"
               value={collaboration.linkLabel}
               onChange={(v) =>
-                updateField("collaboration", "linkLabel", v)
+              updateField("collaboration", "linkLabel", v)
               }
             />
 
@@ -641,7 +642,7 @@ export default function AdminCareTeamPage() {
               label="Link URL"
               value={collaboration.linkUrl}
               onChange={(v) =>
-                updateField("collaboration", "linkUrl", v)
+              updateField("collaboration", "linkUrl", v)
               }
             />
           </div>
@@ -651,7 +652,7 @@ export default function AdminCareTeamPage() {
             multiline
             value={collaboration.title}
             onChange={(v) =>
-              updateField("collaboration", "title", v)
+            updateField("collaboration", "title", v)
             }
           />
 
@@ -660,62 +661,62 @@ export default function AdminCareTeamPage() {
             multiline
             value={collaboration.description}
             onChange={(v) =>
-              updateField("collaboration", "description", v)
+            updateField("collaboration", "description", v)
             }
           />
 
-          {collaboration.image && (
-            <div className="ct-admin-image-preview">
-              <label>Collaboration Image Preview</label>
+          {collaboration.image &&
+          <div className="ct-admin-image-preview">
+              <label>{t("Collaboration Image Preview")}</label>
               <img
-                src={collaboration.image}
-                alt={collaboration.imageAlt || "Collaboration"}
-              />
+              src={collaboration.image}
+              alt={collaboration.imageAlt || "Collaboration"}
+            />
             </div>
-          )}
+          }
 
           <div className="ct-admin-list-heading">
-            <h4>Collaboration Points</h4>
-            <span>{(collaboration.bullets || []).length} points</span>
+            <h4>{t("Collaboration Points")}</h4>
+            <span>{(collaboration.bullets || []).length}{t("points")}</span>
           </div>
 
-          {(collaboration.bullets || []).map((bullet, index) => (
-            <div className="ct-admin-item" key={index}>
+          {(collaboration.bullets || []).map((bullet, index) =>
+          <div className="ct-admin-item" key={index}>
               <ItemHeader
-                title="Point"
-                index={index}
-                onRemove={() =>
-                  removeItem("collaboration", "bullets", index)
-                }
-              />
+              title={t("Point")}
+              index={index}
+              onRemove={() =>
+              removeItem("collaboration", "bullets", index)
+              }
+            />
 
               <Field
-                label="Point Content"
-                value={bullet}
-                onChange={(v) =>
-                  updateArrayItem(
-                    "collaboration", "bullets", index, null, v
-                  )
-                }
-              />
+              label="Point Content"
+              value={bullet}
+              onChange={(v) =>
+              updateArrayItem(
+                "collaboration", "bullets", index, null, v
+              )
+              }
+            />
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn panel-btn-secondary"
             onClick={() =>
-              addItem("collaboration", "bullets", "")
+            addItem("collaboration", "bullets", "")
             }
           >
-            <FaPlus /> Add Collaboration Point
+            <FaPlus />{t("Add Collaboration Point")}
           </button>
         </SectionCard>
 
         {/* VALUES */}
         <SectionCard
           number="05"
-          title="Team Values"
+          title={t("Team Values")}
           description="Manage the principles and values of your care team."
         >
           <div className="panel-form-grid">
@@ -735,7 +736,7 @@ export default function AdminCareTeamPage() {
               label="Title Emphasis"
               value={values.titleEmphasis}
               onChange={(v) =>
-                updateField("values", "titleEmphasis", v)
+              updateField("values", "titleEmphasis", v)
               }
             />
           </div>
@@ -745,79 +746,79 @@ export default function AdminCareTeamPage() {
             multiline
             value={values.description}
             onChange={(v) =>
-              updateField("values", "description", v)
+            updateField("values", "description", v)
             }
           />
 
           <div className="ct-admin-list-heading">
-            <h4>Value Cards</h4>
-            <span>{(values.items || []).length} values</span>
+            <h4>{t("Value Cards")}</h4>
+            <span>{(values.items || []).length}{t("values")}</span>
           </div>
 
-          {(values.items || []).map((item, index) => (
-            <div className="ct-admin-item" key={index}>
+          {(values.items || []).map((item, index) =>
+          <div className="ct-admin-item" key={index}>
               <ItemHeader
-                title="Value"
-                index={index}
-                onRemove={() =>
-                  removeItem("values", "items", index)
-                }
-              />
+              title={t("Value")}
+              index={index}
+              onRemove={() =>
+              removeItem("values", "items", index)
+              }
+            />
 
               <div className="panel-form-grid">
                 <Field
-                  label="Icon Name"
-                  value={item.icon}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "values", "items", index, "icon", v
-                    )
-                  }
-                />
+                label="Icon Name"
+                value={item.icon}
+                onChange={(v) =>
+                updateArrayItem(
+                  "values", "items", index, "icon", v
+                )
+                }
+              />
 
                 <Field
-                  label="Value Title"
-                  value={item.title}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "values", "items", index, "title", v
-                    )
-                  }
-                />
+                label="Value Title"
+                value={item.title}
+                onChange={(v) =>
+                updateArrayItem(
+                  "values", "items", index, "title", v
+                )
+                }
+              />
               </div>
 
               <Field
-                label="Description"
-                multiline
-                value={item.description}
-                onChange={(v) =>
-                  updateArrayItem(
-                    "values", "items", index, "description", v
-                  )
-                }
-              />
+              label="Description"
+              multiline
+              value={item.description}
+              onChange={(v) =>
+              updateArrayItem(
+                "values", "items", index, "description", v
+              )
+              }
+            />
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn panel-btn-secondary"
             onClick={() =>
-              addItem("values", "items", {
-                icon: "heart-pulse",
-                title: "",
-                description: "",
-              })
+            addItem("values", "items", {
+              icon: "heart-pulse",
+              title: "",
+              description: ""
+            })
             }
           >
-            <FaPlus /> Add Team Value
+            <FaPlus />{t("Add Team Value")}
           </button>
         </SectionCard>
 
         {/* APPROACH */}
         <SectionCard
           number="06"
-          title="Care Approach"
+          title={t("Care Approach")}
           description="Manage the steps in your patient care journey."
         >
           <div className="panel-form-grid">
@@ -825,7 +826,7 @@ export default function AdminCareTeamPage() {
               label="Eyebrow"
               value={approach.eyebrow}
               onChange={(v) =>
-                updateField("approach", "eyebrow", v)
+              updateField("approach", "eyebrow", v)
               }
             />
 
@@ -833,7 +834,7 @@ export default function AdminCareTeamPage() {
               label="Title First Part"
               value={approach.titleStart}
               onChange={(v) =>
-                updateField("approach", "titleStart", v)
+              updateField("approach", "titleStart", v)
               }
             />
 
@@ -841,7 +842,7 @@ export default function AdminCareTeamPage() {
               label="Title Emphasis"
               value={approach.titleEmphasis}
               onChange={(v) =>
-                updateField("approach", "titleEmphasis", v)
+              updateField("approach", "titleEmphasis", v)
               }
             />
           </div>
@@ -851,92 +852,92 @@ export default function AdminCareTeamPage() {
             multiline
             value={approach.description}
             onChange={(v) =>
-              updateField("approach", "description", v)
+            updateField("approach", "description", v)
             }
           />
 
           <div className="ct-admin-list-heading">
-            <h4>Care Steps</h4>
-            <span>{(approach.steps || []).length} steps</span>
+            <h4>{t("Care Steps")}</h4>
+            <span>{(approach.steps || []).length}{t("steps")}</span>
           </div>
 
-          {(approach.steps || []).map((step, index) => (
-            <div className="ct-admin-item" key={index}>
+          {(approach.steps || []).map((step, index) =>
+          <div className="ct-admin-item" key={index}>
               <ItemHeader
-                title="Step"
-                index={index}
-                onRemove={() =>
-                  removeItem("approach", "steps", index)
-                }
-              />
+              title={t("Step")}
+              index={index}
+              onRemove={() =>
+              removeItem("approach", "steps", index)
+              }
+            />
 
               <div className="panel-form-grid">
                 <Field
-                  label="Step Number"
-                  value={step.number}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "approach", "steps", index, "number", v
-                    )
-                  }
-                />
+                label="Step Number"
+                value={step.number}
+                onChange={(v) =>
+                updateArrayItem(
+                  "approach", "steps", index, "number", v
+                )
+                }
+              />
 
                 <Field
-                  label="Icon Name"
-                  value={step.icon}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "approach", "steps", index, "icon", v
-                    )
-                  }
-                />
+                label="Icon Name"
+                value={step.icon}
+                onChange={(v) =>
+                updateArrayItem(
+                  "approach", "steps", index, "icon", v
+                )
+                }
+              />
 
                 <Field
-                  label="Step Title"
-                  value={step.title}
-                  onChange={(v) =>
-                    updateArrayItem(
-                      "approach", "steps", index, "title", v
-                    )
-                  }
-                />
+                label="Step Title"
+                value={step.title}
+                onChange={(v) =>
+                updateArrayItem(
+                  "approach", "steps", index, "title", v
+                )
+                }
+              />
               </div>
 
               <Field
-                label="Step Description"
-                multiline
-                value={step.description}
-                onChange={(v) =>
-                  updateArrayItem(
-                    "approach", "steps", index, "description", v
-                  )
-                }
-              />
+              label="Step Description"
+              multiline
+              value={step.description}
+              onChange={(v) =>
+              updateArrayItem(
+                "approach", "steps", index, "description", v
+              )
+              }
+            />
             </div>
-          ))}
+          )}
 
           <button
             type="button"
             className="panel-btn panel-btn-secondary"
             onClick={() =>
-              addItem("approach", "steps", {
-                number: String(
-                  (approach.steps || []).length + 1
-                ).padStart(2, "0"),
-                icon: "comments",
-                title: "",
-                description: "",
-              })
+            addItem("approach", "steps", {
+              number: String(
+                (approach.steps || []).length + 1
+              ).padStart(2, "0"),
+              icon: "comments",
+              title: "",
+              description: ""
+            })
             }
           >
-            <FaPlus /> Add Care Step
+            <FaPlus />{t("Add Care Step")}
           </button>
         </SectionCard>
 
         {/* CTA */}
         <SectionCard
           number="07"
-          title="Call To Action"
+          title={t("Call To Action")}
           description="Manage the final action section of the Care Team page."
         >
           <div className="panel-form-grid">
@@ -956,7 +957,7 @@ export default function AdminCareTeamPage() {
               label="Primary Button Label"
               value={cta.primaryLabel}
               onChange={(v) =>
-                updateField("cta", "primaryLabel", v)
+              updateField("cta", "primaryLabel", v)
               }
             />
 
@@ -964,7 +965,7 @@ export default function AdminCareTeamPage() {
               label="Primary Button URL"
               value={cta.primaryUrl}
               onChange={(v) =>
-                updateField("cta", "primaryUrl", v)
+              updateField("cta", "primaryUrl", v)
               }
             />
 
@@ -972,7 +973,7 @@ export default function AdminCareTeamPage() {
               label="Secondary Button Label"
               value={cta.secondaryLabel}
               onChange={(v) =>
-                updateField("cta", "secondaryLabel", v)
+              updateField("cta", "secondaryLabel", v)
               }
             />
 
@@ -980,7 +981,7 @@ export default function AdminCareTeamPage() {
               label="Secondary Button URL"
               value={cta.secondaryUrl}
               onChange={(v) =>
-                updateField("cta", "secondaryUrl", v)
+              updateField("cta", "secondaryUrl", v)
               }
             />
           </div>
@@ -990,7 +991,7 @@ export default function AdminCareTeamPage() {
             multiline
             value={cta.description}
             onChange={(v) =>
-              updateField("cta", "description", v)
+            updateField("cta", "description", v)
             }
           />
         </SectionCard>
@@ -998,9 +999,9 @@ export default function AdminCareTeamPage() {
         {/* SAVE BUTTON */}
         <div className="ct-admin-save-row">
           <div>
-            <strong>Care Team Content</strong>
-            <p>
-              Save your changes to update the public Care Team page.
+            <strong>{t("Care Team Content")}</strong>
+            <p>{t("Save your changes to update the public Care Team page.")}
+
             </p>
           </div>
 
@@ -1021,6 +1022,6 @@ export default function AdminCareTeamPage() {
         toast={toast}
         onClose={() => setToast(null)}
       />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

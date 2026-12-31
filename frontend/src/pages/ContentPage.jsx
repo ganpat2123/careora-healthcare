@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -10,21 +11,21 @@ import {
   FaLocationDot,
   FaGraduationCap,
   FaBriefcase,
-  FaClock,
-} from "react-icons/fa6";
+  FaClock } from
+"react-icons/fa6";
 
 import {
   getDoctors,
-  getDoctor,
-} from "../services/doctorService.js";
+  getDoctor } from
+"../services/doctorService.js";
 
 function Loader() {
   return (
     <div className="doctor-loading">
       <div className="doctor-spinner" />
       <p>Loading clinician profile...</p>
-    </div>
-  );
+    </div>);
+
 }
 
 function ErrorState({ message }) {
@@ -36,8 +37,8 @@ function ErrorState({ message }) {
       <Link to="/doctors" className="btn-primary-custom">
         Back to clinicians <FaArrowLeft />
       </Link>
-    </div>
-  );
+    </div>);
+
 }
 
 function EmptyState({ title, message }) {
@@ -49,8 +50,8 @@ function EmptyState({ title, message }) {
       <Link to="/care-team" className="btn-primary-custom">
         Back to care team <FaArrowLeft />
       </Link>
-    </div>
-  );
+    </div>);
+
 }
 
 function getDoctorArray(response) {
@@ -61,10 +62,10 @@ function getDoctorArray(response) {
 
     if (data && typeof data === "object") {
       data =
-        data.data ??
-        data.doctors ??
-        data.results ??
-        data.items;
+      data.data ??
+      data.doctors ??
+      data.results ??
+      data.items;
     } else {
       break;
     }
@@ -75,32 +76,32 @@ function getDoctorArray(response) {
 
 function getUpcomingSlots(doctor) {
   const slots =
-    doctor?.availableSlots ||
-    doctor?.appointmentSlots ||
-    doctor?.availability ||
-    [];
+  doctor?.availableSlots ||
+  doctor?.appointmentSlots ||
+  doctor?.availability ||
+  [];
 
   if (!Array.isArray(slots)) return [];
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  return slots
-    .filter((slot) => {
-      if (!slot?.date || !slot?.time) return false;
+  return slots.
+  filter((slot) => {
+    if (!slot?.date || !slot?.time) return false;
 
-      const date = new Date(`${slot.date}T00:00:00`);
+    const date = new Date(`${slot.date}T00:00:00`);
 
-      return (
-        !Number.isNaN(date.getTime()) &&
-        date >= today
-      );
-    })
-    .sort(
-      (a, b) =>
-        new Date(`${a.date}T00:00:00`) -
-        new Date(`${b.date}T00:00:00`)
-    );
+    return (
+      !Number.isNaN(date.getTime()) &&
+      date >= today);
+
+  }).
+  sort(
+    (a, b) =>
+    new Date(`${a.date}T00:00:00`) -
+    new Date(`${b.date}T00:00:00`)
+  );
 }
 
 function getDoctorPhoto(doctor) {
@@ -111,11 +112,11 @@ function getDoctorPhoto(doctor) {
     doctor?.photo ||
     doctor?.image ||
     doctor?.avatar ||
-    ""
-  );
+    "");
+
 }
 
-export default function DoctorProfile() {
+export default function DoctorProfile() {const { t } = useTranslation();
   const { id } = useParams();
 
   const [doctor, setDoctor] = useState(null);
@@ -140,9 +141,9 @@ export default function DoctorProfile() {
         if (!active) return;
 
         const selectedDoctor =
-          doctorResponse?.data?.data ??
-          doctorResponse?.data ??
-          doctorResponse;
+        doctorResponse?.data?.data ??
+        doctorResponse?.data ??
+        doctorResponse;
 
         if (!selectedDoctor?._id) {
           setError("Doctor profile data is invalid.");
@@ -171,7 +172,7 @@ export default function DoctorProfile() {
         if (active) {
           setError(
             err?.response?.data?.message ||
-              "Unable to load clinician details. Please try again."
+            "Unable to load clinician details. Please try again."
           );
         }
       } finally {
@@ -202,42 +203,42 @@ export default function DoctorProfile() {
   if (!doctor) {
     return (
       <EmptyState
-        title="This profile is unavailable"
+        title={t("This profile is unavailable")}
         message="The clinician may no longer be listed in the directory."
-      />
-    );
+      />);
+
   }
 
   const doctorPhoto = getDoctorPhoto(doctor);
 
   const departmentName =
-    doctor.department?.name ||
-    (typeof doctor.department === "string"
-      ? doctor.department
-      : "");
+  doctor.department?.name || (
+  typeof doctor.department === "string" ?
+  doctor.department :
+  "");
 
   const availableSlots = getUpcomingSlots(doctor);
 
   const currentDepartmentId =
-    doctor.department?._id || doctor.department;
+  doctor.department?._id || doctor.department;
 
-  const relatedDoctors = allDoctors
-    .filter(
-      (item) =>
-        String(item._id) !== String(doctor._id)
-    )
-    .filter((item) => {
-      if (!currentDepartmentId) return true;
+  const relatedDoctors = allDoctors.
+  filter(
+    (item) =>
+    String(item._id) !== String(doctor._id)
+  ).
+  filter((item) => {
+    if (!currentDepartmentId) return true;
 
-      const itemDepartmentId =
-        item.department?._id || item.department;
+    const itemDepartmentId =
+    item.department?._id || item.department;
 
-      return (
-        String(itemDepartmentId || "") ===
-        String(currentDepartmentId)
-      );
-    })
-    .slice(0, 3);
+    return (
+      String(itemDepartmentId || "") ===
+      String(currentDepartmentId));
+
+  }).
+  slice(0, 3);
 
   return (
     <div className="doctor-profile-page">
@@ -246,23 +247,23 @@ export default function DoctorProfile() {
       <section className="detail-profile-grid">
 
         <div className="detail-profile-portrait">
-          {doctorPhoto && !imageFailed ? (
-            <img
-              src={doctorPhoto}
-              alt={doctor.name || "Doctor"}
-              className="doctor-profile-photo"
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <div className="doctor-profile-photo-placeholder">
-              <FaStethoscope />
-              <span>Doctor photo unavailable</span>
-            </div>
-          )}
+          {doctorPhoto && !imageFailed ?
+          <img
+            src={doctorPhoto}
+            alt={doctor.name || "Doctor"}
+            className="doctor-profile-photo"
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+          /> :
 
-          <span className="detail-image-caption">
-            BUNDELKHAND HOSPITAL / DOCTOR PROFILE
+          <div className="doctor-profile-photo-placeholder">
+              <FaStethoscope />
+              <span>{t("Doctor photo unavailable")}</span>
+            </div>
+          }
+
+          <span className="detail-image-caption">{t("BUNDELKHAND HOSPITAL / DOCTOR PROFILE")}
+
           </span>
         </div>
 
@@ -270,64 +271,64 @@ export default function DoctorProfile() {
 
           <p className="eyebrow">
             {doctor.specialty ||
-              departmentName ||
-              "Care specialist"}
+            departmentName ||
+            "Care specialist"}
           </p>
 
           <h2>{doctor.name}</h2>
 
-          {doctor.bio && (
-            <p className="detail-lead">
+          {doctor.bio &&
+          <p className="detail-lead">
               {doctor.bio}
             </p>
-          )}
+          }
 
           <div className="profile-facts">
 
-            {doctor.qualifications && (
-              <p>
+            {doctor.qualifications &&
+            <p>
                 <strong>
-                  <FaGraduationCap /> Qualifications
-                </strong>
+                  <FaGraduationCap />{t("Qualifications")}
+              </strong>
                 <span>{doctor.qualifications}</span>
               </p>
-            )}
+            }
 
-            {doctor.experience && (
-              <p>
+            {doctor.experience &&
+            <p>
                 <strong>
-                  <FaBriefcase /> Experience
-                </strong>
+                  <FaBriefcase />{t("Experience")}
+              </strong>
                 <span>{doctor.experience}</span>
               </p>
-            )}
+            }
 
-            {doctor.location && (
-              <p>
+            {doctor.location &&
+            <p>
                 <strong>
-                  <FaLocationDot /> Location
-                </strong>
+                  <FaLocationDot />{t("Location")}
+              </strong>
                 <span>{doctor.location}</span>
               </p>
-            )}
+            }
 
-            {departmentName && (
-              <p>
+            {departmentName &&
+            <p>
                 <strong>
-                  <FaStethoscope /> Department
-                </strong>
+                  <FaStethoscope />{t("Department")}
+              </strong>
                 <span>{departmentName}</span>
               </p>
-            )}
+            }
 
-            {doctor.consultationDetails && (
-              <p>
+            {doctor.consultationDetails &&
+            <p>
                 <strong>
-                  <FaCalendarCheck /> Consultation
-                </strong>
+                  <FaCalendarCheck />{t("Consultation")}
+              </strong>
                 <span>{doctor.consultationDetails}</span>
               </p>
-            )}
+            }
 
           </div>
 
@@ -335,112 +336,112 @@ export default function DoctorProfile() {
           <section className="profile-availability">
 
             <h3>
-              <FaClock /> Published appointment times
+              <FaClock />{t("Published appointment times")}
             </h3>
 
             {doctor.available &&
-            availableSlots.length > 0 ? (
-              <ul>
+            availableSlots.length > 0 ?
+            <ul>
                 {availableSlots.slice(0, 5).map(
-                  (slot, index) => (
-                    <li
-                      key={`${slot.date}-${slot.time}-${index}`}
-                    >
+                (slot, index) =>
+                <li
+                  key={`${slot.date}-${slot.time}-${index}`}
+                >
                       {new Date(
-                        `${slot.date}T00:00:00`
-                      ).toLocaleDateString("en-IN")}
+                    `${slot.date}T00:00:00`
+                  ).toLocaleDateString("en-IN")}
                       {" · "}
                       {slot.time}
                     </li>
-                  )
-                )}
-              </ul>
-            ) : (
-              <p>
-                There are no bookable times published
-                for this profile right now.
-              </p>
-            )}
+
+              )}
+              </ul> :
+
+            <p>{t("There are no bookable times published for this profile right now.")}
+
+
+            </p>
+            }
 
           </section>
 
           {doctor.available &&
-          availableSlots.length > 0 ? (
-            <Link
-              to={`/appointments?doctor=${doctor._id}`}
-              className="btn-primary-custom"
-            >
-              Request an appointment
-              <FaArrowRight />
+          availableSlots.length > 0 ?
+          <Link
+            to={`/appointments?doctor=${doctor._id}`}
+            className="btn-primary-custom"
+          >{t("Request an appointment")}
+
+            <FaArrowRight />
+            </Link> :
+
+          <Link
+            to="/contact"
+            className="btn-primary-custom"
+          >{t("Ask about availability")}
+
+            <FaArrowRight />
             </Link>
-          ) : (
-            <Link
-              to="/contact"
-              className="btn-primary-custom"
-            >
-              Ask about availability
-              <FaArrowRight />
-            </Link>
-          )}
+          }
 
         </div>
       </section>
 
       {/* Related Doctors */}
-      {relatedDoctors.length > 0 && (
-        <section className="related-doctors">
+      {relatedDoctors.length > 0 &&
+      <section className="related-doctors">
 
           <div className="section-heading-row">
             <div>
-              <span className="page-index">
-                BUNDELKHAND HOSPITAL DOCTORS
-              </span>
+              <span className="page-index">{t("BUNDELKHAND HOSPITAL DOCTORS")}
 
-              <h2>Meet more of the care team</h2>
+            </span>
+
+              <h2>{t("Meet more of the care team")}</h2>
             </div>
           </div>
 
           <div className="related-doctor-grid">
 
             {relatedDoctors.map((item) => {
-              const itemPhoto = getDoctorPhoto(item);
+            const itemPhoto = getDoctorPhoto(item);
 
-              return (
-                <Link
-                  to={`/doctors/${item._id}`}
-                  className="related-doctor-card"
-                  key={item._id}
-                >
-                  {itemPhoto ? (
-                    <img
-                      src={itemPhoto}
-                      alt={item.name || "Doctor"}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="directory-image-empty">
+            return (
+              <Link
+                to={`/doctors/${item._id}`}
+                className="related-doctor-card"
+                key={item._id}
+              >
+                  {itemPhoto ?
+                <img
+                  src={itemPhoto}
+                  alt={item.name || "Doctor"}
+                  loading="lazy"
+                /> :
+
+                <span className="directory-image-empty">
                       <FaStethoscope />
                     </span>
-                  )}
+                }
 
                   <span>
                     <strong>{item.name}</strong>
 
                     <small>
                       {item.specialty ||
-                        item.department?.name ||
-                        "Care specialist"}
+                    item.department?.name ||
+                    "Care specialist"}
                     </small>
                   </span>
 
-                </Link>
-              );
-            })}
+                </Link>);
+
+          })}
 
           </div>
         </section>
-      )}
+      }
 
-    </div>
-  );
+    </div>);
+
 }

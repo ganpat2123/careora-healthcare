@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { FaArrowLeft, FaClock } from "react-icons/fa6";
 import DOMPurify from "dompurify";
 
@@ -9,9 +10,10 @@ import { getHealthNote } from "../services/healthResourceService.js";
 import "./health-resources.css";
 
 const fallbackImage =
-  "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80";
+"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80";
 
 export default function HealthNoteDetails() {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
 
   const [note, setNote] = useState(null);
@@ -62,13 +64,13 @@ export default function HealthNoteDetails() {
   }, [id]);
 
   const articleContent =
-    note?.content ||
-    note?.body ||
-    note?.description ||
-    "";
+  note?.content ||
+  note?.body ||
+  note?.description ||
+  "";
 
   const safeArticleContent = DOMPurify.sanitize(articleContent, {
-    USE_PROFILES: { html: true },
+    USE_PROFILES: { html: true }
   });
 
   return (
@@ -76,27 +78,27 @@ export default function HealthNoteDetails() {
       <SiteHeader />
 
       <main className="health-resource-page">
-        {loading ? (
-          <div className="hr-state">Loading article...</div>
-        ) : error || !note ? (
-          <div className="hr-state hr-error">
+        {loading ?
+        <div className="hr-state">{t("Loading article...")}</div> :
+        error || !note ?
+        <div className="hr-state hr-error">
             {error || "Article not found."}
 
             <p>
-              <Link to="/health-notes">
-                Back to Health Notes
-              </Link>
+              <Link to="/health-notes">{t("Back to Health Notes")}
+
+            </Link>
             </p>
-          </div>
-        ) : (
-          <article className="hr-detail">
+          </div> :
+
+        <article className="hr-detail">
             <div className="hr-container hr-detail-container">
               <Link
-                to="/health-notes"
-                className="hr-back-link"
-              >
-                <FaArrowLeft /> Back to Health Notes
-              </Link>
+              to="/health-notes"
+              className="hr-back-link"
+            >
+                <FaArrowLeft />{t("Back to Health Notes")}
+            </Link>
 
               <span className="hr-category">
                 {note.category || "Health & Wellness"}
@@ -117,42 +119,42 @@ export default function HealthNoteDetails() {
                   <FaClock /> {note.readTime || "5 min read"}
                 </span>
 
-                {note.date && (
-                  <span>
+                {note.date &&
+              <span>
                     {new Date(note.date).toLocaleDateString()}
                   </span>
-                )}
+              }
               </div>
 
               <img
-                className="hr-detail-image"
-                src={note.image || fallbackImage}
-                alt={note.title || "Health note"}
-                onError={(event) => {
-                  event.currentTarget.onerror = null;
-                  event.currentTarget.src = fallbackImage;
-                }}
-              />
+              className="hr-detail-image"
+              src={note.image || fallbackImage}
+              alt={note.title || "Health note"}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = fallbackImage;
+              }}
+            />
 
               <div
-                className="hr-rich-content"
-                dangerouslySetInnerHTML={{
-                  __html: safeArticleContent,
-                }}
-              />
+              className="hr-rich-content"
+              dangerouslySetInnerHTML={{
+                __html: safeArticleContent
+              }}
+            />
 
               <Link
-                to="/health-notes"
-                className="hr-outline-link"
-              >
-                <FaArrowLeft /> Explore more health notes
-              </Link>
+              to="/health-notes"
+              className="hr-outline-link"
+            >
+                <FaArrowLeft />{t("Explore more health notes")}
+            </Link>
             </div>
           </article>
-        )}
+        }
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }

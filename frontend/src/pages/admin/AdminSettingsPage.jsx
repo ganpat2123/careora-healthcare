@@ -1,17 +1,18 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import AdminLayout from "./AdminLayout.jsx";
 import Toast from "../../components/Toast.jsx";
 import {
   getAdminUsers,
-  updateAdminUser,
-} from "../../services/adminService.js";
+  updateAdminUser } from
+"../../services/adminService.js";
 
 const getCurrentUser = () => {
   try {
     const storedUser =
-      localStorage.getItem("bundelkhand-user") ||
-      sessionStorage.getItem("bundelkhand-user");
+    localStorage.getItem("bundelkhand-user") ||
+    sessionStorage.getItem("bundelkhand-user");
 
     return storedUser ? JSON.parse(storedUser) : null;
   } catch {
@@ -19,7 +20,7 @@ const getCurrentUser = () => {
   }
 };
 
-export default function AdminSettingsPage() {
+export default function AdminSettingsPage() {const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -38,7 +39,7 @@ export default function AdminSettingsPage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load user accounts."
+        "Unable to load user accounts."
       );
     } finally {
       setLoading(false);
@@ -50,8 +51,8 @@ export default function AdminSettingsPage() {
   }, []);
 
   const isCurrentUser = (user) =>
-    currentUser?._id &&
-    String(currentUser._id) === String(user._id);
+  currentUser?._id &&
+  String(currentUser._id) === String(user._id);
 
   const handleToggleActive = async (user) => {
     if (updatingUserId) return;
@@ -59,7 +60,7 @@ export default function AdminSettingsPage() {
     if (isCurrentUser(user)) {
       setToast({
         type: "error",
-        message: "You cannot deactivate your own account.",
+        message: "You cannot deactivate your own account."
       });
       return;
     }
@@ -68,8 +69,8 @@ export default function AdminSettingsPage() {
 
     const confirmed = window.confirm(
       `Are you sure you want to ${
-        nextStatus ? "activate" : "deactivate"
-      } ${user.name}'s account?`
+      nextStatus ? "activate" : "deactivate"} ${
+      user.name}'s account?`
     );
 
     if (!confirmed) return;
@@ -78,29 +79,29 @@ export default function AdminSettingsPage() {
       setUpdatingUserId(user._id);
 
       await updateAdminUser(user._id, {
-        isActive: nextStatus,
+        isActive: nextStatus
       });
 
       setUsers((previous) =>
-        previous.map((item) =>
-          item._id === user._id
-            ? { ...item, isActive: nextStatus }
-            : item
-        )
+      previous.map((item) =>
+      item._id === user._id ?
+      { ...item, isActive: nextStatus } :
+      item
+      )
       );
 
       setToast({
         type: "success",
         message: `User ${
-          nextStatus ? "activated" : "deactivated"
-        } successfully.`,
+        nextStatus ? "activated" : "deactivated"} successfully.`
+
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to update account status.",
+        err.response?.data?.message ||
+        "Failed to update account status."
       });
     } finally {
       setUpdatingUserId("");
@@ -113,14 +114,14 @@ export default function AdminSettingsPage() {
   );
 
   return (
-    <AdminLayout title="Users & Access Settings">
+    <AdminLayout title={t("Users & Access Settings")}>
       <div className="panel-card">
         <div className="panel-card-header">
           <div>
-            <h2 className="panel-card-title">
-              Registered Users
+            <h2 className="panel-card-title">{t("Registered Users")}
+
             </h2>
-            <p>Manage normal user accounts and account access.</p>
+            <p>{t("Manage normal user accounts and account access.")}</p>
           </div>
 
           <button
@@ -133,52 +134,52 @@ export default function AdminSettingsPage() {
           </button>
         </div>
 
-        {loading ? (
-          <div className="panel-loading">
-            Loading user accounts...
-          </div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading user accounts...")}
+
+        </div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
             <button
-              type="button"
-              className="panel-btn panel-btn-secondary panel-btn-sm"
-              style={{ marginLeft: "10px" }}
-              onClick={loadUsers}
-            >
-              Retry
-            </button>
-          </div>
-        ) : normalUsers.length === 0 ? (
-          <div className="panel-empty">
-            No registered users found.
-          </div>
-        ) : (
-          <div className="panel-table-wrap">
+            type="button"
+            className="panel-btn panel-btn-secondary panel-btn-sm"
+            style={{ marginLeft: "10px" }}
+            onClick={loadUsers}
+          >{t("Retry")}
+
+          </button>
+          </div> :
+        normalUsers.length === 0 ?
+        <div className="panel-empty">{t("No registered users found.")}
+
+        </div> :
+
+        <div className="panel-table-wrap">
             <table className="panel-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Account Status</th>
+                  <th>{t("Name")}</th>
+                  <th>{t("Email")}</th>
+                  <th>{t("Role")}</th>
+                  <th>{t("Account Status")}</th>
                 </tr>
               </thead>
 
               <tbody>
                 {normalUsers.map((user) => {
-                  const ownAccount = isCurrentUser(user);
-                  const updating = updatingUserId === user._id;
+                const ownAccount = isCurrentUser(user);
+                const updating = updatingUserId === user._id;
 
-                  return (
-                    <tr key={user._id}>
+                return (
+                  <tr key={user._id}>
                       <td>
                         <strong>{user.name || "—"}</strong>
-                        {ownAccount && (
-                          <small style={{ color: "#64748b" }}>
-                            {" "}(You)
-                          </small>
-                        )}
+                        {ownAccount &&
+                      <small style={{ color: "#64748b" }}>
+                            {" "}{t("(You)")}
+                      </small>
+                      }
                       </td>
 
                       <td>{user.email || "—"}</td>
@@ -191,40 +192,40 @@ export default function AdminSettingsPage() {
 
                       <td>
                         <button
-                          type="button"
-                          className={`panel-btn panel-btn-sm ${
-                            user.isActive
-                              ? "panel-btn-primary"
-                              : "panel-btn-secondary"
-                          }`}
-                          disabled={ownAccount || Boolean(updatingUserId)}
-                          onClick={() => handleToggleActive(user)}
-                          title={
-                            ownAccount
-                              ? "You cannot deactivate your own account"
-                              : ""
-                          }
-                        >
-                          {updating
-                            ? "Updating..."
-                            : user.isActive
-                              ? "Active"
-                              : "Inactive"}
+                        type="button"
+                        className={`panel-btn panel-btn-sm ${
+                        user.isActive ?
+                        "panel-btn-primary" :
+                        "panel-btn-secondary"}`
+                        }
+                        disabled={ownAccount || Boolean(updatingUserId)}
+                        onClick={() => handleToggleActive(user)}
+                        title={
+                        ownAccount ?
+                        "You cannot deactivate your own account" :
+                        ""
+                        }
+                      >
+                          {updating ?
+                        "Updating..." :
+                        user.isActive ?
+                        "Active" :
+                        "Inactive"}
                         </button>
                       </td>
-                    </tr>
-                  );
-                })}
+                    </tr>);
+
+              })}
               </tbody>
             </table>
           </div>
-        )}
+        }
       </div>
 
       <Toast
         toast={toast}
         onClose={() => setToast(null)}
       />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

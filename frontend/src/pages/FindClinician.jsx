@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaMagnifyingGlass,
@@ -12,8 +13,8 @@ import {
   FaStethoscope,
   FaLocationDot,
   FaUserDoctor,
-  FaCircleCheck,
-} from "react-icons/fa6";
+  FaCircleCheck } from
+"react-icons/fa6";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
@@ -27,7 +28,7 @@ const iconMap = {
   bone: FaBone,
   tooth: FaTooth,
   eye: FaEye,
-  stethoscope: FaStethoscope,
+  stethoscope: FaStethoscope
 };
 
 const SPECIALITY_ALIAS_TO_CANONICAL = {
@@ -37,7 +38,7 @@ const SPECIALITY_ALIAS_TO_CANONICAL = {
   "dental specialist": "dental care",
   dentist: "dental care",
   "general physician": "general medicine",
-  ophthalmologist: "ophthalmology",
+  ophthalmologist: "ophthalmology"
 };
 
 const normalizeSpecialityKey = (value = "") => {
@@ -46,6 +47,7 @@ const normalizeSpecialityKey = (value = "") => {
 };
 
 function FindClinician() {
+  const { t } = useTranslation();
   const [content, setContent] = useState(null);
   const [clinicians, setClinicians] = useState([]);
   const [search, setSearch] = useState("");
@@ -69,32 +71,32 @@ function FindClinician() {
           throw new Error("Invalid clinician page response.");
         }
 
-        const doctorList = Array.isArray(data.clinicians)
-          ? data.clinicians
-          : [];
+        const doctorList = Array.isArray(data.clinicians) ?
+        data.clinicians :
+        [];
 
-        const mappedDoctors = doctorList
-          .filter((doctor) => doctor && doctor.active !== false)
-          .map((doctor) => ({
-            id: doctor._id || doctor.id,
-            name: doctor.name || "",
-            speciality:
-              doctor.specialty ||
-              doctor.speciality ||
-              doctor.departmentName ||
-              doctor.department?.name ||
-              "",
-            image: resolveBannerImageUrl(
-              doctor.imageUrl ||
-                doctor.doctorImage ||
-                doctor.image ||
-                doctor.profileImage ||
-                ""
-            ),
-            experience: doctor.experience || "",
-            location: doctor.location || "",
-          }))
-          .filter((doctor) => doctor.id && doctor.name);
+        const mappedDoctors = doctorList.
+        filter((doctor) => doctor && doctor.active !== false).
+        map((doctor) => ({
+          id: doctor._id || doctor.id,
+          name: doctor.name || "",
+          speciality:
+          doctor.specialty ||
+          doctor.speciality ||
+          doctor.departmentName ||
+          doctor.department?.name ||
+          "",
+          image: resolveBannerImageUrl(
+            doctor.imageUrl ||
+            doctor.doctorImage ||
+            doctor.image ||
+            doctor.profileImage ||
+            ""
+          ),
+          experience: doctor.experience || "",
+          location: doctor.location || ""
+        })).
+        filter((doctor) => doctor.id && doctor.name);
 
         if (active) {
           setContent(data);
@@ -106,8 +108,8 @@ function FindClinician() {
         if (active) {
           setError(
             err.response?.data?.message ||
-              err.message ||
-              "Unable to load clinician information."
+            err.message ||
+            "Unable to load clinician information."
           );
         }
       } finally {
@@ -131,13 +133,13 @@ function FindClinician() {
 
   // Combine configured specialities with doctors' actual specialities.
   const specialities = useMemo(() => {
-    const configured = Array.isArray(content?.specialities)
-      ? content.specialities
-      : [];
+    const configured = Array.isArray(content?.specialities) ?
+    content.specialities :
+    [];
 
-    const doctorNames = clinicians
-      .map((doctor) => doctor.speciality)
-      .filter(Boolean);
+    const doctorNames = clinicians.
+    map((doctor) => doctor.speciality).
+    filter(Boolean);
 
     const uniqueNames = [...new Set(doctorNames)];
 
@@ -154,7 +156,7 @@ function FindClinician() {
           id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
           name,
           description: "Specialized medical care",
-          icon: "stethoscope",
+          icon: "stethoscope"
         });
       }
     });
@@ -168,13 +170,13 @@ function FindClinician() {
 
     return clinicians.filter((doctor) => {
       const matchesSearch =
-        doctor.name.toLowerCase().includes(query) ||
-        doctor.speciality.toLowerCase().includes(query) ||
-        doctor.location.toLowerCase().includes(query);
+      doctor.name.toLowerCase().includes(query) ||
+      doctor.speciality.toLowerCase().includes(query) ||
+      doctor.location.toLowerCase().includes(query);
 
       const matchesSpeciality =
-        selectedSpeciality === "All" ||
-        normalizeSpecialityKey(doctor.speciality) === selectedCanonical;
+      selectedSpeciality === "All" ||
+      normalizeSpecialityKey(doctor.speciality) === selectedCanonical;
 
       return matchesSearch && matchesSpeciality;
     });
@@ -182,7 +184,7 @@ function FindClinician() {
 
   const scrollToResults = () => {
     document.getElementById("fc-results")?.scrollIntoView({
-      behavior: "smooth",
+      behavior: "smooth"
     });
   };
 
@@ -192,11 +194,11 @@ function FindClinician() {
         <SiteHeader />
         <div className="fc-loading">
           <div className="fc-loader"></div>
-          <p>Loading our clinicians...</p>
+          <p>{t("Loading our clinicians...")}</p>
         </div>
         <SiteFooter />
-      </>
-    );
+      </>);
+
   }
 
   if (error || !content) {
@@ -204,19 +206,19 @@ function FindClinician() {
       <>
         <SiteHeader />
         <div className="fc-loading fc-error">
-          <h2>Clinician page unavailable</h2>
+          <h2>{t("Clinician page unavailable")}</h2>
           <p>{error || "Clinician page content is missing."}</p>
           <button
             className="fc-primary-btn"
             type="button"
             onClick={() => window.location.reload()}
-          >
-            Try Again <FaArrowRight />
+          >{t("Try Again")}
+            <FaArrowRight />
           </button>
         </div>
         <SiteFooter />
-      </>
-    );
+      </>);
+
   }
 
   return (
@@ -233,28 +235,28 @@ function FindClinician() {
               </span>
 
               <h1>
-                {hero.title?.toLowerCase().includes("clinician") ? (
-                  <>
+                {hero.title?.toLowerCase().includes("clinician") ?
+                <>
                     {hero.title.split(/clinician/i)[0]}
-                    <span>clinician</span>
-                    {hero.title
-                      .split(/clinician/i)
-                      .slice(1)
-                      .join("clinician")}
-                  </>
-                ) : (
-                  hero.title
-                )}
+                    <span>{t("clinician")}</span>
+                    {hero.title.
+                  split(/clinician/i).
+                  slice(1).
+                  join("clinician")}
+                  </> :
+
+                hero.title
+                }
               </h1>
 
               <p>{hero.description}</p>
 
               <div className="fc-hero-points">
-                {(hero.points || []).map((point, index) => (
-                  <span key={`${point}-${index}`}>
+                {(hero.points || []).map((point, index) =>
+                <span key={`${point}-${index}`}>
                     <FaCircleCheck /> {point}
                   </span>
-                ))}
+                )}
               </div>
 
               <a href="#fc-search" className="fc-primary-btn">
@@ -265,12 +267,12 @@ function FindClinician() {
 
             <div className="fc-hero-visual">
               <div className="fc-hero-image">
-                {hero.image && (
-                  <img
-                    src={hero.image}
-                    alt="Healthcare professional"
-                  />
-                )}
+                {hero.image &&
+                <img
+                  src={hero.image}
+                  alt={t("Healthcare professional")}
+                />
+                }
               </div>
 
               <div className="fc-floating-card fc-floating-top">
@@ -280,11 +282,11 @@ function FindClinician() {
                 <div>
                   <strong>
                     {uiText.findClinicianFloatingTitle ||
-                      "Care that comes first"}
+                    "Care that comes first"}
                   </strong>
                   <small>
                     {uiText.findClinicianFloatingDescription ||
-                      "Focused on your wellbeing"}
+                    "Focused on your wellbeing"}
                   </small>
                 </div>
               </div>
@@ -296,11 +298,11 @@ function FindClinician() {
                 <div>
                   <strong>
                     {uiText.findClinicianBottomTitle ||
-                      "Here for your health"}
+                    "Here for your health"}
                   </strong>
                   <small>
                     {uiText.findClinicianBottomDescription ||
-                      "Every step of the way"}
+                    "Every step of the way"}
                   </small>
                 </div>
               </div>
@@ -324,8 +326,8 @@ function FindClinician() {
               <input
                 type="text"
                 placeholder={
-                  searchContent.placeholder ||
-                  "Search by clinician, speciality or location..."
+                searchContent.placeholder ||
+                "Search by clinician, speciality or location..."
                 }
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -348,25 +350,25 @@ function FindClinician() {
                 </span>
                 <h2>
                   {specialitySection.title ||
-                    "Find care by speciality."}
+                  "Find care by speciality."}
                 </h2>
                 <p>
                   {specialitySection.description ||
-                    "Start with the area of healthcare you need."}
+                  "Start with the area of healthcare you need."}
                 </p>
               </div>
 
               <button
                 type="button"
                 className={`fc-view-all ${
-                  selectedSpeciality === "All" ? "active" : ""
-                }`}
+                selectedSpeciality === "All" ? "active" : ""}`
+                }
                 onClick={() => {
                   setSelectedSpeciality("All");
                   scrollToResults();
                 }}
-              >
-                View all <FaArrowRight />
+              >{t("View all")}
+                <FaArrowRight />
               </button>
             </div>
 
@@ -378,11 +380,11 @@ function FindClinician() {
                   <button
                     type="button"
                     className={`fc-speciality-card ${
-                      selectedSpeciality.toLowerCase() ===
-                      (item.name || "").toLowerCase()
-                        ? "selected"
-                        : ""
-                    }`}
+                    selectedSpeciality.toLowerCase() ===
+                    (item.name || "").toLowerCase() ?
+                    "selected" :
+                    ""}`
+                    }
                     key={item.id || item.name}
                     onClick={() => {
                       setSelectedSpeciality(item.name);
@@ -390,28 +392,28 @@ function FindClinician() {
                     }}
                   >
                     <span className="fc-speciality-icon">
-                      {item.image && !failedImages[item.id || item.name] ? (
-                        <img
-                          src={resolveBannerImageUrl(item.image)}
-                          alt={item.name}
-                          onError={() =>
-                            setFailedImages((prev) => ({
-                              ...prev,
-                              [item.id || item.name]: true,
-                            }))
-                          }
-                        />
-                      ) : (
-                        <Icon />
-                      )}
+                      {item.image && !failedImages[item.id || item.name] ?
+                      <img
+                        src={resolveBannerImageUrl(item.image)}
+                        alt={item.name}
+                        onError={() =>
+                        setFailedImages((prev) => ({
+                          ...prev,
+                          [item.id || item.name]: true
+                        }))
+                        }
+                      /> :
+
+                      <Icon />
+                      }
                     </span>
                     <strong>{item.name}</strong>
                     <small>{item.description}</small>
                     <span className="fc-speciality-arrow">
                       <FaArrowRight />
                     </span>
-                  </button>
-                );
+                  </button>);
+
               })}
             </div>
           </div>
@@ -432,29 +434,29 @@ function FindClinician() {
               <span className="fc-results-count">
                 {filteredClinicians.length}{" "}
                 {uiText.clinicianCountLabel ||
-                  "clinicians available"}
+                "clinicians available"}
               </span>
             </div>
 
             <div className="fc-doctor-grid">
-              {filteredClinicians.length > 0 ? (
-                filteredClinicians.map((doctor) => (
-                  <article
-                    className="fc-doctor-card"
-                    key={doctor.id}
-                  >
+              {filteredClinicians.length > 0 ?
+              filteredClinicians.map((doctor) =>
+              <article
+                className="fc-doctor-card"
+                key={doctor.id}
+              >
                     <div className="fc-doctor-image">
-                      {doctor.image ? (
-                        <img
-                          src={doctor.image}
-                          alt={doctor.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="fc-doctor-image-placeholder">
+                      {doctor.image ?
+                  <img
+                    src={doctor.image}
+                    alt={doctor.name}
+                    loading="lazy"
+                  /> :
+
+                  <div className="fc-doctor-image-placeholder">
                           <FaUserDoctor />
                         </div>
-                      )}
+                  }
 
                       <span className="fc-doctor-tag">
                         {section.cardTag || "Hospital Doctor"}
@@ -471,48 +473,48 @@ function FindClinician() {
                       <div className="fc-doctor-detail">
                         <FaUserDoctor />
                         {doctor.experience ||
-                          "Experienced clinician"}
+                    "Experienced clinician"}
                       </div>
 
-                      {doctor.location && (
-                        <div className="fc-doctor-detail">
+                      {doctor.location &&
+                  <div className="fc-doctor-detail">
                           <FaLocationDot />
                           {doctor.location}
                         </div>
-                      )}
+                  }
 
                       <Link
-                        to={`/doctors/${doctor.id}`}
-                        className="fc-profile-link"
-                      >
+                    to={`/doctors/${doctor.id}`}
+                    className="fc-profile-link"
+                  >
                         {section.profileButton || "Explore Profile"}
                         <FaArrowRight />
                       </Link>
                     </div>
                   </article>
-                ))
-              ) : (
-                <div className="fc-no-results">
+              ) :
+
+              <div className="fc-no-results">
                   <FaMagnifyingGlass />
                   <h3>
                     {uiText.noResultsTitle ||
-                      "No clinicians found"}
+                  "No clinicians found"}
                   </h3>
                   <p>
                     {uiText.noResultsDescription ||
-                      "Try another search or speciality."}
+                  "Try another search or speciality."}
                   </p>
                   <button
-                    type="button"
-                    onClick={() => {
-                      setSearch("");
-                      setSelectedSpeciality("All");
-                    }}
-                  >
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedSpeciality("All");
+                  }}
+                >
                     {uiText.clearSearchButton || "Clear search"}
                   </button>
                 </div>
-              )}
+              }
             </div>
           </div>
         </section>
@@ -529,8 +531,8 @@ function FindClinician() {
 
               <Link to="/appointments" className="fc-cta-btn">
                 {cta.buttonText ||
-                  uiText.appointmentButton ||
-                  "Request an Appointment"}
+                uiText.appointmentButton ||
+                "Request an Appointment"}
                 <FaArrowRight />
               </Link>
             </div>
@@ -539,8 +541,8 @@ function FindClinician() {
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }
 
 export default FindClinician;

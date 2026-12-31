@@ -20,6 +20,7 @@ import {
 } from "react-icons/fa6";
 
 import PanelLayout from "../../components/PanelLayout.jsx";
+import { useTranslation } from "react-i18next";
 
 const adminNavItems = [
   // Overview

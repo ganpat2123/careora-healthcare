@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import {
   FaArrowLeft,
@@ -7,13 +8,13 @@ import {
   FaLocationDot,
   FaBriefcase,
   FaGraduationCap,
-  FaCircleCheck,
-} from "react-icons/fa6";
+  FaCircleCheck } from
+"react-icons/fa6";
 
 import { getDoctor } from "../services/doctorService.js";
 import "./doctor-profile.css";
 
-export default function DoctorProfile() {
+export default function DoctorProfile() {const { t } = useTranslation();
   const { id } = useParams();
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,50 +56,50 @@ export default function DoctorProfile() {
   }, [id]);
 
   if (loading) {
-    return <main className="doctor-profile-state">Loading doctor profile...</main>;
+    return <main className="doctor-profile-state">{t("Loading doctor profile...")}</main>;
   }
 
   if (error || !doctor) {
     return (
       <main className="doctor-profile-state">
-        <h2>Unable to load this profile</h2>
+        <h2>{t("Unable to load this profile")}</h2>
         <p>{error || "Doctor profile not found."}</p>
-        <Link to="/doctors"> <FaArrowLeft /> Back to clinicians</Link>
-      </main>
-    );
+        <Link to="/doctors"> <FaArrowLeft />{t("Back to clinicians")}</Link>
+      </main>);
+
   }
 
   const name = doctor.name || doctor.fullName || "Clinician";
   const specialty =
-    doctor.specialty || doctor.department?.name || "Healthcare Specialist";
+  doctor.specialty || doctor.department?.name || "Healthcare Specialist";
   const image =
-    doctor.doctorImage ||
-    doctor.imageUrl ||
-    doctor.image ||
-    "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=900";
+  doctor.doctorImage ||
+  doctor.imageUrl ||
+  doctor.image ||
+  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=900";
 
-  const slots = Array.isArray(doctor.availableSlots)
-    ? doctor.availableSlots
-    : [];
+  const slots = Array.isArray(doctor.availableSlots) ?
+  doctor.availableSlots :
+  [];
 
   return (
     <main className="doctor-profile-page">
       <section className="doctor-profile-hero">
         <div className="doctor-profile-container">
           <Link className="doctor-profile-back" to="/doctors">
-            <FaArrowLeft /> Back to clinicians
+            <FaArrowLeft />{t("Back to clinicians")}
           </Link>
 
           <div className="doctor-profile-card">
             <div className="doctor-profile-image">
               <img src={image} alt={name} />
-              {doctor.available && (
-                <span><FaCircleCheck /> Available</span>
-              )}
+              {doctor.available &&
+              <span><FaCircleCheck />{t("Available")}</span>
+              }
             </div>
 
             <div className="doctor-profile-content">
-              <span className="doctor-profile-eyebrow">BUNDELKHAND HOSPITAL / OUR CLINICIANS</span>
+              <span className="doctor-profile-eyebrow">{t("BUNDELKHAND HOSPITAL / OUR CLINICIANS")}</span>
               <h1>{name}</h1>
               <h2>{specialty}</h2>
 
@@ -107,24 +108,24 @@ export default function DoctorProfile() {
               </p>
 
               <div className="doctor-profile-meta">
-                {doctor.experience && (
-                  <span><FaBriefcase /> {doctor.experience} experience</span>
-                )}
-                {doctor.location && (
-                  <span><FaLocationDot /> {doctor.location}</span>
-                )}
-                {doctor.qualifications && (
-                  <span><FaGraduationCap /> {Array.isArray(doctor.qualifications)
-                    ? doctor.qualifications.join(", ")
-                    : doctor.qualifications}</span>
-                )}
+                {doctor.experience &&
+                <span><FaBriefcase /> {doctor.experience}{t("experience")}</span>
+                }
+                {doctor.location &&
+                <span><FaLocationDot /> {doctor.location}</span>
+                }
+                {doctor.qualifications &&
+                <span><FaGraduationCap /> {Array.isArray(doctor.qualifications) ?
+                  doctor.qualifications.join(", ") :
+                  doctor.qualifications}</span>
+                }
               </div>
 
               <Link
                 className="doctor-profile-book"
                 to={`/appointments?doctor=${encodeURIComponent(id)}`}
               >
-                <FaCalendarCheck /> Request an appointment
+                <FaCalendarCheck />{t("Request an appointment")}
               </Link>
             </div>
           </div>
@@ -133,30 +134,30 @@ export default function DoctorProfile() {
 
       <section className="doctor-profile-details doctor-profile-container">
         <div>
-          <span className="doctor-profile-eyebrow">ABOUT THE CLINICIAN</span>
-          <h2>Care built around you.</h2>
+          <span className="doctor-profile-eyebrow">{t("ABOUT THE CLINICIAN")}</span>
+          <h2>{t("Care built around you.")}</h2>
           <p>{doctor.bio || "Our clinician is committed to providing personalised care and clear guidance."}</p>
         </div>
 
         <div className="doctor-profile-info">
-          <h3>Consultation information</h3>
+          <h3>{t("Consultation information")}</h3>
           <p>{doctor.consultationDetails || "Contact Bundelkhand Hospital to learn more about consultation availability."}</p>
 
-          <h3>Available appointment slots</h3>
-          {slots.length ? (
-            <ul>
-              {slots.map((slot, index) => (
-                <li key={slot._id || index}>
+          <h3>{t("Available appointment slots")}</h3>
+          {slots.length ?
+          <ul>
+              {slots.map((slot, index) =>
+            <li key={slot._id || index}>
                   {slot.date ? new Date(slot.date).toLocaleDateString() : ""}
                   {slot.time ? ` — ${slot.time}` : ""}
                 </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Please contact our team for available appointment times.</p>
-          )}
+            )}
+            </ul> :
+
+          <p>{t("Please contact our team for available appointment times.")}</p>
+          }
         </div>
       </section>
-    </main>
-  );
+    </main>);
+
 }

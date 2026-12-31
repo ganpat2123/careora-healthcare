@@ -11,8 +11,8 @@ import {
   FaLinkedinIn,
   FaLocationDot,
   FaPhone,
-  FaXTwitter,
-} from "react-icons/fa6";
+  FaXTwitter } from
+"react-icons/fa6";
 
 import { getSiteSettings } from "../services/siteSettingsService.js";
 import { translateTexts } from "../services/translationService.js";
@@ -53,7 +53,7 @@ function SiteFooter() {
         setSettings({
           ...data,
           footerDescription,
-          workingHours,
+          workingHours
         });
       } catch (error) {
         console.error("Footer settings loading failed:", error);
@@ -88,16 +88,16 @@ function SiteFooter() {
             >
               <img
                 src="/images/bundelkhand-logo.webp.jpeg"
-                alt="Bundelkhand Hospital"
+                alt={t("Bundelkhand Hospital")}
                 className="footer-brand-logo"
               />
             </Link>
 
             <p>
               {settings?.footerDescription ||
-                t(
-                  "Our team is committed to providing clear information and helping patients connect with the care and services they need."
-                )}
+              t(
+                "Our team is committed to providing clear information and helping patients connect with the care and services they need."
+              )}
             </p>
 
             <span className="footer-index-note">
@@ -107,36 +107,36 @@ function SiteFooter() {
             <div className="social-links" aria-label={t("Social media")}>
               <a
                 href={
-                  settings?.socialLinks?.facebook ||
-                  "https://www.facebook.com/"
+                settings?.socialLinks?.facebook ||
+                "https://www.facebook.com/"
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook"
+                aria-label={t("Facebook")}
               >
                 <FaFacebookF />
               </a>
 
               <a
                 href={
-                  settings?.socialLinks?.instagram ||
-                  "https://www.instagram.com/"
+                settings?.socialLinks?.instagram ||
+                "https://www.instagram.com/"
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram"
+                aria-label={t("Instagram")}
               >
                 <FaInstagram />
               </a>
 
               <a
                 href={
-                  settings?.socialLinks?.linkedin ||
-                  "https://www.linkedin.com/"
+                settings?.socialLinks?.linkedin ||
+                "https://www.linkedin.com/"
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn"
+                aria-label={t("LinkedIn")}
               >
                 <FaLinkedinIn />
               </a>
@@ -176,33 +176,33 @@ function SiteFooter() {
             <h2>{t("Contact & support")}</h2>
 
             <div className="footer-contact-list">
-              {settings?.phone && (
-                <a href={`tel:${settings.phone.replace(/\s+/g, "")}`}>
+              {settings?.phone &&
+              <a href={`tel:${settings.phone.replace(/\s+/g, "")}`}>
                   <FaPhone aria-hidden="true" />
                   {settings.phone}
                 </a>
-              )}
+              }
 
-              {settings?.email && (
-                <a href={`mailto:${settings.email}`}>
+              {settings?.email &&
+              <a href={`mailto:${settings.email}`}>
                   <FaEnvelope aria-hidden="true" />
                   {settings.email}
                 </a>
-              )}
+              }
 
-              {settings?.address && (
-                <Link to="/contact">
+              {settings?.address &&
+              <Link to="/contact">
                   <FaLocationDot aria-hidden="true" />
                   {settings.address}
                 </Link>
-              )}
+              }
 
-              {settings?.workingHours && (
-                <p>
+              {settings?.workingHours &&
+              <p>
                   <FaClock aria-hidden="true" />
                   {settings.workingHours}
                 </p>
-              )}
+              }
             </div>
 
             <Link className="footer-contact-link" to="/contact">
@@ -250,9 +250,9 @@ function SiteFooter() {
             </form>
 
             <p className="newsletter-message" aria-live="polite">
-              {subscribed
-                ? t("Thank you for your interest!")
-                : t("Stay connected with hospital updates.")}
+              {subscribed ?
+              t("Thank you for your interest!") :
+              t("Stay connected with hospital updates.")}
             </p>
           </div>
         </div>
@@ -260,16 +260,16 @@ function SiteFooter() {
         <div className="footer-bottom">
           <span>
             {settings?.copyrightText ||
-              `© ${new Date().getFullYear()} Bundelkhand Hospital. ${t(
-                "All rights reserved."
-              )}`}
+            `© ${new Date().getFullYear()} Bundelkhand Hospital. ${t(
+              "All rights reserved."
+            )}`}
           </span>
 
           <span>{t("Patient care, information and support.")}</span>
         </div>
       </div>
-    </footer>
-  );
+    </footer>);
+
 }
 
 export default SiteFooter;

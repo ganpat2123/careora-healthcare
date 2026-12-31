@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaPlus, FaPenToSquare, FaTrash } from "react-icons/fa6";
 import AdminLayout from "./AdminLayout.jsx";
 import ConfirmDialog from "../../components/ConfirmDialog.jsx";
@@ -8,8 +9,8 @@ import {
   getAdminFaqs,
   createFaq,
   updateFaq,
-  deleteFaq,
-} from "../../services/adminService.js";
+  deleteFaq } from
+"../../services/adminService.js";
 
 const emptyFaq = {
   question: "",
@@ -19,10 +20,10 @@ const emptyFaq = {
   category: "General",
   categoryHi: "",
   sortOrder: 0,
-  isPublished: true,
+  isPublished: true
 };
 
-export default function AdminFaqPage() {
+export default function AdminFaqPage() {const { t } = useTranslation();
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,7 +61,7 @@ export default function AdminFaqPage() {
     setEditing(null);
     setForm({
       ...emptyFaq,
-      sortOrder: faqs.length + 1,
+      sortOrder: faqs.length + 1
     });
     setModalOpen(true);
   };
@@ -76,7 +77,7 @@ export default function AdminFaqPage() {
       category: item.category || "General",
       categoryHi: item.categoryHi || "",
       sortOrder: Number(item.sortOrder ?? 0),
-      isPublished: Boolean(item.isPublished),
+      isPublished: Boolean(item.isPublished)
     });
 
     setModalOpen(true);
@@ -101,13 +102,13 @@ export default function AdminFaqPage() {
       category: form.category.trim() || "General",
       categoryHi: form.categoryHi.trim(),
       sortOrder: Number(form.sortOrder) || 0,
-      isPublished: Boolean(form.isPublished),
+      isPublished: Boolean(form.isPublished)
     };
 
     if (!payload.question || !payload.answer) {
       setToast({
         type: "error",
-        message: "Question and Answer are required.",
+        message: "Question and Answer are required."
       });
       return;
     }
@@ -120,14 +121,14 @@ export default function AdminFaqPage() {
 
         setToast({
           type: "success",
-          message: "FAQ updated successfully.",
+          message: "FAQ updated successfully."
         });
       } else {
         await createFaq(payload);
 
         setToast({
           type: "success",
-          message: "FAQ created successfully.",
+          message: "FAQ created successfully."
         });
       }
 
@@ -140,7 +141,7 @@ export default function AdminFaqPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to save FAQ.",
+        err.response?.data?.message || "Failed to save FAQ."
       });
     } finally {
       setSaving(false);
@@ -152,12 +153,12 @@ export default function AdminFaqPage() {
       setSaving(true);
 
       await updateFaq(item._id, {
-        isPublished: !item.isPublished,
+        isPublished: !item.isPublished
       });
 
       setToast({
         type: "success",
-        message: `FAQ ${item.isPublished ? "deactivated" : "activated"} successfully.`,
+        message: `FAQ ${item.isPublished ? "deactivated" : "activated"} successfully.`
       });
 
       await loadFaqs();
@@ -165,7 +166,7 @@ export default function AdminFaqPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to update FAQ status.",
+        err.response?.data?.message || "Failed to update FAQ status."
       });
     } finally {
       setSaving(false);
@@ -182,7 +183,7 @@ export default function AdminFaqPage() {
 
       setToast({
         type: "success",
-        message: "FAQ deleted successfully.",
+        message: "FAQ deleted successfully."
       });
 
       setDeleteTarget(null);
@@ -191,7 +192,7 @@ export default function AdminFaqPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to delete FAQ.",
+        err.response?.data?.message || "Failed to delete FAQ."
       });
     } finally {
       setDeleting(false);
@@ -199,11 +200,11 @@ export default function AdminFaqPage() {
   };
 
   return (
-    <AdminLayout title="FAQ Management">
+    <AdminLayout title={t("FAQ Management")}>
       <div className="panel-card">
         <div className="panel-card-header">
-          <h2 className="panel-card-title">
-            FAQs ({faqs.length})
+          <h2 className="panel-card-title">{t("FAQs (")}
+            {faqs.length})
           </h2>
 
           <button
@@ -212,43 +213,43 @@ export default function AdminFaqPage() {
             onClick={openCreate}
             disabled={saving}
           >
-            <FaPlus /> Add FAQ
+            <FaPlus />{t("Add FAQ")}
           </button>
         </div>
 
-        {loading ? (
-          <div className="panel-loading">Loading FAQs...</div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading FAQs...")}</div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
             <button
-              type="button"
-              className="panel-btn panel-btn-secondary panel-btn-sm"
-              style={{ marginLeft: 10 }}
-              onClick={loadFaqs}
-            >
-              Retry
-            </button>
-          </div>
-        ) : faqs.length === 0 ? (
-          <div className="panel-empty">
-            No FAQs found. Click Add FAQ to create your first FAQ.
-          </div>
-        ) : (
-          <div className="panel-table-wrap">
+            type="button"
+            className="panel-btn panel-btn-secondary panel-btn-sm"
+            style={{ marginLeft: 10 }}
+            onClick={loadFaqs}
+          >{t("Retry")}
+
+          </button>
+          </div> :
+        faqs.length === 0 ?
+        <div className="panel-empty">{t("No FAQs found. Click Add FAQ to create your first FAQ.")}
+
+        </div> :
+
+        <div className="panel-table-wrap">
             <table className="panel-table">
               <thead>
                 <tr>
-                  <th>Question & Category</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t("Question & Category")}</th>
+                  <th>{t("Order")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {faqs.map((item) => (
-                  <tr key={item._id}>
+                {faqs.map((item) =>
+              <tr key={item._id}>
                     <td>
                       <strong>{item.question}</strong>
                       <div style={{ color: "#64748b", fontSize: "0.82rem" }}>
@@ -260,15 +261,15 @@ export default function AdminFaqPage() {
 
                     <td>
                       <button
-                        type="button"
-                        className={`panel-btn panel-btn-sm ${
-                          item.isPublished
-                            ? "panel-btn-primary"
-                            : "panel-btn-secondary"
-                        }`}
-                        onClick={() => handleToggle(item)}
-                        disabled={saving || deleting}
-                      >
+                    type="button"
+                    className={`panel-btn panel-btn-sm ${
+                    item.isPublished ?
+                    "panel-btn-primary" :
+                    "panel-btn-secondary"}`
+                    }
+                    onClick={() => handleToggle(item)}
+                    disabled={saving || deleting}
+                  >
                         {item.isPublished ? "Active" : "Inactive"}
                       </button>
                     </td>
@@ -276,44 +277,44 @@ export default function AdminFaqPage() {
                     <td>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => openEdit(item)}
-                          disabled={saving || deleting}
-                          title="Edit FAQ"
-                          aria-label="Edit FAQ"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => openEdit(item)}
+                      disabled={saving || deleting}
+                      title={t("Edit FAQ")}
+                      aria-label={t("Edit FAQ")}
+                    >
                           <FaPenToSquare />
                         </button>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-danger panel-btn-sm"
-                          onClick={() => setDeleteTarget(item)}
-                          disabled={saving || deleting}
-                          title="Delete FAQ"
-                          aria-label="Delete FAQ"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-danger panel-btn-sm"
+                      onClick={() => setDeleteTarget(item)}
+                      disabled={saving || deleting}
+                      title={t("Delete FAQ")}
+                      aria-label={t("Delete FAQ")}
+                    >
                           <FaTrash />
                         </button>
                       </div>
                     </td>
                   </tr>
-                ))}
+              )}
               </tbody>
             </table>
           </div>
-        )}
+        }
       </div>
 
-      {modalOpen && (
-        <div className="panel-modal-backdrop" role="presentation">
+      {modalOpen &&
+      <div className="panel-modal-backdrop" role="presentation">
           <div
-            className="panel-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="faq-modal-title"
-          >
+          className="panel-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="faq-modal-title"
+        >
             <h3 id="faq-modal-title" style={{ marginTop: 0 }}>
               {editing ? "Edit FAQ" : "Create FAQ"}
             </h3>
@@ -321,200 +322,200 @@ export default function AdminFaqPage() {
             <form onSubmit={handleSave}>
               <div className="panel-form-grid">
                 <div className="panel-form-field full">
-                  <label htmlFor="faq-question">Question *</label>
+                  <label htmlFor="faq-question">{t("Question *")}</label>
 
                   <input
-                    id="faq-question"
-                    className="panel-input"
-                    value={form.question}
-                    maxLength={250}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        question: event.target.value,
-                      }))
-                    }
-                    placeholder="Enter frequently asked question"
-                    required
-                    disabled={saving}
-                  />
+                  id="faq-question"
+                  className="panel-input"
+                  value={form.question}
+                  maxLength={250}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    question: event.target.value
+                  }))
+                  }
+                  placeholder={t("Enter frequently asked question")}
+                  required
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="faq-question-hi">Question (Hindi)</label>
+                  <label htmlFor="faq-question-hi">{t("Question (Hindi)")}</label>
                   <input
-                    id="faq-question-hi"
-                    className="panel-input"
-                    value={form.questionHi}
-                    maxLength={350}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        questionHi: event.target.value,
-                      }))
-                    }
-                    placeholder="हिंदी में प्रश्न दर्ज करें (वैकल्पिक)"
-                    disabled={saving}
-                  />
+                  id="faq-question-hi"
+                  className="panel-input"
+                  value={form.questionHi}
+                  maxLength={350}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    questionHi: event.target.value
+                  }))
+                  }
+                  placeholder="हिंदी में प्रश्न दर्ज करें (वैकल्पिक)"
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="faq-category">Category</label>
+                  <label htmlFor="faq-category">{t("Category")}</label>
 
                   <input
-                    id="faq-category"
-                    className="panel-input"
-                    value={form.category}
-                    maxLength={100}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        category: event.target.value,
-                      }))
-                    }
-                    placeholder="General"
-                    disabled={saving}
-                  />
+                  id="faq-category"
+                  className="panel-input"
+                  value={form.category}
+                  maxLength={100}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    category: event.target.value
+                  }))
+                  }
+                  placeholder={t("General")}
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label htmlFor="faq-order">Display Order</label>
+                  <label htmlFor="faq-order">{t("Display Order")}</label>
 
                   <input
-                    id="faq-order"
-                    type="number"
-                    min="0"
-                    className="panel-input"
-                    value={form.sortOrder}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        sortOrder: Number(event.target.value),
-                      }))
-                    }
-                    disabled={saving}
-                  />
+                  id="faq-order"
+                  type="number"
+                  min="0"
+                  className="panel-input"
+                  value={form.sortOrder}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    sortOrder: Number(event.target.value)
+                  }))
+                  }
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="faq-answer">Answer *</label>
+                  <label htmlFor="faq-answer">{t("Answer *")}</label>
 
                   <textarea
-                    id="faq-answer"
-                    className="panel-textarea"
-                    rows={5}
-                    maxLength={5000}
-                    value={form.answer}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        answer: event.target.value,
-                      }))
-                    }
-                    placeholder="Write a clear and helpful answer..."
-                    required
-                    disabled={saving}
-                  />
+                  id="faq-answer"
+                  className="panel-textarea"
+                  rows={5}
+                  maxLength={5000}
+                  value={form.answer}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    answer: event.target.value
+                  }))
+                  }
+                  placeholder={t("Write a clear and helpful answer...")}
+                  required
+                  disabled={saving}
+                />
                   <small style={{ color: "#64748b" }}>
                     {form.answer.length}/5000 characters
                   </small>
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="faq-category-hi">Category (Hindi)</label>
+                  <label htmlFor="faq-category-hi">{t("Category (Hindi)")}</label>
                   <input
-                    id="faq-category-hi"
-                    className="panel-input"
-                    value={form.categoryHi}
-                    maxLength={120}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        categoryHi: event.target.value,
-                      }))
-                    }
-                    placeholder="जैसे: सामान्य, अपॉइंटमेंट"
-                    disabled={saving}
-                  />
+                  id="faq-category-hi"
+                  className="panel-input"
+                  value={form.categoryHi}
+                  maxLength={120}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    categoryHi: event.target.value
+                  }))
+                  }
+                  placeholder="जैसे: सामान्य, अपॉइंटमेंट"
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label htmlFor="faq-answer-hi">Answer (Hindi)</label>
+                  <label htmlFor="faq-answer-hi">{t("Answer (Hindi)")}</label>
                   <textarea
-                    id="faq-answer-hi"
-                    className="panel-textarea"
-                    rows={5}
-                    maxLength={6000}
-                    value={form.answerHi}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        answerHi: event.target.value,
-                      }))
-                    }
-                    placeholder="हिंदी में उत्तर लिखें (वैकल्पिक)..."
-                    disabled={saving}
-                  />
+                  id="faq-answer-hi"
+                  className="panel-textarea"
+                  rows={5}
+                  maxLength={6000}
+                  value={form.answerHi}
+                  onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    answerHi: event.target.value
+                  }))
+                  }
+                  placeholder="हिंदी में उत्तर लिखें (वैकल्पिक)..."
+                  disabled={saving}
+                />
                 </div>
 
                 <div className="panel-form-field full">
                   <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                    }}
-                  >
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8
+                  }}
+                >
                     <input
-                      type="checkbox"
-                      checked={form.isPublished}
-                      onChange={(event) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          isPublished: event.target.checked,
-                        }))
-                      }
-                      disabled={saving}
-                    />
-                    <span>Active / Published</span>
+                    type="checkbox"
+                    checked={form.isPublished}
+                    onChange={(event) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      isPublished: event.target.checked
+                    }))
+                    }
+                    disabled={saving}
+                  />
+                    <span>{t("Active / Published")}</span>
                   </label>
                 </div>
               </div>
 
               <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10,
-                  marginTop: 16,
-                  flexWrap: "wrap",
-                }}
-              >
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 10,
+                marginTop: 16,
+                flexWrap: "wrap"
+              }}
+            >
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary"
-                  onClick={closeModal}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary"
+                onClick={closeModal}
+                disabled={saving}
+              >{t("Cancel")}
+
+              </button>
 
                 <button
-                  type="submit"
-                  className="panel-btn panel-btn-primary"
-                  disabled={saving}
-                >
+                type="submit"
+                className="panel-btn panel-btn-primary"
+                disabled={saving}
+              >
                   {saving ? "Saving..." : editing ? "Update FAQ" : "Save FAQ"}
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      }
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete FAQ"
+        title={t("Delete FAQ")}
         message={`Delete "${deleteTarget?.question}"?`}
         confirmLabel="Delete"
         loading={deleting}
@@ -523,6 +524,6 @@ export default function AdminFaqPage() {
       />
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

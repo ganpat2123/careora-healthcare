@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import {
   FaArrowRight,
   FaMagnifyingGlass,
-  FaClock,
-} from "react-icons/fa6";
+  FaClock } from
+"react-icons/fa6";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
@@ -15,7 +15,7 @@ import { getLocalizedField } from "../utils/i18nField.js";
 import "./health-resources.css";
 
 const fallbackImage =
-  "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=80";
+"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=80";
 
 export default function HealthNotes() {
   const { i18n } = useTranslation();
@@ -35,9 +35,9 @@ export default function HealthNotes() {
         setError("");
 
         const result = await getHealthNotes();
-        const articles = Array.isArray(result)
-          ? result
-          : result?.data || [];
+        const articles = Array.isArray(result) ?
+        result :
+        result?.data || [];
 
         if (active) {
           setNotes(articles);
@@ -61,21 +61,21 @@ export default function HealthNotes() {
   }, []);
 
   const categories = [
-    "All",
-    ...new Set(notes.map((item) => item.category).filter(Boolean)),
-  ];
+  "All",
+  ...new Set(notes.map((item) => item.category).filter(Boolean))];
+
 
   const filteredNotes = useMemo(() => {
     return notes.filter((item) => {
       const keyword = search.toLowerCase();
 
       const matchesSearch =
-        `${item.title || ""} ${item.excerpt || ""} ${item.category || ""}`
-          .toLowerCase()
-          .includes(keyword);
+      `${item.title || ""} ${item.excerpt || ""} ${item.category || ""}`.
+      toLowerCase().
+      includes(keyword);
 
       const matchesCategory =
-        category === "All" || item.category === category;
+      category === "All" || item.category === category;
 
       return matchesSearch && matchesCategory;
     });
@@ -88,25 +88,25 @@ export default function HealthNotes() {
       <main className="health-resource-page">
         <section className="hr-hero hr-notes-hero">
           <div className="hr-container">
-            <span className="hr-eyebrow">
-              BUNDELKHAND HOSPITAL / HEART HEALTH & WELLNESS
+            <span className="hr-eyebrow">{t("BUNDELKHAND HOSPITAL / HEART HEALTH & WELLNESS")}
+
             </span>
 
-            <h1>
-              Understand your heart. <span>Care for your health.</span>
+            <h1>{t("Understand your heart.")}
+              <span>{t("Care for your health.")}</span>
             </h1>
 
-            <p>
-              Clear, general health education about heart health,
-              prevention and everyday wellbeing. Discuss personal
-              symptoms and treatment decisions with your clinician.
+            <p>{t("Clear, general health education about heart health, prevention and everyday wellbeing. Discuss personal symptoms and treatment decisions with your clinician.")}
+
+
+
             </p>
 
             <div className="hr-search">
               <FaMagnifyingGlass />
               <input
                 type="search"
-                placeholder="Search health articles..."
+                placeholder={t("Search health articles...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -118,12 +118,12 @@ export default function HealthNotes() {
           <div className="hr-container">
             <div className="hr-section-heading">
               <div>
-                <span className="hr-eyebrow">
-                  HEART HEALTH & WELLNESS LIBRARY
+                <span className="hr-eyebrow">{t("HEART HEALTH & WELLNESS LIBRARY")}
+
                 </span>
-                <h2>Explore health notes</h2>
-                <p>
-                  Practical heart-health information and everyday wellness guidance.
+                <h2>{t("Explore health notes")}</h2>
+                <p>{t("Practical heart-health information and everyday wellness guidance.")}
+
                 </p>
               </div>
 
@@ -132,47 +132,47 @@ export default function HealthNotes() {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
-                {categories.map((item) => (
-                  <option key={item} value={item}>
+                {categories.map((item) =>
+                <option key={item} value={item}>
                     {item}
                   </option>
-                ))}
+                )}
               </select>
             </div>
 
-            {loading ? (
-              <div className="hr-state">
-                Loading health articles...
-              </div>
-            ) : error ? (
-              <div className="hr-state hr-error">{error}</div>
-            ) : filteredNotes.length === 0 ? (
-              <div className="hr-state">
-                No health articles found.
-              </div>
-            ) : (
-              <div className="hr-card-grid">
-                {filteredNotes.map((note, index) => (
-                  <article
-                    className="hr-article-card"
-                    key={note.slug || index}
-                  >
+            {loading ?
+            <div className="hr-state">{t("Loading health articles...")}
+
+            </div> :
+            error ?
+            <div className="hr-state hr-error">{error}</div> :
+            filteredNotes.length === 0 ?
+            <div className="hr-state">{t("No health articles found.")}
+
+            </div> :
+
+            <div className="hr-card-grid">
+                {filteredNotes.map((note, index) =>
+              <article
+                className="hr-article-card"
+                key={note.slug || index}
+              >
                     <Link
-                      to={`/health-notes/${note.slug}`}
-                      onClick={(e) => {
-                        if (!note.slug) e.preventDefault();
-                      }}
-                    >
+                  to={`/health-notes/${note.slug}`}
+                  onClick={(e) => {
+                    if (!note.slug) e.preventDefault();
+                  }}
+                >
                       <div className="hr-card-image">
                         <img
-                          src={note.image || fallbackImage}
-                          alt={note.title || "Health article"}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = fallbackImage;
-                          }}
-                        />
+                      src={note.image || fallbackImage}
+                      alt={note.title || "Health article"}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = fallbackImage;
+                      }}
+                    />
                       </div>
                     </Link>
 
@@ -202,14 +202,14 @@ export default function HealthNotes() {
                       </div>
                     </div>
                   </article>
-                ))}
+              )}
               </div>
-            )}
+            }
           </div>
         </section>
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }

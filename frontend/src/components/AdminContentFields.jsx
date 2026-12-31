@@ -1,36 +1,36 @@
-const excludedFieldNames = new Set([
-  "_id",
-  "id",
-  "doctorid",
-  "key",
-  "pagekey",
-  "image",
-  "imageurl",
-  "src",
-  "url",
-  "href",
-  "link",
-  "linkurl",
-  "linkhref",
-  "icon",
-  "classname",
-  "depth",
-  "delay",
-  "sortorder",
-  "ispublished",
-  "active",
-  "available",
-  "availableslots",
-  "createdat",
-  "updatedat",
-  "__v",
-]);
+import { useTranslation } from "react-i18next";const excludedFieldNames = new Set([
+"_id",
+"id",
+"doctorid",
+"key",
+"pagekey",
+"image",
+"imageurl",
+"src",
+"url",
+"href",
+"link",
+"linkurl",
+"linkhref",
+"icon",
+"classname",
+"depth",
+"delay",
+"sortorder",
+"ispublished",
+"active",
+"available",
+"availableslots",
+"createdat",
+"updatedat",
+"__v"]
+);
 
 const labelFor = (key) =>
-  String(key)
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .replace(/^./, (letter) => letter.toUpperCase());
+String(key).
+replace(/([a-z0-9])([A-Z])/g, "$1 $2").
+replace(/[_-]+/g, " ").
+replace(/^./, (letter) => letter.toUpperCase());
 
 const isExcluded = (key) => {
   const normalizedKey = String(key).toLowerCase();
@@ -39,20 +39,20 @@ const isExcluded = (key) => {
     normalizedKey.endsWith("link") ||
     normalizedKey.endsWith("url") ||
     normalizedKey.endsWith("href") ||
-    (normalizedKey.endsWith("image") && !normalizedKey.endsWith("imagealt"))
-  );
+    normalizedKey.endsWith("image") && !normalizedKey.endsWith("imagealt"));
+
 };
 
 export default function AdminContentFields({
   title = "Additional Public Content",
   value,
   onChange,
-  excludedPaths = [],
-}) {
+  excludedPaths = []
+}) {const { t } = useTranslation();
   const excludedPathSet = new Set(excludedPaths);
   const pathIsExcluded = (path) => {
     const normalizedPath = path.map((segment) =>
-      typeof segment === "number" ? "*" : segment,
+    typeof segment === "number" ? "*" : segment
     ).join(".");
     return excludedPathSet.has(normalizedPath);
   };
@@ -70,9 +70,9 @@ export default function AdminContentFields({
         }
 
         const previousChild = currentPrevious?.[segment];
-        const nextChild = Array.isArray(previousChild)
-          ? [...previousChild]
-          : { ...(previousChild || {}) };
+        const nextChild = Array.isArray(previousChild) ?
+        [...previousChild] :
+        { ...(previousChild || {}) };
         currentNext[segment] = nextChild;
         currentNext = nextChild;
         currentPrevious = previousChild;
@@ -90,38 +90,38 @@ export default function AdminContentFields({
       if (fieldValue.every((item) => typeof item === "string")) {
         return (
           <div className="panel-form-field full" key={pathString}>
-            <label>{labelFor(key)} (one item per line)</label>
+            <label>{labelFor(key)}{t("(one item per line)")}</label>
             <textarea
               className="panel-textarea"
               rows={Math.max(3, Math.min(8, fieldValue.length + 1))}
               value={fieldValue.join("\n")}
               onChange={(event) =>
-                setValueAtPath(path, event.target.value.split("\n"))
+              setValueAtPath(path, event.target.value.split("\n"))
               }
             />
-          </div>
-        );
+          </div>);
+
       }
 
       return (
         <fieldset className="panel-form-field full" key={pathString}>
           <legend>{labelFor(key)}</legend>
-          {fieldValue.map((item, index) => (
-            <div className="panel-card" key={`${pathString}.${index}`}>
+          {fieldValue.map((item, index) =>
+          <div className="panel-card" key={`${pathString}.${index}`}>
               <strong>{labelFor(key)} {index + 1}</strong>
               <div className="panel-form-grid">
-                {item && typeof item === "object"
-                  ? Object.entries(item).map(([childKey, childValue]) =>
-                      isExcluded(childKey)
-                        ? null
-                        : renderValue(childValue, [...path, index, childKey], childKey),
-                    )
-                  : renderValue(item, [...path, index], `${key} ${index + 1}`)}
+                {item && typeof item === "object" ?
+              Object.entries(item).map(([childKey, childValue]) =>
+              isExcluded(childKey) ?
+              null :
+              renderValue(childValue, [...path, index, childKey], childKey)
+              ) :
+              renderValue(item, [...path, index], `${key} ${index + 1}`)}
               </div>
             </div>
-          ))}
-        </fieldset>
-      );
+          )}
+        </fieldset>);
+
     }
 
     if (fieldValue && typeof fieldValue === "object") {
@@ -130,31 +130,31 @@ export default function AdminContentFields({
           <legend>{labelFor(key)}</legend>
           <div className="panel-form-grid">
             {Object.entries(fieldValue).map(([childKey, childValue]) =>
-              isExcluded(childKey)
-                ? null
-                : renderValue(childValue, [...path, childKey], childKey),
+            isExcluded(childKey) ?
+            null :
+            renderValue(childValue, [...path, childKey], childKey)
             )}
           </div>
-        </fieldset>
-      );
+        </fieldset>);
+
     }
 
     if (typeof fieldValue === "string") {
       const multiline =
-        fieldValue.length > 120 ||
-        /description|content|answer|quote|bio|excerpt|story|note/i.test(key);
+      fieldValue.length > 120 ||
+      /description|content|answer|quote|bio|excerpt|story|note/i.test(key);
       const Field = multiline ? "textarea" : "input";
       return (
         <div className={`panel-form-field${multiline ? " full" : ""}`} key={pathString}>
           <label>{labelFor(key)}</label>
           <Field
             className={multiline ? "panel-textarea" : "panel-input"}
-            {...(multiline ? { rows: 3 } : { type: "text" })}
+            {...multiline ? { rows: 3 } : { type: "text" }}
             value={fieldValue}
             onChange={(event) => setValueAtPath(path, event.target.value)}
           />
-        </div>
-      );
+        </div>);
+
     }
 
     if (typeof fieldValue === "number") {
@@ -166,11 +166,11 @@ export default function AdminContentFields({
             type="number"
             value={fieldValue}
             onChange={(event) =>
-              setValueAtPath(path, event.target.value === "" ? 0 : Number(event.target.value))
+            setValueAtPath(path, event.target.value === "" ? 0 : Number(event.target.value))
             }
           />
-        </div>
-      );
+        </div>);
+
     }
 
     if (typeof fieldValue === "boolean") {
@@ -184,8 +184,8 @@ export default function AdminContentFields({
             />{" "}
             {labelFor(key)}
           </label>
-        </div>
-      );
+        </div>);
+
     }
 
     return null;
@@ -198,9 +198,9 @@ export default function AdminContentFields({
       <h2 className="panel-card-title">{title}</h2>
       <div className="panel-form-grid">
         {Object.entries(value).map(([key, fieldValue]) =>
-          isExcluded(key) ? null : renderValue(fieldValue, [key], key),
+        isExcluded(key) ? null : renderValue(fieldValue, [key], key)
         )}
       </div>
-    </div>
-  );
+    </div>);
+
 }

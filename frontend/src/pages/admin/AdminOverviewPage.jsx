@@ -1,24 +1,25 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AdminLayout from "./AdminLayout.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
 import {
   getAdminOverview,
-  getAdminEnquiries,
-} from "../../services/adminService.js";
+  getAdminEnquiries } from
+"../../services/adminService.js";
 
 const statLabels = [
-  { key: "totalDoctors", label: "Total Doctors" },
-  { key: "totalPatients", label: "Total Patients" },
-  { key: "totalEnquiries", label: "Total Enquiries" },
-  { key: "totalAppointments", label: "Total Appointments" },
-  { key: "newEnquiries", label: "New Enquiries" },
-  { key: "assignedEnquiries", label: "Assigned Enquiries" },
-  { key: "confirmedAppointments", label: "Confirmed Appointments" },
-  { key: "completedAppointments", label: "Completed Appointments" },
-  { key: "cancelledAppointments", label: "Cancelled Appointments" },
-];
+{ key: "totalDoctors", label: "Total Doctors" },
+{ key: "totalPatients", label: "Total Patients" },
+{ key: "totalEnquiries", label: "Total Enquiries" },
+{ key: "totalAppointments", label: "Total Appointments" },
+{ key: "newEnquiries", label: "New Enquiries" },
+{ key: "assignedEnquiries", label: "Assigned Enquiries" },
+{ key: "confirmedAppointments", label: "Confirmed Appointments" },
+{ key: "completedAppointments", label: "Completed Appointments" },
+{ key: "cancelledAppointments", label: "Cancelled Appointments" }];
+
 
 const getRecordType = (item) => {
   if (item.recordType) return item.recordType;
@@ -26,7 +27,7 @@ const getRecordType = (item) => {
   return "appointment";
 };
 
-export default function AdminOverviewPage() {
+export default function AdminOverviewPage() {const { t } = useTranslation();
   const [stats, setStats] = useState(null);
   const [recentEnquiries, setRecentEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,9 +42,9 @@ export default function AdminOverviewPage() {
         setError("");
 
         const [overviewData, enquiriesRes] = await Promise.all([
-          getAdminOverview(),
-          getAdminEnquiries({ page: 1, limit: 5 }),
-        ]);
+        getAdminOverview(),
+        getAdminEnquiries({ page: 1, limit: 5 })]
+        );
 
         if (!active) return;
 
@@ -55,7 +56,7 @@ export default function AdminOverviewPage() {
         if (active) {
           setError(
             err.response?.data?.message ||
-              "Failed to load dashboard data."
+            "Failed to load dashboard data."
           );
         }
       } finally {
@@ -71,66 +72,66 @@ export default function AdminOverviewPage() {
   }, []);
 
   return (
-    <AdminLayout title="Admin Dashboard">
-      {loading ? (
-        <div className="panel-loading">
-          Loading dashboard statistics...
-        </div>
-      ) : error ? (
-        <div className="panel-error" role="alert">
+    <AdminLayout title={t("Admin Dashboard")}>
+      {loading ?
+      <div className="panel-loading">{t("Loading dashboard statistics...")}
+
+      </div> :
+      error ?
+      <div className="panel-error" role="alert">
           {error}
-        </div>
-      ) : (
-        <>
+        </div> :
+
+      <>
           <div className="panel-stats-grid">
-            {statLabels.map((item) => (
-              <div className="panel-stat-card" key={item.key}>
+            {statLabels.map((item) =>
+          <div className="panel-stat-card" key={item.key}>
                 <span className="panel-stat-label">{item.label}</span>
                 <span className="panel-stat-value">
                   {Number(stats?.[item.key] ?? 0).toLocaleString()}
                 </span>
               </div>
-            ))}
+          )}
           </div>
 
           <div className="panel-card">
             <div className="panel-card-header">
-              <h2 className="panel-card-title">
-                Recent Enquiries & Appointments
-              </h2>
+              <h2 className="panel-card-title">{t("Recent Enquiries & Appointments")}
+
+            </h2>
 
               <Link
-                to="/admin/enquiries"
-                className="panel-btn panel-btn-secondary panel-btn-sm"
-              >
-                View All
-              </Link>
+              to="/admin/enquiries"
+              className="panel-btn panel-btn-secondary panel-btn-sm"
+            >{t("View All")}
+
+            </Link>
             </div>
 
-            {recentEnquiries.length === 0 ? (
-              <div className="panel-empty">
-                No enquiries or appointments have been submitted yet.
-              </div>
-            ) : (
-              <div className="panel-table-wrap">
+            {recentEnquiries.length === 0 ?
+          <div className="panel-empty">{t("No enquiries or appointments have been submitted yet.")}
+
+          </div> :
+
+          <div className="panel-table-wrap">
                 <table className="panel-table">
                   <thead>
                     <tr>
-                      <th>Patient</th>
-                      <th>Contact</th>
-                      <th>Doctor / Speciality</th>
-                      <th>Date & Time</th>
-                      <th>Status</th>
-                      <th>Action</th>
+                      <th>{t("Patient")}</th>
+                      <th>{t("Contact")}</th>
+                      <th>{t("Doctor / Speciality")}</th>
+                      <th>{t("Date & Time")}</th>
+                      <th>{t("Status")}</th>
+                      <th>{t("Action")}</th>
                     </tr>
                   </thead>
 
                   <tbody>
                     {recentEnquiries.map((item, index) => {
-                      const recordType = getRecordType(item);
+                  const recordType = getRecordType(item);
 
-                      return (
-                        <tr key={`${recordType}-${item._id || index}`}>
+                  return (
+                    <tr key={`${recordType}-${item._id || index}`}>
                           <td>
                             <strong>{item.patientName || item.name || "—"}</strong>
                           </td>
@@ -145,8 +146,8 @@ export default function AdminOverviewPage() {
                           <td>
                             <div>
                               {item.assignedDoctorName ||
-                                item.doctorName ||
-                                "Unassigned"}
+                          item.doctorName ||
+                          "Unassigned"}
                             </div>
                             <small style={{ color: "#64748b" }}>
                               {item.speciality || item.specialty || "—"}
@@ -154,11 +155,11 @@ export default function AdminOverviewPage() {
                           </td>
 
                           <td>
-                            {item.appointmentDate
-                              ? `${item.appointmentDate} ${
-                                  item.appointmentTime || ""
-                                }`
-                              : "—"}
+                            {item.appointmentDate ?
+                        `${item.appointmentDate} ${
+                        item.appointmentTime || ""}` :
+
+                        "—"}
                           </td>
 
                           <td>
@@ -167,22 +168,22 @@ export default function AdminOverviewPage() {
 
                           <td>
                             <Link
-                              to={`/admin/enquiries/${item._id}?type=${recordType}`}
-                              className="panel-btn panel-btn-secondary panel-btn-sm"
-                            >
-                              Details
-                            </Link>
+                          to={`/admin/enquiries/${item._id}?type=${recordType}`}
+                          className="panel-btn panel-btn-secondary panel-btn-sm"
+                        >{t("Details")}
+
+                        </Link>
                           </td>
-                        </tr>
-                      );
-                    })}
+                        </tr>);
+
+                })}
                   </tbody>
                 </table>
               </div>
-            )}
+          }
           </div>
         </>
-      )}
-    </AdminLayout>
-  );
+      }
+    </AdminLayout>);
+
 }

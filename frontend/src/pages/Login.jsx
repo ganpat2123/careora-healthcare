@@ -9,8 +9,8 @@ import {
   FaEyeSlash,
   FaArrowRight,
   FaHeartPulse,
-  FaShieldHeart,
-} from "react-icons/fa6";
+  FaShieldHeart } from
+"react-icons/fa6";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import "./login.css";
@@ -22,7 +22,7 @@ export default function Login() {
 
   const [formData, setFormData] = useState({
     email: "",
-    password: "",
+    password: ""
   });
 
   const [rememberMe, setRememberMe] = useState(false);
@@ -51,7 +51,7 @@ export default function Login() {
       const loggedInUser = await login(
         {
           email: formData.email.trim(),
-          password: formData.password,
+          password: formData.password
         },
         rememberMe
       );
@@ -68,8 +68,8 @@ export default function Login() {
     } catch (err) {
       setError(
         err?.response?.data?.message ||
-          err?.message ||
-          "Unable to sign in. Please check your details and try again."
+        err?.message ||
+        "Unable to sign in. Please check your details and try again."
       );
     } finally {
       setLoading(false);
@@ -85,19 +85,19 @@ export default function Login() {
         <section className="login-visual">
           <div className="login-visual-content">
             <span className="login-mini-label">
-              <FaHeartPulse />
-              BUNDELKHAND HOSPITAL
+              <FaHeartPulse />{t("BUNDELKHAND HOSPITAL")}
+
             </span>
 
-            <h1>
-              Your health journey
-              <br />
-              starts <span>here.</span>
+            <h1>{t("Your health journey")}
+
+              <br />{t("starts")}
+              <span>{t("here.")}</span>
             </h1>
 
-            <p>
-              Connect with trusted doctors, manage appointments, and keep
-              your healthcare journey in one secure place.
+            <p>{t("Connect with trusted doctors, manage appointments, and keep your healthcare journey in one secure place.")}
+
+
             </p>
 
             <div className="login-trust-points">
@@ -106,8 +106,8 @@ export default function Login() {
                   <FaShieldHeart />
                 </span>
                 <div>
-                  <strong>Secure access</strong>
-                  <small>Your information stays protected.</small>
+                  <strong>{t("Secure access")}</strong>
+                  <small>{t("Your information stays protected.")}</small>
                 </div>
               </div>
 
@@ -116,24 +116,24 @@ export default function Login() {
                   <FaHeartPulse />
                 </span>
                 <div>
-                  <strong>Care that connects</strong>
-                  <small>Your healthcare, all in one place.</small>
+                  <strong>{t("Care that connects")}</strong>
+                  <small>{t("Your healthcare, all in one place.")}</small>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="login-visual-bottom">
-            <span>BUNDELKHAND HOSPITAL</span>
-            <span>YOUR CARE, CONNECTED.</span>
+            <span>{t("BUNDELKHAND HOSPITAL")}</span>
+            <span>{t("YOUR CARE, CONNECTED.")}</span>
           </div>
         </section>
 
         <section className="login-form-section">
           <div className="login-form-wrapper">
             <div className="login-mobile-brand">
-              <FaHeartPulse />
-              BUNDELKHAND HOSPITAL
+              <FaHeartPulse />{t("BUNDELKHAND HOSPITAL")}
+
             </div>
 
             <span className="login-eyebrow">{t("WELCOME BACK")}</span>
@@ -142,15 +142,15 @@ export default function Login() {
               {t("Welcome back! Please login to continue.")}
             </p>
 
-            {error && (
-              <div className="login-error-message" role="alert">
+            {error &&
+            <div className="login-error-message" role="alert">
                 {error}
               </div>
-            )}
+            }
 
             <form onSubmit={handleSubmit}>
               <div className="login-field">
-                <label htmlFor="login-email">Email address</label>
+                <label htmlFor="login-email">{t("Email address")}</label>
 
                 <div className="login-input-wrap">
                   <FaEnvelope />
@@ -169,8 +169,8 @@ export default function Login() {
 
               <div className="login-field">
                 <div className="login-label-row">
-                  <label htmlFor="login-password">Password</label>
-                  <Link to="/forgot-password">Forgot password?</Link>
+                  <label htmlFor="login-password">{t("Password")}</label>
+                  <Link to="/forgot-password">{t("Forgot password?")}</Link>
                 </div>
 
                 <div className="login-input-wrap">
@@ -179,7 +179,7 @@ export default function Login() {
                     id="login-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    placeholder="Enter your password"
+                    placeholder={t("Enter your password")}
                     value={formData.password}
                     onChange={handleChange}
                     autoComplete="current-password"
@@ -191,7 +191,7 @@ export default function Login() {
                     className="login-password-toggle"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                    showPassword ? "Hide password" : "Show password"
                     }
                   >
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -205,7 +205,7 @@ export default function Login() {
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />
-                <span>Remember me</span>
+                <span>{t("Remember me")}</span>
               </label>
 
               <button
@@ -218,18 +218,18 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="login-register-link">
-              Don't have an account?
-              <Link to="/register"> Create an account</Link>
+            <div className="login-register-link">{t("Don't have an account?")}
+
+              <Link to="/register">{t("Create an account")}</Link>
             </div>
 
-            <div className="login-form-footer">
-              By continuing, you agree to Bundelkhand Hospital's terms and privacy
-              policy.
+            <div className="login-form-footer">{t("By continuing, you agree to Bundelkhand Hospital's terms and privacy policy.")}
+
+
             </div>
           </div>
         </section>
       </div>
-    </main>
-  );
+    </main>);
+
 }

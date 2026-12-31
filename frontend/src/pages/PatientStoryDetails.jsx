@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { FaArrowLeft, FaQuoteLeft } from "react-icons/fa6";
 import DOMPurify from "dompurify";
 
@@ -10,6 +11,7 @@ import { getPatientStory } from "../services/healthResourceService.js";
 import "./health-resources.css";
 
 export default function PatientStoryDetails() {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
 
   const [story, setStory] = useState(null);
@@ -56,15 +58,15 @@ export default function PatientStoryDetails() {
     };
   }, [id]);
 
-  const storyContent = story
-    ? story.story ||
-    story.content ||
-    story.description ||
-    (story.quote ? `<p>${story.quote}</p>` : "")
-    : "";
+  const storyContent = story ?
+  story.story ||
+  story.content ||
+  story.description || (
+  story.quote ? `<p>${story.quote}</p>` : "") :
+  "";
 
   const safeStoryContent = DOMPurify.sanitize(storyContent, {
-    USE_PROFILES: { html: true },
+    USE_PROFILES: { html: true }
   });
 
   return (
@@ -72,55 +74,55 @@ export default function PatientStoryDetails() {
       <SiteHeader />
 
       <main className="health-resource-page">
-        {loading ? (
-          <div className="hr-state">
-            Loading patient story...
-          </div>
-        ) : error || !story ? (
-          <div className="hr-state hr-error">
+        {loading ?
+        <div className="hr-state">{t("Loading patient story...")}
+
+        </div> :
+        error || !story ?
+        <div className="hr-state hr-error">
             {error || "Patient story not found."}
 
             <div>
               <Link
-                to="/patient-stories"
-                className="hr-outline-link"
-              >
-                <FaArrowLeft /> Back to Patient Stories
-              </Link>
+              to="/patient-stories"
+              className="hr-outline-link"
+            >
+                <FaArrowLeft />{t("Back to Patient Stories")}
+            </Link>
             </div>
-          </div>
-        ) : (
-          <article className="hr-detail">
+          </div> :
+
+        <article className="hr-detail">
             <div className="hr-container hr-detail-container">
               <Link
-                to="/patient-stories"
-                className="hr-back-link"
-              >
-                <FaArrowLeft />
-                Back to Patient Stories
-              </Link>
+              to="/patient-stories"
+              className="hr-back-link"
+            >
+                <FaArrowLeft />{t("Back to Patient Stories")}
 
-              <span className="hr-eyebrow">
-                A PATIENT JOURNEY
-              </span>
+            </Link>
+
+              <span className="hr-eyebrow">{t("A PATIENT JOURNEY")}
+
+            </span>
 
               <h1>
                 {story.title ||
-                  `${story.name || "Patient"}'s story`}
+              `${story.name || "Patient"}'s story`}
               </h1>
 
               <p className="hr-detail-intro">
                 {story.excerpt || story.quote}
               </p>
 
-              {story.image && (
-                <img
-                  className="hr-detail-image"
-                  src={story.image}
-                  alt={story.title || "Patient story"}
-                  loading="lazy"
-                />
-              )}
+              {story.image &&
+            <img
+              className="hr-detail-image"
+              src={story.image}
+              alt={story.title || "Patient story"}
+              loading="lazy"
+            />
+            }
 
               <div className="hr-story-author">
                 <FaQuoteLeft />
@@ -137,25 +139,25 @@ export default function PatientStoryDetails() {
               </div>
 
               <div
-                className="hr-rich-content"
-                dangerouslySetInnerHTML={{
-                  __html: safeStoryContent,
-                }}
-              />
+              className="hr-rich-content"
+              dangerouslySetInnerHTML={{
+                __html: safeStoryContent
+              }}
+            />
 
               <Link
-                to="/patient-stories"
-                className="hr-outline-link"
-              >
-                <FaArrowLeft />
-                Explore more patient stories
-              </Link>
+              to="/patient-stories"
+              className="hr-outline-link"
+            >
+                <FaArrowLeft />{t("Explore more patient stories")}
+
+            </Link>
             </div>
           </article>
-        )}
+        }
       </main>
 
       <SiteFooter />
-    </>
-  );
+    </>);
+
 }

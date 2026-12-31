@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaPlus, FaPenToSquare, FaTrash } from "react-icons/fa6";
 import AdminLayout from "./AdminLayout.jsx";
 import ImageUploadField from "../../components/ImageUploadField.jsx";
@@ -9,8 +10,8 @@ import {
   getAdminPatientStories,
   createPatientStory,
   updatePatientStory,
-  deletePatientStory,
-} from "../../services/adminService.js";
+  deletePatientStory } from
+"../../services/adminService.js";
 import { resolveBannerImageUrl } from "../../services/heroBannerService.js";
 
 const emptyStory = {
@@ -24,17 +25,17 @@ const emptyStory = {
   story: "",
   image: "",
   sortOrder: 0,
-  isPublished: true,
+  isPublished: true
 };
 
 const createSlug = (value) =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+value.
+toLowerCase().
+trim().
+replace(/[^a-z0-9]+/g, "-").
+replace(/^-|-$/g, "");
 
-export default function AdminPatientStoriesPage() {
+export default function AdminPatientStoriesPage() {const { t } = useTranslation();
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -58,7 +59,7 @@ export default function AdminPatientStoriesPage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load patient stories."
+        "Unable to load patient stories."
       );
     } finally {
       setLoading(false);
@@ -72,7 +73,7 @@ export default function AdminPatientStoriesPage() {
   const updateForm = (field, value) => {
     setForm((previous) => ({
       ...previous,
-      [field]: value,
+      [field]: value
     }));
   };
 
@@ -80,7 +81,7 @@ export default function AdminPatientStoriesPage() {
     setEditing(null);
     setForm({
       ...emptyStory,
-      sortOrder: stories.length + 1,
+      sortOrder: stories.length + 1
     });
     setModalOpen(true);
   };
@@ -99,7 +100,7 @@ export default function AdminPatientStoriesPage() {
       story: item.story || "",
       image: item.image || "",
       sortOrder: Number(item.sortOrder ?? 0),
-      isPublished: Boolean(item.isPublished),
+      isPublished: Boolean(item.isPublished)
     });
 
     setModalOpen(true);
@@ -123,7 +124,7 @@ export default function AdminPatientStoriesPage() {
     if (!title || !name || !excerpt || !story) {
       setToast({
         type: "error",
-        message: "Please fill in all required fields.",
+        message: "Please fill in all required fields."
       });
       return;
     }
@@ -139,7 +140,7 @@ export default function AdminPatientStoriesPage() {
       story,
       image: form.image.trim(),
       sortOrder: Number(form.sortOrder) || 0,
-      isPublished: Boolean(form.isPublished),
+      isPublished: Boolean(form.isPublished)
     };
 
     try {
@@ -149,13 +150,13 @@ export default function AdminPatientStoriesPage() {
         await updatePatientStory(editing._id, payload);
         setToast({
           type: "success",
-          message: "Patient story updated successfully.",
+          message: "Patient story updated successfully."
         });
       } else {
         await createPatientStory(payload);
         setToast({
           type: "success",
-          message: "Patient story created successfully.",
+          message: "Patient story created successfully."
         });
       }
 
@@ -167,7 +168,7 @@ export default function AdminPatientStoriesPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to save patient story.",
+        err.response?.data?.message || "Failed to save patient story."
       });
     } finally {
       setSaving(false);
@@ -181,27 +182,27 @@ export default function AdminPatientStoriesPage() {
       setTogglingId(item._id);
 
       await updatePatientStory(item._id, {
-        isPublished: !item.isPublished,
+        isPublished: !item.isPublished
       });
 
       setStories((previous) =>
-        previous.map((story) =>
-          story._id === item._id
-            ? { ...story, isPublished: !item.isPublished }
-            : story
-        )
+      previous.map((story) =>
+      story._id === item._id ?
+      { ...story, isPublished: !item.isPublished } :
+      story
+      )
       );
 
       setToast({
         type: "success",
-        message: `Story ${!item.isPublished ? "published" : "hidden"}.`,
+        message: `Story ${!item.isPublished ? "published" : "hidden"}.`
       });
     } catch (err) {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message ||
-          "Failed to update story visibility.",
+        err.response?.data?.message ||
+        "Failed to update story visibility."
       });
     } finally {
       setTogglingId(null);
@@ -217,12 +218,12 @@ export default function AdminPatientStoriesPage() {
       await deletePatientStory(deleteTarget._id);
 
       setStories((previous) =>
-        previous.filter((item) => item._id !== deleteTarget._id)
+      previous.filter((item) => item._id !== deleteTarget._id)
       );
 
       setToast({
         type: "success",
-        message: "Patient story deleted successfully.",
+        message: "Patient story deleted successfully."
       });
 
       setDeleteTarget(null);
@@ -230,7 +231,7 @@ export default function AdminPatientStoriesPage() {
       setToast({
         type: "error",
         message:
-          err.response?.data?.message || "Failed to delete story.",
+        err.response?.data?.message || "Failed to delete story."
       });
     } finally {
       setDeleting(false);
@@ -238,11 +239,11 @@ export default function AdminPatientStoriesPage() {
   };
 
   return (
-    <AdminLayout title="Patient Stories">
+    <AdminLayout title={t("Patient Stories")}>
       <div className="panel-card">
         <div className="panel-card-header">
-          <h2 className="panel-card-title">
-            Stories ({stories.length})
+          <h2 className="panel-card-title">{t("Stories (")}
+            {stories.length})
           </h2>
 
           <button
@@ -251,72 +252,72 @@ export default function AdminPatientStoriesPage() {
             onClick={openCreate}
             disabled={saving}
           >
-            <FaPlus /> Add Story
+            <FaPlus />{t("Add Story")}
           </button>
         </div>
 
-        {loading ? (
-          <div className="panel-loading">
-            Loading patient stories...
-          </div>
-        ) : error ? (
-          <div className="panel-error" role="alert">
+        {loading ?
+        <div className="panel-loading">{t("Loading patient stories...")}
+
+        </div> :
+        error ?
+        <div className="panel-error" role="alert">
             {error}
             <button
-              type="button"
-              className="panel-btn panel-btn-secondary panel-btn-sm"
-              style={{ marginLeft: "10px" }}
-              onClick={loadStories}
-            >
-              Retry
-            </button>
-          </div>
-        ) : stories.length === 0 ? (
-          <div className="panel-empty">
-            No patient stories found. Add your first story.
-          </div>
-        ) : (
-          <div className="panel-table-wrap">
+            type="button"
+            className="panel-btn panel-btn-secondary panel-btn-sm"
+            style={{ marginLeft: "10px" }}
+            onClick={loadStories}
+          >{t("Retry")}
+
+          </button>
+          </div> :
+        stories.length === 0 ?
+        <div className="panel-empty">{t("No patient stories found. Add your first story.")}
+
+        </div> :
+
+        <div className="panel-table-wrap">
             <table className="panel-table">
               <thead>
                 <tr>
-                  <th>Image</th>
-                  <th>Title & Patient</th>
-                  <th>Order</th>
-                  <th>Visibility</th>
-                  <th>Actions</th>
+                  <th>{t("Image")}</th>
+                  <th>{t("Title & Patient")}</th>
+                  <th>{t("Order")}</th>
+                  <th>{t("Visibility")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {stories.map((item) => (
-                  <tr key={item._id}>
+                {stories.map((item) =>
+              <tr key={item._id}>
                     <td>
-                      {item.image ? (
-                        <img
-                          src={resolveBannerImageUrl(item.image)}
-                          alt={item.title || "Patient story"}
-                          loading="lazy"
-                          style={{
-                            width: "72px",
-                            height: "46px",
-                            objectFit: "cover",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      ) : (
-                        "—"
-                      )}
+                      {item.image ?
+                  <img
+                    src={resolveBannerImageUrl(item.image)}
+                    alt={item.title || "Patient story"}
+                    loading="lazy"
+                    style={{
+                      width: "72px",
+                      height: "46px",
+                      objectFit: "cover",
+                      borderRadius: "6px"
+                    }}
+                  /> :
+
+                  "—"
+                  }
                     </td>
 
                     <td>
                       <strong>{item.title}</strong>
                       <div
-                        style={{
-                          color: "#64748b",
-                          fontSize: "0.82rem",
-                        }}
-                      >
+                    style={{
+                      color: "#64748b",
+                      fontSize: "0.82rem"
+                    }}
+                  >
                         {item.name} · {item.category}
                       </div>
                     </td>
@@ -325,229 +326,229 @@ export default function AdminPatientStoriesPage() {
 
                     <td>
                       <button
-                        type="button"
-                        className={`panel-btn panel-btn-sm ${
-                          item.isPublished
-                            ? "panel-btn-primary"
-                            : "panel-btn-secondary"
-                        }`}
-                        onClick={() => handleToggle(item)}
-                        disabled={Boolean(togglingId)}
-                      >
-                        {togglingId === item._id
-                          ? "Updating..."
-                          : item.isPublished
-                            ? "Visible"
-                            : "Hidden"}
+                    type="button"
+                    className={`panel-btn panel-btn-sm ${
+                    item.isPublished ?
+                    "panel-btn-primary" :
+                    "panel-btn-secondary"}`
+                    }
+                    onClick={() => handleToggle(item)}
+                    disabled={Boolean(togglingId)}
+                  >
+                        {togglingId === item._id ?
+                    "Updating..." :
+                    item.isPublished ?
+                    "Visible" :
+                    "Hidden"}
                       </button>
                     </td>
 
                     <td>
                       <div style={{ display: "flex", gap: "6px" }}>
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-secondary panel-btn-sm"
-                          onClick={() => openEdit(item)}
-                          aria-label="Edit patient story"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-secondary panel-btn-sm"
+                      onClick={() => openEdit(item)}
+                      aria-label={t("Edit patient story")}
+                    >
                           <FaPenToSquare />
                         </button>
 
                         <button
-                          type="button"
-                          className="panel-btn panel-btn-danger panel-btn-sm"
-                          onClick={() => setDeleteTarget(item)}
-                          aria-label="Delete patient story"
-                        >
+                      type="button"
+                      className="panel-btn panel-btn-danger panel-btn-sm"
+                      onClick={() => setDeleteTarget(item)}
+                      aria-label={t("Delete patient story")}
+                    >
                           <FaTrash />
                         </button>
                       </div>
                     </td>
                   </tr>
-                ))}
+              )}
               </tbody>
             </table>
           </div>
-        )}
+        }
       </div>
 
-      {modalOpen && (
-        <div className="panel-modal-backdrop" role="presentation">
+      {modalOpen &&
+      <div className="panel-modal-backdrop" role="presentation">
           <div
-            className="panel-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="patient-story-modal-title"
-          >
+          className="panel-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="patient-story-modal-title"
+        >
             <h3
-              id="patient-story-modal-title"
-              style={{ marginTop: 0 }}
-            >
+            id="patient-story-modal-title"
+            style={{ marginTop: 0 }}
+          >
               {editing ? "Edit Patient Story" : "Create Patient Story"}
             </h3>
 
             <form onSubmit={handleSave}>
               <div className="panel-form-grid">
                 <div className="panel-form-field full">
-                  <label>Title *</label>
+                  <label>{t("Title *")}</label>
                   <input
-                    className="panel-input"
-                    value={form.title}
-                    maxLength={180}
-                    onChange={(e) => updateForm("title", e.target.value)}
-                    required
-                  />
+                  className="panel-input"
+                  value={form.title}
+                  maxLength={180}
+                  onChange={(e) => updateForm("title", e.target.value)}
+                  required
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Patient / Display Name *</label>
+                  <label>{t("Patient / Display Name *")}</label>
                   <input
-                    className="panel-input"
-                    value={form.name}
-                    maxLength={100}
-                    onChange={(e) => updateForm("name", e.target.value)}
-                    required
-                  />
+                  className="panel-input"
+                  value={form.name}
+                  maxLength={100}
+                  onChange={(e) => updateForm("name", e.target.value)}
+                  required
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Category</label>
+                  <label>{t("Category")}</label>
                   <input
-                    className="panel-input"
-                    value={form.category}
-                    maxLength={100}
-                    onChange={(e) => updateForm("category", e.target.value)}
-                  />
+                  className="panel-input"
+                  value={form.category}
+                  maxLength={100}
+                  onChange={(e) => updateForm("category", e.target.value)}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Condition / Story Label</label>
+                  <label>{t("Condition / Story Label")}</label>
                   <input
-                    className="panel-input"
-                    value={form.condition}
-                    maxLength={120}
-                    onChange={(e) => updateForm("condition", e.target.value)}
-                  />
+                  className="panel-input"
+                  value={form.condition}
+                  maxLength={120}
+                  onChange={(e) => updateForm("condition", e.target.value)}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Slug</label>
+                  <label>{t("Slug")}</label>
                   <input
-                    className="panel-input"
-                    value={form.slug}
-                    onChange={(e) => updateForm("slug", e.target.value)}
-                    placeholder="Auto-generated from title"
-                  />
+                  className="panel-input"
+                  value={form.slug}
+                  onChange={(e) => updateForm("slug", e.target.value)}
+                  placeholder={t("Auto-generated from title")}
+                />
                 </div>
 
                 <div className="panel-form-field">
-                  <label>Display Order</label>
+                  <label>{t("Display Order")}</label>
                   <input
-                    type="number"
-                    min="0"
-                    className="panel-input"
-                    value={form.sortOrder}
-                    onChange={(e) =>
-                      updateForm("sortOrder", Number(e.target.value))
-                    }
-                  />
+                  type="number"
+                  min="0"
+                  className="panel-input"
+                  value={form.sortOrder}
+                  onChange={(e) =>
+                  updateForm("sortOrder", Number(e.target.value))
+                  }
+                />
                 </div>
 
                 <ImageUploadField
-                  label="Story Image"
-                  value={form.image}
-                  onChange={(url) => updateForm("image", url)}
-                  onError={(msg) =>
-                    setToast({ type: "error", message: msg })
-                  }
-                />
+                label="Story Image"
+                value={form.image}
+                onChange={(url) => updateForm("image", url)}
+                onError={(msg) =>
+                setToast({ type: "error", message: msg })
+                }
+              />
 
                 <div className="panel-form-field full">
-                  <label>Quote</label>
+                  <label>{t("Quote")}</label>
                   <input
-                    className="panel-input"
-                    value={form.quote}
-                    maxLength={500}
-                    onChange={(e) => updateForm("quote", e.target.value)}
-                  />
+                  className="panel-input"
+                  value={form.quote}
+                  maxLength={500}
+                  onChange={(e) => updateForm("quote", e.target.value)}
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label>Summary / Excerpt *</label>
+                  <label>{t("Summary / Excerpt *")}</label>
                   <textarea
-                    className="panel-textarea"
-                    rows={3}
-                    value={form.excerpt}
-                    maxLength={1000}
-                    onChange={(e) => updateForm("excerpt", e.target.value)}
-                    required
-                  />
+                  className="panel-textarea"
+                  rows={3}
+                  value={form.excerpt}
+                  maxLength={1000}
+                  onChange={(e) => updateForm("excerpt", e.target.value)}
+                  required
+                />
                 </div>
 
                 <div className="panel-form-field full">
-                  <label>Full Story *</label>
+                  <label>{t("Full Story *")}</label>
                   <textarea
-                    className="panel-textarea"
-                    rows={6}
-                    value={form.story}
-                    onChange={(e) => updateForm("story", e.target.value)}
-                    required
-                  />
+                  className="panel-textarea"
+                  rows={6}
+                  value={form.story}
+                  onChange={(e) => updateForm("story", e.target.value)}
+                  required
+                />
                 </div>
 
                 <div className="panel-form-field full">
                   <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                    }}
-                  >
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px"
+                  }}
+                >
                     <input
-                      type="checkbox"
-                      checked={form.isPublished}
-                      onChange={(e) =>
-                        updateForm("isPublished", e.target.checked)
-                      }
-                    />
-                    <span>Published / Visible</span>
+                    type="checkbox"
+                    checked={form.isPublished}
+                    onChange={(e) =>
+                    updateForm("isPublished", e.target.checked)
+                    }
+                  />
+                    <span>{t("Published / Visible")}</span>
                   </label>
                 </div>
               </div>
 
               <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                  marginTop: "16px",
-                }}
-              >
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+                marginTop: "16px"
+              }}
+            >
                 <button
-                  type="button"
-                  className="panel-btn panel-btn-secondary"
-                  onClick={closeModal}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
+                type="button"
+                className="panel-btn panel-btn-secondary"
+                onClick={closeModal}
+                disabled={saving}
+              >{t("Cancel")}
+
+              </button>
 
                 <button
-                  type="submit"
-                  className="panel-btn panel-btn-primary"
-                  disabled={saving}
-                >
+                type="submit"
+                className="panel-btn panel-btn-primary"
+                disabled={saving}
+              >
                   {saving ? "Saving..." : "Save Story"}
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      }
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Story"
+        title={t("Delete Story")}
         message={`Delete "${deleteTarget?.title || "this story"}"?`}
         confirmLabel="Delete"
         loading={deleting}
@@ -556,6 +557,6 @@ export default function AdminPatientStoriesPage() {
       />
 
       <Toast toast={toast} onClose={() => setToast(null)} />
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }
