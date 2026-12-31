@@ -1,5 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FaArrowUp } from "react-icons/fa6";
 
 import DoctorsSection from "../components/DoctorsSection.jsx";
@@ -23,6 +23,7 @@ import SiteHeader from "../components/SiteHeader.jsx";
 
 import { getHomePageDocument } from "../services/websiteService.js";
 import { getDoctors } from "../services/doctorService.js";
+import { translateContent } from "../services/translationService.js";
 
 const emptyFilters = {
   name: "",
@@ -36,12 +37,15 @@ function getSpecialityPriority(value = "") {
   if (
     name.includes("cardiology") ||
     name.includes("cardiac") ||
-    name.includes("heart")
+    name.includes("heart") ||
+    name.includes("हृदय") ||
+    name.includes("कार्डियोलॉजी")
   ) return 0;
 
   if (
     name.includes("gastro") ||
-    name.includes("digestive")
+    name.includes("digestive") ||
+    name.includes("पाचन")
   ) return 1;
 
   if (
@@ -49,7 +53,8 @@ function getSpecialityPriority(value = "") {
     name.includes("gynecology") ||
     name.includes("gynaec") ||
     name.includes("gynec") ||
-    name.includes("obstetric")
+    name.includes("obstetric") ||
+    name.includes("स्त्री रोग")
   ) return 2;
 
   return 3;
@@ -125,6 +130,10 @@ function getHomeContentError(content) {
 }
 
 function Home() {
+  const { i18n, t } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language || "en";
+  const isHindi = language.startsWith("hi");
+
   const [pageLoaded, setPageLoaded] = useState(false);
   const [filters, setFilters] = useState(emptyFilters);
   const [homeContent, setHomeContent] = useState(null);
@@ -133,94 +142,141 @@ function Home() {
   const [loadError, setLoadError] = useState("");
   const [backToTopVisible, setBackToTopVisible] = useState(false);
 
+  // Load page content and doctors.
+  useEffect(() => {
+    let active = true;
+
+    Promise.allSettled([
+      getHomePageDocument(),
+      getDoctors(),
+    ]).then(([homeResult, doctorResult]) => {
+      if (!active) return;
+
+      if (homeResult.status === "fulfilled") {
+        const content = homeResult.value;
+
+        if (!content) {
+          setLoadError("Home Page content is not available.");
+        } else {
+          const contentError = getHomeContentError(content);
+
+          if (contentError) {
+            setLoadError(contentError);
+          } else {
+            setHomeContent(content);
+            setLoadError("");
+          }
+        }
+      } else {
+        setLoadError(
+          homeResult.reason?.response?.data?.message ||
+          homeResult.reason?.message ||
+          "Unable to load Home Page content."
+        );
+      }
+
+      if (doctorResult.status === "fulfilled") {
+        const records = Array.isArray(doctorResult.value)
+          ? doctorResult.value
+          : [];
+
+        setLiveDoctors(records);
+      } else {
+        console.error(
+          "Doctor loading failed:",
+          doctorResult.reason
+        );
+        setLiveDoctors([]);
+      }
+
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Translate complete homepage content without modifying original API data.
+  const [translatedHomeContent, setTranslatedHomeContent] =
+    useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!homeContent) {
+      setTranslatedHomeContent(null);
+      return undefined;
+    }
+
+    if (!isHindi) {
+      setTranslatedHomeContent(homeContent);
+      return undefined;
+    }
+
+    setTranslatedHomeContent(null);
+
+    translateContent(homeContent, "hi", "en")
+      .then((result) => {
+        if (active) {
+          setTranslatedHomeContent(result);
+        }
+      })
+      .catch((error) => {
+        console.error("Homepage translation failed:", error);
+
+        if (active) {
+          setTranslatedHomeContent(homeContent);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [homeContent, isHindi]);
+
+  // Translate live doctor content.
+  const [translatedDoctors, setTranslatedDoctors] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!isHindi) {
+      setTranslatedDoctors(liveDoctors);
+      return undefined;
+    }
+
+    if (!liveDoctors.length) {
+      setTranslatedDoctors([]);
+      return undefined;
+    }
+
+    translateContent(liveDoctors, "hi", "en")
+      .then((result) => {
+        if (active) {
+          setTranslatedDoctors(result);
+        }
+      })
+      .catch((error) => {
+        console.error("Doctor translation failed:", error);
+
+        if (active) {
+          setTranslatedDoctors(liveDoctors);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [liveDoctors, isHindi]);
+
+  // Page entrance animation.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setPageLoaded(true);
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  // Load all available doctors from the public API.
-  useEffect(() => {
-    let active = true;
-
-    getDoctors()
-      .then((records) => {
-        const doctorRecords = Array.isArray(records)
-          ? records
-          : [];
-
-        console.log(
-          "TOTAL DOCTORS FROM API:",
-          doctorRecords.length
-        );
-
-        console.table(
-          doctorRecords.map((doctor) => ({
-            name: doctor.name,
-            active: doctor.active,
-            showOnCareTeam: doctor.showOnCareTeam,
-            specialty: getDoctorSpecialty(doctor),
-          }))
-        );
-
-        if (active) {
-          setLiveDoctors(doctorRecords);
-        }
-      })
-      .catch((error) => {
-        console.error("Doctor loading failed:", error);
-
-        if (active) {
-          setLiveDoctors([]);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Load existing editable homepage content.
-  useEffect(() => {
-    let active = true;
-
-    getHomePageDocument()
-      .then((content) => {
-        if (!content) {
-          throw new Error(
-            "Home Page content is not available."
-          );
-        }
-
-        const contentError = getHomeContentError(content);
-
-        if (contentError) {
-          throw new Error(contentError);
-        }
-
-        if (active) {
-          setHomeContent(content);
-          setLoadError("");
-        }
-      })
-      .catch((error) => {
-        if (active) {
-          setLoadError(
-            error.response?.data?.message || error.message
-          );
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   // Reveal animations.
@@ -262,7 +318,7 @@ function Home() {
         )
       );
     };
-  }, [homeContent]);
+  }, [translatedHomeContent]);
 
   // Back-to-top button.
   useEffect(() => {
@@ -285,28 +341,27 @@ function Home() {
       );
   }, []);
 
-  // Sort existing speciality records.
+  const displayedContent =
+    translatedHomeContent || homeContent;
+
+  // Sort speciality records.
   const orderedSpecialities = useMemo(() => {
-    const cards = homeContent?.specialities?.cards || [];
+    const cards = displayedContent?.specialities?.cards || [];
 
     return [...cards].sort(
       (a, b) =>
         getSpecialityPriority(a.title || a.name) -
         getSpecialityPriority(b.title || b.name)
     );
-  }, [homeContent]);
+  }, [displayedContent]);
 
-  // Prepare active doctors and prioritise heart specialists.
+  // Prepare doctors.
   const doctors = useMemo(() => {
-    const activeDoctors = liveDoctors.filter((doctor) => {
+    const activeDoctors = translatedDoctors.filter((doctor) => {
       const isActive =
         doctor.active !== false &&
         doctor.isActive !== false &&
         doctor.status !== "inactive";
-
-      const isVisible =
-        doctor.showOnCareTeam !== false &&
-        doctor.showOnHome !== false;
 
       return isActive;
     });
@@ -328,19 +383,16 @@ function Home() {
       experience: doctor.experience || "",
     }));
 
-    const sortedDoctors = preparedDoctors.sort(
-      (a, b) =>
-        getSpecialityPriority(a.specialty) -
-        getSpecialityPriority(b.specialty)
-    );
+    return preparedDoctors
+      .sort(
+        (a, b) =>
+          getSpecialityPriority(a.specialty) -
+          getSpecialityPriority(b.specialty)
+      )
+      .slice(0, 10);
+  }, [translatedDoctors]);
 
-    console.log("ACTIVE DOCTORS:", activeDoctors.length);
-    console.log("DOCTORS SHOWN ON HOMEPAGE:", sortedDoctors.length);
-
-    return sortedDoctors.slice(0, 10);
-  }, [liveDoctors]);
-
-  // Doctor search and filters.
+  // Doctor filters.
   const visibleDoctors = useMemo(() => {
     const nameQuery = filters.name.trim().toLowerCase();
 
@@ -394,34 +446,63 @@ function Home() {
   };
 
   const priorityCare = orderedSpecialities.find((item) =>
-    /cardiology|cardiac|heart/i.test(
+    /cardiology|cardiac|heart|हृदय|कार्डियोलॉजी/i.test(
       item.title || item.name || ""
     )
   );
 
   const statisticsContent = useMemo(() => {
-    const cards = homeContent?.statistics?.cards || [];
+    const cards = displayedContent?.statistics?.cards || [];
+
     const liveValues = [
-      { match: /care services/i, value: homeContent?.services?.cards?.length || 0, label: "Care services" },
-      { match: /speciality areas/i, value: orderedSpecialities.length, label: "Speciality areas" },
-      { match: /clinician|doctor/i, value: doctors.length, label: "Doctors featured" },
-      { match: /clinic locations|locations/i, value: homeContent?.careFinder?.locations?.length || 0, label: "Care locations" },
+      {
+        match: /care services|देखभाल सेवाएं/i,
+        value: displayedContent?.services?.cards?.length || 0,
+        label: isHindi ? "देखभाल सेवाएं" : "Care services",
+      },
+      {
+        match: /speciality areas|विशेषता क्षेत्र/i,
+        value: orderedSpecialities.length,
+        label: isHindi ? "विशेषता क्षेत्र" : "Speciality areas",
+      },
+      {
+        match: /clinician|doctor|डॉक्टर/i,
+        value: doctors.length,
+        label: isHindi ? "विशेषज्ञ डॉक्टर" : "Doctors featured",
+      },
+      {
+        match: /clinic locations|locations|स्थान/i,
+        value: displayedContent?.careFinder?.locations?.length || 0,
+        label: isHindi ? "देखभाल केंद्र" : "Care locations",
+      },
     ];
+
     return {
-      ...homeContent?.statistics,
-      note: "Live counts reflect published website content and active doctor profiles currently featured on this page.",
+      ...displayedContent?.statistics,
+      note: isHindi
+        ? "लाइव आंकड़े प्रकाशित वेबसाइट सामग्री और सक्रिय डॉक्टर प्रोफाइल पर आधारित हैं।"
+        : "Live counts reflect published website content and active doctor profiles currently featured on this page.",
       cards: cards.map((card) => {
-        const live = liveValues.find((item) => item.match.test(card.label || ""));
-        return live ? { ...card, value: live.value, label: live.label } : card;
+        const live = liveValues.find((item) =>
+          item.match.test(card.label || "")
+        );
+
+        return live
+          ? { ...card, value: live.value, label: live.label }
+          : card;
       }),
     };
-  }, [homeContent, orderedSpecialities.length, doctors.length]);
+  }, [
+    displayedContent,
+    orderedSpecialities.length,
+    doctors.length,
+    isHindi,
+  ]);
 
   return (
     <div
-      className={`home-page ${
-        pageLoaded ? "is-loaded" : ""
-      }`}
+      className={`home-page ${pageLoaded ? "is-loaded" : ""
+        }`}
     >
       <SiteHeader
         onAuth={() => window.location.assign("/login")}
@@ -431,29 +512,39 @@ function Home() {
       <main>
         {loading ? (
           <p role="status">
-            Loading Home Page content...
+            {t("Loading Home Page content...", {
+              defaultValue: isHindi
+                ? "होम पेज की सामग्री लोड हो रही है..."
+                : "Loading Home Page content...",
+            })}
           </p>
         ) : loadError ? (
           <p role="alert">{loadError}</p>
+        ) : !displayedContent ? (
+          <p role="status">
+            {isHindi
+              ? "सामग्री उपलब्ध नहीं है।"
+              : "Content is not available."}
+          </p>
         ) : (
           <>
             <HeroSection
-              content={homeContent.hero}
+              content={displayedContent.hero}
               priorityCare={priorityCare}
               onBookAppointment={() => openBooking()}
             />
 
             <ServicesSection
-              content={homeContent.services}
+              content={displayedContent.services}
             />
 
             <WhyChooseSection
-              content={homeContent.whyChoose}
+              content={displayedContent.whyChoose}
             />
 
             <SpecialitiesSection
               content={{
-                ...homeContent.specialities,
+                ...displayedContent.specialities,
                 cards: orderedSpecialities,
               }}
             />
@@ -463,11 +554,11 @@ function Home() {
             />
 
             <TestimonialsSection
-              content={homeContent.testimonials}
+              content={displayedContent.testimonials}
             />
 
             <DoctorsSection
-              content={homeContent.doctorsSection}
+              content={displayedContent.doctorsSection}
               doctors={visibleDoctors}
               isFiltered={Boolean(
                 filters.name ||
@@ -479,27 +570,27 @@ function Home() {
             />
 
             <AppointmentCtaSection
-              content={homeContent.cta}
+              content={displayedContent.cta}
               onBook={() => openBooking()}
             />
 
             <BlogSection
-              content={homeContent.blog}
+              content={displayedContent.blog}
             />
 
             <CareFinderSection
-              content={homeContent.careFinder}
+              content={displayedContent.careFinder}
               specialities={orderedSpecialities}
-              locations={homeContent.careFinder.locations}
+              locations={displayedContent.careFinder.locations}
               onSearch={handleSearch}
             />
 
             <HowItWorksSection
-              content={homeContent.howItWorks}
+              content={displayedContent.howItWorks}
             />
 
             <FaqSection
-              content={homeContent.faq}
+              content={displayedContent.faq}
             />
           </>
         )}
@@ -508,11 +599,12 @@ function Home() {
       <SiteFooter />
 
       <button
-        className={`back-to-top ${
-          backToTopVisible ? "is-visible" : ""
-        }`}
+        className={`back-to-top ${backToTopVisible ? "is-visible" : ""
+          }`}
         type="button"
-        aria-label="Back to top"
+        aria-label={
+          isHindi ? "ऊपर जाएं" : "Back to top"
+        }
         tabIndex={backToTopVisible ? 0 : -1}
         onClick={() =>
           window.scrollTo({

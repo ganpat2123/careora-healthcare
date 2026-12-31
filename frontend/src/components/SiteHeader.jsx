@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { searchBundelkhand } from "../services/searchService.js";
 import { getSiteSettings } from "../services/siteSettingsService.js";
+import { translateTexts } from "../services/translationService.js";
 import GoogleTranslate from "./GoogleTranslate.jsx";
 
 import "./SiteHeader.css";
@@ -56,7 +57,9 @@ const navigation = [
 function SiteHeader() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const language = i18n.resolvedLanguage || i18n.language || "en";
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState("");
@@ -69,13 +72,15 @@ function SiteHeader() {
   const [searchLoading, setSearchLoading] = useState(false);
 
   const [siteSettings, setSiteSettings] = useState(null);
+  const [localizedAddress, setLocalizedAddress] = useState("");
+  const [localizedNavigation, setLocalizedNavigation] = useState(navigation);
 
   const interactionRef = useRef(null);
   const searchInputRef = useRef(null);
   const searchTriggerRef = useRef(null);
   const mobileToggleRef = useRef(null);
 
-  // Load website settings and update SEO metadata.
+  // Load website settings and localize database navigation content.
   useEffect(() => {
     let active = true;
 
@@ -100,6 +105,70 @@ function SiteHeader() {
             meta.setAttribute("content", data.seoDescription);
           }
         }
+
+        const originalNavigation =
+          Array.isArray(data.headerNav) && data.headerNav.length > 0
+            ? data.headerNav
+            : navigation;
+
+        const target = language === "hi" ? "hi" : "en";
+
+        const navigationTexts = [];
+
+        originalNavigation.forEach((item) => {
+          navigationTexts.push(item.label || "");
+
+          if (Array.isArray(item.children)) {
+            item.children.forEach((child) => {
+              navigationTexts.push(child.label || "");
+            });
+          }
+        });
+
+        const texts = [
+          data.address || "",
+          ...navigationTexts,
+        ];
+
+        const translated =
+          target === "hi"
+            ? await translateTexts(texts, "hi", "en")
+            : texts;
+
+        if (!active) return;
+
+        setLocalizedAddress(translated[0] || data.address || "");
+
+        let translatedIndex = 1;
+
+        const nextNavigation = originalNavigation.map((item) => {
+          const label =
+            translated[translatedIndex] || item.label;
+
+          translatedIndex += 1;
+
+          const children = Array.isArray(item.children)
+            ? item.children.map((child) => {
+              const childLabel =
+                translated[translatedIndex] || child.label;
+
+              translatedIndex += 1;
+
+              return {
+                ...child,
+                label: childLabel,
+              };
+            })
+            : undefined;
+
+          return {
+            ...item,
+            label,
+            ...(children ? { children } : {}),
+          };
+        });
+
+        setLocalizedNavigation(nextNavigation);
       } catch (error) {
         if (active) {
           console.error("Unable to load site settings:", error);
@@ -112,7 +181,7 @@ function SiteHeader() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [language]);
 
   const closeNavigation = () => {
     setOpenDropdown("");
@@ -156,10 +225,10 @@ function SiteHeader() {
     setSearchQuery("");
     setSearchStatus("");
 
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    navigate(`/ search ? q = ${encodeURIComponent(query)} `);
   };
 
-  // Live website search.
+  // Live website search with Hindi result localization.
   useEffect(() => {
     const query = searchQuery.trim();
 
@@ -179,10 +248,40 @@ function SiteHeader() {
       try {
         const data = await searchBundelkhand(query);
 
-        if (active) {
-          setSearchResults(
-            Array.isArray(data) ? data.slice(0, 6) : []
+        if (!active) return;
+
+        const results = Array.isArray(data)
+          ? data.slice(0, 6)
+          : [];
+
+        if (language === "hi" && results.length > 0) {
+          const texts = results.flatMap((item) => [
+            item.title || "",
+            item.type || "",
+            item.description || "",
+          ]);
+
+          const translated = await translateTexts(
+            texts,
+            "hi",
+            "en"
           );
+
+          if (!active) return;
+
+          const localizedResults = results.map((item, index) => ({
+            ...item,
+            title:
+              translated[index * 3] || item.title,
+            type:
+              translated[index * 3 + 1] || item.type,
+            description:
+              translated[index * 3 + 2] || item.description,
+          }));
+
+          setSearchResults(localizedResults);
+        } else {
+          setSearchResults(results);
         }
       } catch (error) {
         console.error("Live search failed:", error);
@@ -201,7 +300,7 @@ function SiteHeader() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [searchQuery, searchOpen]);
+  }, [searchQuery, searchOpen, language]);
 
   // Header scroll state.
   useEffect(() => {
@@ -316,11 +415,7 @@ function SiteHeader() {
     );
   };
 
-  const activeNavigation =
-    Array.isArray(siteSettings?.headerNav) &&
-      siteSettings.headerNav.length > 0
-      ? siteSettings.headerNav
-      : navigation;
+  const activeNavigation = localizedNavigation;
 
   const headerPhone = siteSettings?.phone || "";
   const headerEmail = siteSettings?.email || "";
@@ -358,7 +453,9 @@ function SiteHeader() {
               {headerAddress && (
                 <span>
                   <FaLocationDot aria-hidden="true" />
-                  <span>{headerAddress}</span>
+                  <span>
+                    {localizedAddress || headerAddress}
+                  </span>
                 </span>
               )}
             </div>
@@ -440,7 +537,6 @@ function SiteHeader() {
                 }
 
                 const isOpen = openDropdown === item.label;
-
                 const panelId = `nav-${item.label
                   .toLowerCase()
                   .replace(/\s+/g, "-")}-menu`;
@@ -512,7 +608,6 @@ function SiteHeader() {
             </nav>
 
             <div className="nav-actions">
-              {/* Single language selector for desktop and mobile */}
               <div className="desktop-language-control">
                 <GoogleTranslate />
               </div>
@@ -555,7 +650,8 @@ function SiteHeader() {
           </div>
 
           <div
-            className={`search-panel ${searchOpen ? "is-open" : ""}`}
+            className={`search-panel ${searchOpen ? "is-open" : ""
+              }`}
             id="site-search-panel"
             aria-hidden={!searchOpen}
           >
@@ -636,7 +732,7 @@ function SiteHeader() {
                             {result.image && (
                               <img
                                 src={result.image}
-                                alt={t(result.title)}
+                                alt={result.title || ""}
                                 loading="lazy"
                                 onError={(event) => {
                                   event.currentTarget.style.display = "none";
@@ -646,12 +742,12 @@ function SiteHeader() {
                           </span>
 
                           <span className="live-search-info">
-                            <strong>{t(result.title)}</strong>
-                            <small>{t(result.type)}</small>
+                            <strong>{result.title}</strong>
+                            <small>{result.type}</small>
 
                             {result.description && (
                               <span className="live-search-description">
-                                {t(result.description)}
+                                {result.description}
                               </span>
                             )}
                           </span>

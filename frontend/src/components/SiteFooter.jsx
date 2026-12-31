@@ -1,22 +1,26 @@
 
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaClock,
-  FaFacebookF,
   FaEnvelope,
+  FaFacebookF,
   FaInstagram,
   FaLinkedinIn,
   FaLocationDot,
   FaPhone,
   FaXTwitter,
 } from "react-icons/fa6";
+
 import { getSiteSettings } from "../services/siteSettingsService.js";
+import { translateTexts } from "../services/translationService.js";
 
 function SiteFooter() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language || "en";
+
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
   const [settings, setSettings] = useState(null);
@@ -24,18 +28,44 @@ function SiteFooter() {
   useEffect(() => {
     let active = true;
 
-    getSiteSettings()
-      .then((data) => {
-        if (active && data) setSettings(data);
-      })
-      .catch((error) => {
+    const loadSettings = async () => {
+      try {
+        const data = await getSiteSettings();
+
+        if (!active || !data) return;
+
+        let footerDescription = data.footerDescription || "";
+        let workingHours = data.workingHours || "";
+
+        if (language === "hi") {
+          const translated = await translateTexts(
+            [footerDescription, workingHours],
+            "hi",
+            "en"
+          );
+
+          footerDescription = translated[0] || footerDescription;
+          workingHours = translated[1] || workingHours;
+        }
+
+        if (!active) return;
+
+        setSettings({
+          ...data,
+          footerDescription,
+          workingHours,
+        });
+      } catch (error) {
         console.error("Footer settings loading failed:", error);
-      });
+      }
+    };
+
+    loadSettings();
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [language]);
 
   const handleSubscribe = (event) => {
     event.preventDefault();
@@ -54,7 +84,7 @@ function SiteFooter() {
             <Link
               className="brand footer-brand"
               to="/"
-              aria-label="Bundelkhand Hospital home"
+              aria-label={t("Bundelkhand Superspeciality Hospital home")}
             >
               <img
                 src="/images/bundelkhand-logo.webp.jpeg"
@@ -65,16 +95,21 @@ function SiteFooter() {
 
             <p>
               {settings?.footerDescription ||
-                "Our team is committed to providing clear information and helping patients connect with the care and services they need."}
+                t(
+                  "Our team is committed to providing clear information and helping patients connect with the care and services they need."
+                )}
             </p>
 
             <span className="footer-index-note">
               {settings?.footerNote || "BUNDELKHAND HOSPITAL"}
             </span>
 
-            <div className="social-links" aria-label="Social media">
+            <div className="social-links" aria-label={t("Social media")}>
               <a
-                href={settings?.socialLinks?.facebook || "https://www.facebook.com/"}
+                href={
+                  settings?.socialLinks?.facebook ||
+                  "https://www.facebook.com/"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -83,7 +118,10 @@ function SiteFooter() {
               </a>
 
               <a
-                href={settings?.socialLinks?.instagram || "https://www.instagram.com/"}
+                href={
+                  settings?.socialLinks?.instagram ||
+                  "https://www.instagram.com/"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -92,7 +130,10 @@ function SiteFooter() {
               </a>
 
               <a
-                href={settings?.socialLinks?.linkedin || "https://www.linkedin.com/"}
+                href={
+                  settings?.socialLinks?.linkedin ||
+                  "https://www.linkedin.com/"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -113,20 +154,22 @@ function SiteFooter() {
 
           <div className="footer-column" data-reveal>
             <h2>{t("Navigate")}</h2>
-            <Link to="/about">About the Hospital</Link>
-            <Link to="/services">Services</Link>
-            <Link to="/specialities">Specialities</Link>
-            <Link to="/doctors">Care team</Link>
-            <Link to="/blog">Health journal</Link>
+
+            <Link to="/about">{t("About the Hospital")}</Link>
+            <Link to="/services">{t("Services")}</Link>
+            <Link to="/specialities">{t("Specialities")}</Link>
+            <Link to="/doctors">{t("Care team")}</Link>
+            <Link to="/blog">{t("Health journal")}</Link>
           </div>
 
           <div className="footer-column" data-reveal>
             <h2>{t("Find your way")}</h2>
-            <Link to="/doctors">Find a doctor</Link>
-            <Link to="/how-it-works">How it works</Link>
-            <Link to="/faq">FAQs</Link>
-            <Link to="/services">Virtual visits</Link>
-            <Link to="/contact">Clinic partners</Link>
+
+            <Link to="/doctors">{t("Find a Doctor")}</Link>
+            <Link to="/how-it-works">{t("How it works")}</Link>
+            <Link to="/faq">{t("FAQs")}</Link>
+            <Link to="/services">{t("Virtual visits")}</Link>
+            <Link to="/contact">{t("Clinic partners")}</Link>
           </div>
 
           <div className="footer-contact" data-reveal>
@@ -164,7 +207,7 @@ function SiteFooter() {
 
             <Link className="footer-contact-link" to="/contact">
               <FaArrowRight aria-hidden="true" />
-              Contact our team
+              {t("Contact our team")}
             </Link>
           </div>
 
@@ -172,12 +215,17 @@ function SiteFooter() {
             <h2>{t("A note from Bundelkhand Hospital.")}</h2>
 
             <p>
-              Hospital updates and useful health information for our community.
+              {t(
+                "Hospital updates and useful health information for our community."
+              )}
             </p>
 
             <form className="newsletter-form" onSubmit={handleSubscribe}>
-              <label className="visually-hidden" htmlFor="newsletter-email">
-                Email address
+              <label
+                className="visually-hidden"
+                htmlFor="newsletter-email"
+              >
+                {t("Email address")}
               </label>
 
               <input
@@ -185,7 +233,7 @@ function SiteFooter() {
                 name="email"
                 type="email"
                 required
-                placeholder="Your email address"
+                placeholder={t("Your email address")}
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
@@ -195,7 +243,7 @@ function SiteFooter() {
 
               <button
                 type="submit"
-                aria-label="Subscribe to newsletter"
+                aria-label={t("Subscribe to newsletter")}
               >
                 <FaArrowRight />
               </button>
@@ -203,8 +251,8 @@ function SiteFooter() {
 
             <p className="newsletter-message" aria-live="polite">
               {subscribed
-                ? "Thank you for your interest!"
-                : "Stay connected with hospital updates."}
+                ? t("Thank you for your interest!")
+                : t("Stay connected with hospital updates.")}
             </p>
           </div>
         </div>
@@ -212,10 +260,12 @@ function SiteFooter() {
         <div className="footer-bottom">
           <span>
             {settings?.copyrightText ||
-              `© ${new Date().getFullYear()} Bundelkhand Hospital. All rights reserved.`}
+              `© ${new Date().getFullYear()} Bundelkhand Hospital. ${t(
+                "All rights reserved."
+              )}`}
           </span>
 
-          <span>Patient care, information and support.</span>
+          <span>{t("Patient care, information and support.")}</span>
         </div>
       </div>
     </footer>

@@ -1,5 +1,4 @@
-﻿
-/* =========================================
+﻿/* =========================================
    BUNDELKHAND HOSPITAL - PREMIUM HEADER
 ========================================= */
 
@@ -46,12 +45,12 @@
   white-space: nowrap;
 }
 
-.site-header .contact-details > a,
-.site-header .contact-details > span {
+.site-header .contact-details>a,
+.site-header .contact-details>span {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: rgba(255,255,255,.86);
+  color: rgba(255, 255, 255, .86);
   font-size: 13px;
   font-weight: 500;
 }
@@ -76,7 +75,7 @@
   width: 27px;
   height: 27px;
   place-items: center;
-  border: 1px solid rgba(255,255,255,.25);
+  border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 50%;
   color: #fff;
   font-size: 12px;
@@ -96,14 +95,14 @@
   z-index: 1000;
   min-height: 82px;
   border: 0;
-  background: rgba(255,255,255,.98);
-  box-shadow: 0 4px 20px rgba(18,60,56,.055);
+  background: rgba(255, 255, 255, .98);
+  box-shadow: 0 4px 20px rgba(18, 60, 56, .055);
   transition: min-height .25s ease, box-shadow .25s ease;
 }
 
 .sticky-nav-slot .primary-nav-shell.is-scrolled {
   min-height: 70px;
-  box-shadow: 0 9px 28px rgba(18,60,56,.12);
+  box-shadow: 0 9px 28px rgba(18, 60, 56, .12);
 }
 
 .sticky-nav-slot .nav-row {
@@ -227,7 +226,7 @@
   border: 1px solid #e2eee8;
   border-radius: 0 0 15px 15px;
   background: #fff;
-  box-shadow: 0 18px 38px rgba(17,59,53,.14);
+  box-shadow: 0 18px 38px rgba(17, 59, 53, .14);
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
@@ -413,7 +412,7 @@
   border: 1px solid #e0ece5;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 14px 35px rgba(20,48,46,.16);
+  box-shadow: 0 14px 35px rgba(20, 48, 46, .16);
 }
 
 .sticky-nav-slot .language-menu button {
@@ -492,7 +491,7 @@
   border: 1px solid #e2eee8;
   border-top: 0;
   background: #fff;
-  box-shadow: 0 18px 34px rgba(16,55,59,.13);
+  box-shadow: 0 18px 34px rgba(16, 55, 59, .13);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-7px);
@@ -523,7 +522,7 @@
 
 .sticky-nav-slot .search-panel-controls {
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 9px;
 }
 
@@ -542,7 +541,7 @@
 
 .sticky-nav-slot .search-panel-controls input:focus {
   border-color: #159b79;
-  box-shadow: 0 0 0 3px rgba(21,155,121,.12);
+  box-shadow: 0 0 0 3px rgba(21, 155, 121, .12);
 }
 
 .sticky-nav-slot .search-submit-button,
@@ -693,7 +692,7 @@ body {
     gap: 14px;
   }
 
-  .site-header .contact-details > a {
+  .site-header .contact-details>a {
     font-size: 11px;
   }
 
@@ -727,7 +726,7 @@ body {
     border: 0 solid #e2eee8;
     border-radius: 0 0 14px 14px;
     background: #fff;
-    box-shadow: 0 15px 28px rgba(16,55,59,.13);
+    box-shadow: 0 15px 28px rgba(16, 55, 59, .13);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-5px);
@@ -926,7 +925,7 @@ body {
   }
 
   .sticky-nav-slot .search-panel-controls {
-    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .sticky-nav-slot .search-panel-controls input {
@@ -965,6 +964,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .site-header *,
   .site-header *::before,
   .site-header *::after {
@@ -975,9 +975,99 @@ body {
 }
 
 /* FINAL NAVBAR IMPROVEMENTS */
-.sticky-nav-slot .nav-link,.sticky-nav-slot .nav-dropdown-toggle{font-size:14px!important;font-weight:650!important;letter-spacing:-.01em}
-.sticky-nav-slot .dropdown-panel a{font-size:14px!important;font-weight:600!important}
-.sticky-nav-slot .brand-logo{max-width:100%;object-fit:contain}
-.sticky-nav-slot .nav-link:focus-visible,.sticky-nav-slot .nav-dropdown-toggle:focus-visible,.sticky-nav-slot button:focus-visible,.sticky-nav-slot .dropdown-panel a:focus-visible{outline:3px solid rgba(21,155,121,.35);outline-offset:4px}
-.sticky-nav-slot .dropdown-panel a.is-active{background:#edf8f3;color:#07866e;font-weight:700}
-@media(max-width:767px){.sticky-nav-slot .nav-link,.sticky-nav-slot .nav-dropdown-toggle{font-size:15px!important}.sticky-nav-slot .dropdown-panel a{font-size:14px!important}}
+.sticky-nav-slot .nav-link,
+.sticky-nav-slot .nav-dropdown-toggle {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.01em
+}
+
+.sticky-nav-slot .dropdown-panel a {
+  font-size: 14px !important;
+  font-weight: 600 !important
+}
+
+.sticky-nav-slot .brand-logo {
+  max-width: 100%;
+  object-fit: contain
+}
+
+.sticky-nav-slot .nav-link:focus-visible,
+.sticky-nav-slot .nav-dropdown-toggle:focus-visible,
+.sticky-nav-slot button:focus-visible,
+.sticky-nav-slot .dropdown-panel a:focus-visible {
+  outline: 3px solid rgba(21, 155, 121, .35);
+  outline-offset: 4px
+}
+
+.sticky-nav-slot .dropdown-panel a.is-active {
+  background: #edf8f3;
+  color: #07866e;
+  font-weight: 700
+}
+
+@media(max-width:767px) {
+
+  .sticky-nav-slot .nav-link,
+  .sticky-nav-slot .nav-dropdown-toggle {
+    font-size: 15px !important
+  }
+
+  .sticky-nav-slot .dropdown-panel a {
+    font-size: 14px !important
+  }
+}
+
+/* Navbar language selector */
+.mobile-language-control,
+.desktop-language-control {
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mobile-language-control {
+  display: none;
+}
+
+.desktop-language-control {
+  display: flex;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-language-control .google-language-control,
+.mobile-language-control .google-language-control {
+  display: flex;
+  align-items: center;
+}
+
+.nav-actions .gt_selector,
+.mobile-language-control .gt_selector {
+  min-width: 105px;
+  max-width: 125px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 25px;
+  background: #fff;
+  color: #263746;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .mobile-language-control {
+    display: flex;
+    margin-left: auto;
+    margin-right: 10px;
+  }
+
+  .desktop-language-control {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaArrowRight,
   FaCircleCheck,
@@ -12,45 +12,101 @@ import {
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getSpecialityById } from "../services/specialityService.js";
+import { translateContent } from "../services/translationService.js";
+
 import "./specialityDetail.css";
 
 export default function SpecialityDetail() {
   const { id } = useParams();
+  const { i18n } = useTranslation();
 
+  const language =
+    i18n.resolvedLanguage || i18n.language || "en";
+
+  const isHindi = language.startsWith("hi");
+
+  const [originalData, setOriginalData] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState("");
 
   const fetchDetails = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
+      setOriginalData(null);
       setData(null);
 
       const response = await getSpecialityById(id);
-      const result = response?.data || response;
+      const result = response?.data?.data ?? response?.data ?? response;
 
       if (!result || typeof result !== "object") {
         throw new Error("Invalid speciality details received.");
       }
 
-      setData(result);
+      setOriginalData(result);
     } catch (err) {
       console.error("Speciality Detail Error:", err);
 
       setError(
         err.response?.data?.message ||
-          err.message ||
-          "Unable to load this speciality."
+        err.message ||
+        "Unable to load this speciality."
       );
     } finally {
       setLoading(false);
     }
   }, [id]);
 
+  // Fetch data when speciality ID changes.
   useEffect(() => {
     fetchDetails();
   }, [fetchDetails]);
+
+  // Translate the original API data when language changes.
+  useEffect(() => {
+    let active = true;
+
+    if (!originalData) {
+      setData(null);
+      return undefined;
+    }
+
+    if (!isHindi) {
+      setData(originalData);
+      setTranslating(false);
+      return undefined;
+    }
+
+    setTranslating(true);
+
+    translateContent(originalData, "hi", "en")
+      .then((translatedData) => {
+        if (active) {
+          setData(translatedData);
+        }
+      })
+      .catch((err) => {
+        console.error(
+          "Speciality detail translation failed:",
+          err
+        );
+
+        if (active) {
+          setData(originalData);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setTranslating(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [originalData, isHindi]);
 
   const conditions = Array.isArray(data?.conditions)
     ? data.conditions
@@ -64,122 +120,159 @@ export default function SpecialityDetail() {
     ? data.steps
     : [];
 
+  const text = {
+    loading: isHindi
+      ? "विशेषज्ञता की जानकारी लोड हो रही है..."
+      : "Loading speciality details...",
+
+    retry: isHindi ? "पुनः प्रयास करें" : "Try Again",
+
+    home: isHindi ? "होम" : "Home",
+
+    specialities: isHindi
+      ? "सभी विशेषज्ञताएं"
+      : "Specialities",
+
+    back: isHindi
+      ? "सभी विशेषज्ञताओं पर वापस जाएं"
+      : "Back to all specialities",
+
+    step: isHindi ? "चरण" : "STEP",
+  };
+
   return (
     <>
       <SiteHeader />
 
-      <main className="speciality-detail-page">
+      <main
+        className="speciality-detail-page"
+        aria-busy={translating}
+      >
         {loading && (
           <div className="speciality-detail-loading">
             <div className="spinner-border" role="status" />
-            <p>Loading speciality details...</p>
+            <p>{text.loading}</p>
           </div>
         )}
 
         {!loading && error && (
           <section className="container py-5">
-            <div className="alert alert-warning">{error}</div>
+            <div className="alert alert-warning">
+              {error}
+            </div>
 
             <button
               type="button"
               className="btn btn-outline-primary me-3"
               onClick={fetchDetails}
             >
-              Try Again
+              {text.retry}
             </button>
 
-            <Link to="/specialities" className="speciality-back-link">
-              Back to all specialities
+            <Link
+              to="/specialities"
+              className="speciality-back-link"
+            >
+              {text.back}
             </Link>
           </section>
         )}
 
         {!loading && !error && data && (
           <>
-            {data.title || data.name || data.description || data.image ? (
-              <section className="sd-hero">
-                <div className="container">
-                  <div className="sd-breadcrumb">
-                    <Link to="/">Home</Link>
-                    <span>/</span>
-                    <Link to="/specialities">Specialities</Link>
-                    <span>/</span>
-                    <span>{data.name}</span>
-                  </div>
-
-                  <div className="sd-hero-grid">
-                    <div className="sd-hero-copy">
-                      {data.eyebrow && (
-                        <span className="sd-eyebrow">
-                          {data.eyebrow}
-                        </span>
-                      )}
-
-                      {(data.title || data.name) && (
-                        <h1>{data.title || data.name}</h1>
-                      )}
-
-                      {data.description && <p>{data.description}</p>}
-
-                      <div className="sd-hero-actions">
-                        {data.appointmentButtonText &&
-                          data.appointmentLink && (
-                            <Link
-                              to={data.appointmentLink}
-                              className="sd-primary-button"
-                            >
-                              {data.appointmentButtonText}
-                              <FaArrowRight />
-                            </Link>
-                          )}
-
-                        {data.teamButtonText && data.teamButtonLink && (
-                          <Link
-                            to={data.teamButtonLink}
-                            className="sd-secondary-link"
-                          >
-                            {data.teamButtonText}
-                          </Link>
-                        )}
-                      </div>
+            {(data.title ||
+              data.name ||
+              data.description ||
+              data.image) && (
+                <section className="sd-hero">
+                  <div className="container">
+                    <div className="sd-breadcrumb">
+                      <Link to="/">{text.home}</Link>
+                      <span>/</span>
+                      <Link to="/specialities">
+                        {text.specialities}
+                      </Link>
+                      <span>/</span>
+                      <span>{data.name}</span>
                     </div>
 
-                    {data.image && (
-                      <div className="sd-hero-image-wrap">
-                        <img
-                          src={data.image}
-                          alt={data.imageAlt || data.name || ""}
-                        />
-
-                        {(data.imageCaptionTitle ||
-                          data.imageCaptionText) && (
-                          <div className="sd-image-caption">
-                            <span>
-                              <FaHeartPulse />
-                            </span>
-
-                            <div>
-                              {data.imageCaptionTitle && (
-                                <strong>
-                                  {data.imageCaptionTitle}
-                                </strong>
-                              )}
-
-                              {data.imageCaptionText && (
-                                <small>
-                                  {data.imageCaptionText}
-                                </small>
-                              )}
-                            </div>
-                          </div>
+                    <div className="sd-hero-grid">
+                      <div className="sd-hero-copy">
+                        {data.eyebrow && (
+                          <span className="sd-eyebrow">
+                            {data.eyebrow}
+                          </span>
                         )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </section>
-            ) : null}
 
+                        {(data.title || data.name) && (
+                          <h1>{data.title || data.name}</h1>
+                        )}
+
+                        {data.description && (
+                          <p>{data.description}</p>
+                        )}
+
+                        <div className="sd-hero-actions">
+                          {data.appointmentButtonText &&
+                            data.appointmentLink && (
+                              <Link
+                                to={data.appointmentLink}
+                                className="sd-primary-button"
+                              >
+                                {data.appointmentButtonText}
+                                <FaArrowRight />
+                              </Link>
+                            )}
+
+                          {data.teamButtonText &&
+                            data.teamButtonLink && (
+                              <Link
+                                to={data.teamButtonLink}
+                                className="sd-secondary-link"
+                              >
+                                {data.teamButtonText}
+                              </Link>
+                            )}
+                        </div>
+                      </div>
+
+                      {data.image && (
+                        <div className="sd-hero-image-wrap">
+                          <img
+                            src={data.image}
+                            alt={data.imageAlt || data.name || ""}
+                          />
+
+                          {(data.imageCaptionTitle ||
+                            data.imageCaptionText) && (
+                              <div className="sd-image-caption">
+                                <span>
+                                  <FaHeartPulse />
+                                </span>
+
+                                <div>
+                                  {data.imageCaptionTitle && (
+                                    <strong>
+                                      {data.imageCaptionTitle}
+                                    </strong>
+                                  )}
+
+                                  {data.imageCaptionText && (
+                                    <small>
+                                      {data.imageCaptionText}
+                                    </small>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+            {/* OVERVIEW */}
             {data.overview && (
               <section className="sd-overview-section">
                 <div className="container sd-overview-grid">
@@ -198,20 +291,22 @@ export default function SpecialityDetail() {
                   <div className="sd-overview-copy">
                     <p>{data.overview}</p>
 
-                    {data.overviewLinkText && data.overviewLink && (
-                      <Link
-                        to={data.overviewLink}
-                        className="sd-inline-link"
-                      >
-                        {data.overviewLinkText}
-                        <FaArrowRight />
-                      </Link>
-                    )}
+                    {data.overviewLinkText &&
+                      data.overviewLink && (
+                        <Link
+                          to={data.overviewLink}
+                          className="sd-inline-link"
+                        >
+                          {data.overviewLinkText}
+                          <FaArrowRight />
+                        </Link>
+                      )}
                   </div>
                 </div>
               </section>
             )}
 
+            {/* CONDITIONS */}
             {conditions.length > 0 && (
               <section className="sd-conditions-section">
                 <div className="container">
@@ -242,6 +337,7 @@ export default function SpecialityDetail() {
                         </span>
 
                         <FaCircleCheck />
+
                         <h3>{condition}</h3>
                       </div>
                     ))}
@@ -250,6 +346,7 @@ export default function SpecialityDetail() {
               </section>
             )}
 
+            {/* TREATMENTS */}
             {treatments.length > 0 && (
               <section className="sd-treatment-section">
                 <div className="container sd-treatment-grid">
@@ -303,6 +400,7 @@ export default function SpecialityDetail() {
               </section>
             )}
 
+            {/* STEPS */}
             {steps.length > 0 && (
               <section className="sd-steps-section">
                 <div className="container">
@@ -313,7 +411,9 @@ export default function SpecialityDetail() {
                       </span>
                     )}
 
-                    {data.stepsTitle && <h2>{data.stepsTitle}</h2>}
+                    {data.stepsTitle && (
+                      <h2>{data.stepsTitle}</h2>
+                    )}
 
                     {data.stepsDescription && (
                       <p>{data.stepsDescription}</p>
@@ -335,7 +435,8 @@ export default function SpecialityDetail() {
                         </span>
 
                         <span className="sd-step-number">
-                          STEP {String(index + 1).padStart(2, "0")}
+                          {text.step}{" "}
+                          {String(index + 1).padStart(2, "0")}
                         </span>
 
                         <p>{step}</p>
@@ -346,6 +447,7 @@ export default function SpecialityDetail() {
               </section>
             )}
 
+            {/* CTA */}
             {data.cta && (
               <section className="sd-cta-section">
                 <div className="container sd-cta-inner">
@@ -356,22 +458,25 @@ export default function SpecialityDetail() {
                       </span>
                     )}
 
-                    {data.cta.title && <h2>{data.cta.title}</h2>}
+                    {data.cta.title && (
+                      <h2>{data.cta.title}</h2>
+                    )}
 
                     {data.cta.description && (
                       <p>{data.cta.description}</p>
                     )}
                   </div>
 
-                  {data.cta.buttonText && data.cta.buttonLink && (
-                    <Link
-                      to={data.cta.buttonLink}
-                      className="sd-cta-button"
-                    >
-                      {data.cta.buttonText}
-                      <FaArrowRight />
-                    </Link>
-                  )}
+                  {data.cta.buttonText &&
+                    data.cta.buttonLink && (
+                      <Link
+                        to={data.cta.buttonLink}
+                        className="sd-cta-button"
+                      >
+                        {data.cta.buttonText}
+                        <FaArrowRight />
+                      </Link>
+                    )}
                 </div>
               </section>
             )}

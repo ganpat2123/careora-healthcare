@@ -1,59 +1,41 @@
-
-import { useEffect, useState } from "react";
-import i18n, {
-  LANGUAGE_STORAGE_KEY,
-  applyDocumentLanguage,
-} from "../i18n/index.js";
+import { useTranslation } from "react-i18next";
+import { LANGUAGE_STORAGE_KEY, applyDocumentLanguage } from "../i18n/index.js";
 import "./GoogleTranslate.css";
 
-function GoogleTranslate() {
-  const getCurrentLanguage = () => {
-    const current = i18n.resolvedLanguage || i18n.language;
-    return current?.startsWith("hi") ? "hi" : "en";
-  };
+function GoogleTranslate({ engineOnly = false }) {
+  const { i18n } = useTranslation();
 
-  const [language, setLanguage] = useState(getCurrentLanguage);
+  // No external Google Translate script, DOM replacement, or MutationObserver.
+  // Keeps engineOnly prop as a safe no-op for backward compatibility with App.jsx.
+  if (engineOnly) return null;
 
-  useEffect(() => {
-    const syncLanguage = (nextLanguage) => {
-      setLanguage(nextLanguage?.startsWith("hi") ? "hi" : "en");
-    };
+  const language = i18n.language === "hi" ? "hi" : "en";
 
-    i18n.on("languageChanged", syncLanguage);
-
-    return () => {
-      i18n.off("languageChanged", syncLanguage);
-    };
-  }, []);
-
-  const handleLanguageChange = async (event) => {
-    const nextLanguage = event.target.value;
+  const handleChange = (event) => {
+    const selected = event.target.value === "hi" ? "hi" : "en";
 
     try {
-      await i18n.changeLanguage(nextLanguage);
-
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
-      applyDocumentLanguage(nextLanguage);
-      setLanguage(nextLanguage);
-
-      // Remove old Google Translate cookies.
-      document.cookie =
-        "googtrans=;path=/;max-age=0;SameSite=Lax";
-
-      document.cookie =
-        `googtrans=;path=/;domain=${window.location.hostname};max-age=0;SameSite=Lax`;
-    } catch (error) {
-      console.error("Unable to change language:", error);
-      setLanguage(getCurrentLanguage());
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, selected);
+    } catch {
+      // Ignore storage errors
     }
+
+    applyDocumentLanguage(selected);
+    i18n.changeLanguage(selected);
+
+    window.dispatchEvent(
+      new CustomEvent("bundelkhand:language-change", {
+        detail: selected,
+      })
+    );
   };
 
   return (
-    <div className="google-language-control" translate="no">
+    <div className="google-language-control notranslate" translate="no">
       <select
-        value={language}
-        onChange={handleLanguageChange}
         aria-label="Select website language"
+        value={language}
+        onChange={handleChange}
       >
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>

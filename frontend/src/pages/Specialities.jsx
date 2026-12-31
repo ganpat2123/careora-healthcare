@@ -1,6 +1,6 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   FaHeartPulse,
   FaBrain,
@@ -16,7 +16,22 @@ import {
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
 import { getSpecialities } from "../services/specialityService.js";
+import {
+  translateContent,
+  useTranslatedTexts,
+} from "../services/translationService.js";
+
 import "./specialities.css";
+
+const SPECIALITY_LABELS = [
+  "Loading specialities...",
+  "Try Again",
+  "No specialities available",
+  "View Details",
+  "Explore Specialities",
+  "Book an Appointment",
+  "Unable to load specialities. Please try again.",
+];
 
 const iconMap = {
   heart: FaHeartPulse,
@@ -28,56 +43,146 @@ const iconMap = {
 };
 
 export default function Specialities() {
+  const { i18n } = useTranslation();
+
+  const language =
+    i18n.resolvedLanguage || i18n.language || "en";
+
+  const isHindi = language.startsWith("hi");
+
+  const labels = useTranslatedTexts(
+    SPECIALITY_LABELS,
+    isHindi ? "hi" : "en"
+  );
+
+  const [originalData, setOriginalData] = useState(null);
   const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState("");
 
   const fetchSpecialities = useCallback(async () => {
+    let active = true;
+
     try {
       setLoading(true);
       setError("");
 
       const response = await getSpecialities();
-      const data = response?.data?.data ?? response?.data ?? response;
+
+      const data =
+        response?.data?.data ??
+        response?.data ??
+        response;
 
       if (!data || typeof data !== "object") {
-        throw new Error("Invalid specialities response from server.");
+        throw new Error(
+          "Invalid specialities response from server."
+        );
       }
 
-      setPageData(data);
+      setOriginalData(data);
     } catch (err) {
       console.error("Specialities API Error:", err);
 
       setError(
         err.response?.data?.message ||
-          err.message ||
-          "Unable to load specialities. Please try again."
+        err.message ||
+        "Unable to load specialities. Please try again."
       );
     } finally {
-      setLoading(false);
+      if (active) {
+        setLoading(false);
+      }
     }
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  // Load API content once.
   useEffect(() => {
     fetchSpecialities();
   }, [fetchSpecialities]);
 
-  const hero = pageData?.hero;
-  const introduction = pageData?.introduction;
-  const careApproach = pageData?.careApproach;
-  const cta = pageData?.cta;
+  // Translate without refetching API.
+  useEffect(() => {
+    let active = true;
+
+    if (!originalData) {
+      setPageData(null);
+      return undefined;
+    }
+
+    if (!isHindi) {
+      setPageData(originalData);
+      setTranslating(false);
+      return undefined;
+    }
+
+    setTranslating(true);
+
+    translateContent(originalData, "hi", "en")
+      .then((translatedData) => {
+        if (active) {
+          setPageData(translatedData);
+        }
+      })
+      .catch((err) => {
+        console.error(
+          "Specialities translation failed:",
+          err
+        );
+
+        if (active) {
+          setPageData(originalData);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setTranslating(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [originalData, isHindi]);
+
+  const hero = pageData?.hero || {};
+  const introduction = pageData?.introduction || {};
+  const careApproach = pageData?.careApproach || {};
+  const cta = pageData?.cta || {};
 
   const specialities = useMemo(() => {
     const rank = (name = "") => {
-      const value = name.toLowerCase();
+      const value = String(name).toLowerCase();
+
       if (value.includes("cardiology")) return 0;
       if (value.includes("gastroenterology")) return 1;
-      if (value.includes("gynaecology") || value.includes("gynecology")) return 2;
+
+      if (
+        value.includes("gynaecology") ||
+        value.includes("gynecology")
+      ) {
+        return 2;
+      }
+
       return 3;
     };
-    return (Array.isArray(pageData?.specialities) ? pageData.specialities : [])
+
+    return (
+      Array.isArray(pageData?.specialities)
+        ? pageData.specialities
+        : []
+    )
       .map((item, index) => ({ item, index }))
-      .sort((a, b) => rank(a.item.name) - rank(b.item.name) || a.index - b.index)
+      .sort(
+        (a, b) =>
+          rank(a.item.name) - rank(b.item.name) ||
+          a.index - b.index
+      )
       .map(({ item }) => item);
   }, [pageData?.specialities]);
 
@@ -85,30 +190,41 @@ export default function Specialities() {
     <>
       <SiteHeader />
 
-      <main className="specialities-page">
+      <main
+        className="specialities-page"
+        aria-busy={translating}
+      >
         {loading && (
           <div className="specialities-loading">
             <div className="spinner-border" role="status" />
-            <p>Loading specialities...</p>
+
+            <p>
+              {isHindi
+                ? "विशेषज्ञ सेवाएं लोड हो रही हैं..."
+                : labels[0]}
+            </p>
           </div>
         )}
 
         {!loading && error && (
           <div className="container py-5">
-            <div className="alert alert-danger">{error}</div>
+            <div className="alert alert-danger">
+              {error}
+            </div>
 
             <button
               type="button"
               className="btn btn-outline-primary"
               onClick={fetchSpecialities}
             >
-              Try Again
+              {isHindi ? "पुनः प्रयास करें" : labels[1]}
             </button>
           </div>
         )}
 
         {!loading && !error && pageData && (
           <>
+            {/* HERO */}
             {hero && (
               <section className="specialities-hero">
                 <div className="container">
@@ -122,7 +238,9 @@ export default function Specialities() {
 
                       {hero.title && <h1>{hero.title}</h1>}
 
-                      {hero.description && <p>{hero.description}</p>}
+                      {hero.description && (
+                        <p>{hero.description}</p>
+                      )}
 
                       <div className="specialities-hero-actions">
                         {hero.exploreButtonText && (
@@ -167,22 +285,26 @@ export default function Specialities() {
 
                       {(hero.imageCaptionTitle ||
                         hero.imageCaptionText) && (
-                        <div className="specialities-image-label">
-                          <span className="specialities-label-icon">
-                            <FaHeartPulse />
-                          </span>
+                          <div className="specialities-image-label">
+                            <span className="specialities-label-icon">
+                              <FaHeartPulse />
+                            </span>
 
-                          <div>
-                            {hero.imageCaptionTitle && (
-                              <strong>{hero.imageCaptionTitle}</strong>
-                            )}
+                            <div>
+                              {hero.imageCaptionTitle && (
+                                <strong>
+                                  {hero.imageCaptionTitle}
+                                </strong>
+                              )}
 
-                            {hero.imageCaptionText && (
-                              <small>{hero.imageCaptionText}</small>
-                            )}
+                              {hero.imageCaptionText && (
+                                <small>
+                                  {hero.imageCaptionText}
+                                </small>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
                       <div className="specialities-hero-decoration" />
                     </div>
@@ -191,6 +313,7 @@ export default function Specialities() {
               </section>
             )}
 
+            {/* INTRODUCTION AND SPECIALITIES */}
             <section className="specialities-intro-section">
               <div className="container">
                 {introduction && (
@@ -201,7 +324,9 @@ export default function Specialities() {
                       </span>
                     )}
 
-                    {introduction.title && <h2>{introduction.title}</h2>}
+                    {introduction.title && (
+                      <h2>{introduction.title}</h2>
+                    )}
 
                     {introduction.description && (
                       <p>{introduction.description}</p>
@@ -209,15 +334,30 @@ export default function Specialities() {
                   </div>
                 )}
 
-                <div className="specialities-grid" id="speciality-list">
+                <div
+                  className="specialities-grid"
+                  id="speciality-list"
+                >
                   {specialities.length > 0 ? (
                     specialities.map((speciality, index) => {
                       const Icon =
-                        iconMap[speciality.icon] || FaStethoscope;
+                        iconMap[speciality.icon] ||
+                        FaStethoscope;
+
+                      const name = speciality.name || "";
+
+                      const priorityClass =
+                        /cardiology/i.test(name)
+                          ? " speciality-card-priority-1"
+                          : /gastroenterology/i.test(name)
+                            ? " speciality-card-priority-2"
+                            : /gynaecology|gynecology/i.test(name)
+                              ? " speciality-card-priority-3"
+                              : "";
 
                       return (
                         <article
-                          className={`speciality-card${/cardiology/i.test(speciality.name || "") ? " speciality-card-priority-1" : /gastroenterology/i.test(speciality.name || "") ? " speciality-card-priority-2" : /gynaecology|gynecology/i.test(speciality.name || "") ? " speciality-card-priority-3" : ""}`}
+                          className={`speciality-card${priorityClass}`}
                           key={speciality.id || index}
                         >
                           <div className="speciality-card-top">
@@ -238,7 +378,9 @@ export default function Specialities() {
                             </span>
                           )}
 
-                          {speciality.name && <h3>{speciality.name}</h3>}
+                          {speciality.name && (
+                            <h3>{speciality.name}</h3>
+                          )}
 
                           {speciality.description && (
                             <p className="speciality-description">
@@ -268,7 +410,11 @@ export default function Specialities() {
                               to={`/specialities/${speciality.id}`}
                               className="speciality-card-link"
                             >
-                              {speciality.buttonText || "View Details"}
+                              {speciality.buttonText ||
+                                (isHindi
+                                  ? "विवरण देखें"
+                                  : labels[3])}
+
                               <FaArrowRight />
                             </Link>
                           )}
@@ -277,13 +423,18 @@ export default function Specialities() {
                     })
                   ) : (
                     <div className="col-12 text-center py-5">
-                      <h4>No specialities available</h4>
+                      <h4>
+                        {isHindi
+                          ? "कोई विशेषज्ञ सेवा उपलब्ध नहीं है"
+                          : labels[2]}
+                      </h4>
                     </div>
                   )}
                 </div>
               </div>
             </section>
 
+            {/* CARE APPROACH */}
             {careApproach && (
               <section className="specialities-care-section">
                 <div className="container">
@@ -298,16 +449,21 @@ export default function Specialities() {
 
                       {(careApproach.stampLineOne ||
                         careApproach.stampLineTwo) && (
-                        <div className="specialities-care-stamp">
-                          <FaHeartPulse />
-                          <span>
-                            {careApproach.stampLineOne}
-                            {careApproach.stampLineOne &&
-                              careApproach.stampLineTwo && <br />}
-                            {careApproach.stampLineTwo}
-                          </span>
-                        </div>
-                      )}
+                          <div className="specialities-care-stamp">
+                            <FaHeartPulse />
+
+                            <span>
+                              {careApproach.stampLineOne}
+
+                              {careApproach.stampLineOne &&
+                                careApproach.stampLineTwo && (
+                                  <br />
+                                )}
+
+                              {careApproach.stampLineTwo}
+                            </span>
+                          </div>
+                        )}
                     </div>
 
                     <div className="specialities-care-content">
@@ -317,7 +473,9 @@ export default function Specialities() {
                         </span>
                       )}
 
-                      {careApproach.title && <h2>{careApproach.title}</h2>}
+                      {careApproach.title && (
+                        <h2>{careApproach.title}</h2>
+                      )}
 
                       {careApproach.description && (
                         <p>{careApproach.description}</p>
@@ -326,12 +484,14 @@ export default function Specialities() {
                       {Array.isArray(careApproach.points) &&
                         careApproach.points.length > 0 && (
                           <div className="specialities-care-points">
-                            {careApproach.points.map((point, index) => (
-                              <div key={index}>
-                                <FaCircleCheck />
-                                <span>{point}</span>
-                              </div>
-                            ))}
+                            {careApproach.points.map(
+                              (point, index) => (
+                                <div key={index}>
+                                  <FaCircleCheck />
+                                  <span>{point}</span>
+                                </div>
+                              )
+                            )}
                           </div>
                         )}
 
@@ -351,6 +511,7 @@ export default function Specialities() {
               </section>
             )}
 
+            {/* CTA */}
             {cta && (
               <section className="specialities-cta-section">
                 <div className="container">
@@ -363,7 +524,9 @@ export default function Specialities() {
 
                     {cta.title && <h2>{cta.title}</h2>}
 
-                    {cta.description && <p>{cta.description}</p>}
+                    {cta.description && (
+                      <p>{cta.description}</p>
+                    )}
 
                     {cta.buttonText && cta.buttonLink && (
                       <Link
