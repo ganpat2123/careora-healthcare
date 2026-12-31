@@ -10,7 +10,7 @@ import { getLocalizedField } from "../utils/i18nField.js";
 import "./faq.css";
 
 export default function FAQ() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isHi = i18n.language === "hi";
   const [faqs, setFaqs] = useState([]);
   const [active, setActive] = useState(null);

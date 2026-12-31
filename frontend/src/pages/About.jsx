@@ -56,7 +56,7 @@ const iconMap = {
 };
 
 function About() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const language =
   i18n.resolvedLanguage || i18n.language || "en";

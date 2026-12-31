@@ -10,7 +10,7 @@ import { getLocalizedField } from "../utils/i18nField.js";
 import "./health-resources.css";
 
 export default function PatientStories() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isHi = i18n.language === "hi";
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);

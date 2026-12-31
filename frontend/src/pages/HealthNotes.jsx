@@ -18,7 +18,7 @@ const fallbackImage =
 "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&auto=format&fit=crop&q=80";
 
 export default function HealthNotes() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isHi = i18n.language === "hi";
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
