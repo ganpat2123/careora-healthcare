@@ -1,42 +1,67 @@
 
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "./GoogleTranslate.css";
 
-const SCRIPT_ID = "google-translate-script";
-const CONTAINER_ID = "google-translate-detached";
+const STORAGE_KEY = "bundelkhand-language";
+const CONTAINER_ID = "bundelkhand-google-translate";
+const SCRIPT_ID = "bundelkhand-google-translate-script";
 
-function GoogleTranslate() {
-  const [language, setLanguage] = useState("en");
+function getLanguage() {
+  return localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
+}
+
+function applyGoogleLanguage(language) {
+  const combo = document.querySelector(
+    `#${CONTAINER_ID} select.goog-te-combo`
+  );
+
+  if (!combo) return false;
+
+  combo.value = language === "hi" ? "hi" : "";
+  combo.dispatchEvent(new Event("change", { bubbles: true }));
+
+  return true;
+}
+
+// Mount this once in App.jsx.
+// It stays alive while React Router changes pages.
+function TranslationEngine() {
+  const location = useLocation();
 
   useEffect(() => {
-    const saved = localStorage.getItem("bundelkhand-language");
-    setLanguage(saved === "hi" ? "hi" : "en");
-
     let container = document.getElementById(CONTAINER_ID);
 
     if (!container) {
       container = document.createElement("div");
       container.id = CONTAINER_ID;
-      container.style.display = "none";
+      container.style.position = "fixed";
+      container.style.left = "-10000px";
+      container.style.top = "0";
+      container.style.width = "1px";
+      container.style.height = "1px";
+      container.style.overflow = "hidden";
       document.body.appendChild(container);
     }
 
     window.googleTranslateElementInit = () => {
       if (
-        window.google?.translate?.TranslateElement &&
-        !container.dataset.initialized
-      ) {
-        new window.google.translate.TranslateElement(
-          {
-            pageLanguage: "en",
-            includedLanguages: "en,hi",
-            autoDisplay: false,
-          },
-          CONTAINER_ID
-        );
+        container.dataset.initialized === "true" ||
+        !window.google?.translate?.TranslateElement
+      ) return;
 
-        container.dataset.initialized = "true";
-      }
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          includedLanguages: "en,hi",
+          autoDisplay: false,
+        },
+        CONTAINER_ID
+      );
+
+      container.dataset.initialized = "true";
+
+      setTimeout(() => applyGoogleLanguage(getLanguage()), 500);
     };
 
     if (!document.getElementById(SCRIPT_ID)) {
@@ -50,44 +75,83 @@ function GoogleTranslate() {
       window.googleTranslateElementInit();
     }
 
+    const handleLanguageChange = (event) => {
+      const selected = event.detail === "hi" ? "hi" : "en";
+
+      [300, 800, 1500].forEach((delay) => {
+        setTimeout(() => applyGoogleLanguage(selected), delay);
+      });
+    };
+
+    window.addEventListener(
+      "bundelkhand:language-change",
+      handleLanguageChange
+    );
+
     return () => {
-      // Keep the Google Translate container and script alive
-      // because translation is shared across website navigation.
+      window.removeEventListener(
+        "bundelkhand:language-change",
+        handleLanguageChange
+      );
     };
   }, []);
 
-  const changeLanguage = (value) => {
-    const selected = value === "hi" ? "hi" : "en";
+  // Reapply translation whenever React Router changes pages.
+  useEffect(() => {
+    const language = getLanguage();
 
-    setLanguage(selected);
-    localStorage.setItem("bundelkhand-language", selected);
+    [300, 800, 1500].forEach((delay) => {
+      setTimeout(() => applyGoogleLanguage(language), delay);
+    });
+  }, [location.pathname, location.search]);
 
-    const applyTranslation = () => {
-      const select = document.querySelector(
-        `#${CONTAINER_ID} select.goog-te-combo`
-      );
+  return null;
+}
 
-      if (select) {
-        select.value = selected;
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-      }
+function GoogleTranslate({ engineOnly = false }) {
+  const [language, setLanguage] = useState(getLanguage);
+
+  useEffect(() => {
+    const syncLanguage = (event) => {
+      setLanguage(event.detail === "hi" ? "hi" : "en");
     };
 
-    applyTranslation();
+    window.addEventListener(
+      "bundelkhand:language-change",
+      syncLanguage
+    );
 
-    // Google widget can initialize asynchronously.
-    if (!document.querySelector(`#${CONTAINER_ID} select.goog-te-combo`)) {
-      setTimeout(applyTranslation, 1000);
-      setTimeout(applyTranslation, 2500);
-    }
+    return () => {
+      window.removeEventListener(
+        "bundelkhand:language-change",
+        syncLanguage
+      );
+    };
+  }, []);
+
+  const handleChange = (event) => {
+    const selected = event.target.value === "hi" ? "hi" : "en";
+
+    localStorage.setItem(STORAGE_KEY, selected);
+    setLanguage(selected);
+
+    window.dispatchEvent(
+      new CustomEvent("bundelkhand:language-change", {
+        detail: selected,
+      })
+    );
   };
+
+  if (engineOnly) {
+    return <TranslationEngine />;
+  }
 
   return (
     <div className="google-language-control notranslate" translate="no">
       <select
         aria-label="Select website language"
         value={language}
-        onChange={(event) => changeLanguage(event.target.value)}
+        onChange={handleChange}
       >
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>

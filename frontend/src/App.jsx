@@ -56,339 +56,341 @@ const DoctorEnquiryDetailPage = lazy(() => import("./pages/doctor/DoctorEnquiryD
 const DoctorAppointmentsPage = lazy(() => import("./pages/doctor/DoctorAppointmentsPage.jsx"));
 const DoctorProfilePage = lazy(() => import("./pages/doctor/DoctorProfilePage.jsx"));
 const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
+import GoogleTranslate from "./components/GoogleTranslate.jsx";
 
 function App() {
   return (
     <BrowserRouter>
+      <GoogleTranslate />
       <AuthProvider>
         <Suspense fallback={<main className="route-loading" role="status">Loading page…</main>}>
-        <Routes>
-          {/* Home */}
-          <Route path="/" element={<Home />} />
+          <Routes>
+            {/* Home */}
+            <Route path="/" element={<Home />} />
 
-          {/* About */}
-          <Route path="/about" element={<About />} />
+            {/* About */}
+            <Route path="/about" element={<About />} />
 
-          {/* Doctors */}
-          <Route path="/doctors" element={<Doctors />} />
-          <Route
-            path="/doctors/:id"
-            element={<DoctorDetails />}
-          />
-          <Route path="/care-team" element={<CareTeam />} />
+            {/* Doctors */}
+            <Route path="/doctors" element={<Doctors />} />
+            <Route
+              path="/doctors/:id"
+              element={<DoctorDetails />}
+            />
+            <Route path="/care-team" element={<CareTeam />} />
 
-          {/* Services */}
-          <Route path="/services" element={<Services />} />
-          <Route
-            path="/services/:id"
-            element={<ServiceDetails />}
-          />
-          <Route
-            path="/how-it-works"
-            element={<HowItWorks />}
-          />
+            {/* Services */}
+            <Route path="/services" element={<Services />} />
+            <Route
+              path="/services/:id"
+              element={<ServiceDetails />}
+            />
+            <Route
+              path="/how-it-works"
+              element={<HowItWorks />}
+            />
 
-          {/* Specialities */}
-          <Route
-            path="/specialities"
-            element={<Specialities />}
-          />
-          <Route
-            path="/specialities/:id"
-            element={<SpecialityDetail />}
-          />
+            {/* Specialities */}
+            <Route
+              path="/specialities"
+              element={<Specialities />}
+            />
+            <Route
+              path="/specialities/:id"
+              element={<SpecialityDetail />}
+            />
 
-          {/* Appointments */}
-          <Route
-            path="/appointments"
-            element={<Appointment />}
-          />
+            {/* Appointments */}
+            <Route
+              path="/appointments"
+              element={<Appointment />}
+            />
 
-          {/* Old appointment URL compatibility */}
-          <Route
-            path="/appointment"
-            element={<Register />}
-          />
+            {/* Old appointment URL compatibility */}
+            <Route
+              path="/appointment"
+              element={<Register />}
+            />
 
-          {/* Blog */}
-          <Route path="/blog" element={<Blog />} />
-          <Route
-            path="/blog/:id"
-            element={<BlogDetails />}
-          />
+            {/* Blog */}
+            <Route path="/blog" element={<Blog />} />
+            <Route
+              path="/blog/:id"
+              element={<BlogDetails />}
+            />
 
-          <Route
-            path="/find-a-clinician"
-            element={<FindClinician />}
-          />
+            <Route
+              path="/find-a-clinician"
+              element={<FindClinician />}
+            />
 
-          {/* Health Resources */}
-          <Route
-            path="/health-notes"
-            element={<HealthNotes />}
-          />
-          <Route
-            path="/health-notes/:id"
-            element={<HealthNoteDetails />}
-          />
+            {/* Health Resources */}
+            <Route
+              path="/health-notes"
+              element={<HealthNotes />}
+            />
+            <Route
+              path="/health-notes/:id"
+              element={<HealthNoteDetails />}
+            />
 
-          <Route
-            path="/patient-stories"
-            element={<PatientStories />}
-          />
-          <Route
-            path="/patient-stories/:id"
-            element={<PatientStoryDetails />}
-          />
+            <Route
+              path="/patient-stories"
+              element={<PatientStories />}
+            />
+            <Route
+              path="/patient-stories/:id"
+              element={<PatientStoryDetails />}
+            />
 
-          <Route path="/faq" element={<FAQ />} />
+            <Route path="/faq" element={<FAQ />} />
 
-          {/* Contact */}
-          <Route path="/contact" element={<Contact />} />
+            {/* Contact */}
+            <Route path="/contact" element={<Contact />} />
 
-          {/* Search */}
-          <Route
-            path="/search"
-            element={<SearchResults />}
-          />
+            {/* Search */}
+            <Route
+              path="/search"
+              element={<SearchResults />}
+            />
 
-          {/* Authentication */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route
-            path="/forgot-password"
-            element={<ForgotPassword />}
-          />
+            {/* Authentication */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/forgot-password"
+              element={<ForgotPassword />}
+            />
 
-          {/* Patient Dashboard */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["patient"]}>
-                <UserDashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Patient Dashboard */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["patient"]}>
+                  <UserDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Doctor Dashboard & Panel */}
-          <Route
-            path="/doctor-dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doctor/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorOverviewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doctor/enquiries"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorEnquiriesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doctor/enquiries/:id"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorEnquiryDetailPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doctor/appointments"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorAppointmentsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/doctor/profile"
-            element={
-              <ProtectedRoute allowedRoles={["doctor"]}>
-                <DoctorProfilePage />
-              </ProtectedRoute>
-            }
-          />
+            {/* Doctor Dashboard & Panel */}
+            <Route
+              path="/doctor-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorOverviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/enquiries"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorEnquiriesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/enquiries/:id"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorEnquiryDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/appointments"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorAppointmentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/profile"
+              element={
+                <ProtectedRoute allowedRoles={["doctor"]}>
+                  <DoctorProfilePage />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Admin Dashboard & Panel */}
-          <Route
-            path="/admin-dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminOverviewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/hero-banners"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminHeroBannersPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/enquiries"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminEnquiriesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/enquiries/:id"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminEnquiryDetailPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/appointments"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminEnquiriesPage defaultType="appointment" />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/doctors"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminDoctorsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/settings"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminSettingsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/home-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminHomeContentPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/about-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminAboutPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/services-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminServicesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/specialities-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminSpecialitiesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/how-it-works-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminHowItWorksPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/blog"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminBlogPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/patient-stories"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminPatientStoriesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/faqs"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminFaqPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/contact-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminContactPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/clinician-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminClinicianPage />
-              </ProtectedRoute>
-            }
-          />
+            {/* Admin Dashboard & Panel */}
+            <Route
+              path="/admin-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminOverviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hero-banners"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminHeroBannersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/enquiries"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminEnquiriesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/enquiries/:id"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminEnquiryDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/appointments"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminEnquiriesPage defaultType="appointment" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/doctors"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDoctorsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/settings"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminSettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/home-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminHomeContentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/about-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminAboutPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/services-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminServicesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/specialities-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminSpecialitiesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/how-it-works-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminHowItWorksPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/blog"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminBlogPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/patient-stories"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminPatientStoriesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/faqs"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminFaqPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/contact-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminContactPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/clinician-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminClinicianPage />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/admin/care-team-content"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminCareTeamPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/site-settings"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminSiteSettingsPage />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/admin/care-team-content"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminCareTeamPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/site-settings"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminSiteSettingsPage />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Dynamic Content / 404 */}
-          <Route
-            path="*"
-            element={<ContentPage page="not-found" />}
-          />
-        </Routes>
+            {/* Dynamic Content / 404 */}
+            <Route
+              path="*"
+              element={<ContentPage page="not-found" />}
+            />
+          </Routes>
         </Suspense>
       </AuthProvider>
     </BrowserRouter>
