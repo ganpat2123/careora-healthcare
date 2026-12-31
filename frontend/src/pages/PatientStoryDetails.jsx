@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FaArrowLeft, FaQuoteLeft } from "react-icons/fa6";
+import DOMPurify from "dompurify";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
@@ -17,28 +17,33 @@ export default function PatientStoryDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
+    let active = true;
 
     const fetchStory = async () => {
-      setLoading(true);
-      setError("");
-      setStory(null);
-
       try {
+        setLoading(true);
+        setError("");
+        setStory(null);
+
+        if (!id || id === "undefined") {
+          throw new Error("Invalid patient story URL");
+        }
+
         const data = await getPatientStory(id);
 
-        if (isMounted) {
-          setStory(data);
+        if (active) {
+          setStory(data?.data || data);
         }
       } catch (err) {
-        if (isMounted) {
+        if (active) {
           setError(
             err.response?.data?.message ||
+            err.message ||
             "Unable to load this patient story. Please try again."
           );
         }
       } finally {
-        if (isMounted) {
+        if (active) {
           setLoading(false);
         }
       }
@@ -47,9 +52,20 @@ export default function PatientStoryDetails() {
     fetchStory();
 
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, [id]);
+
+  const storyContent = story
+    ? story.story ||
+    story.content ||
+    story.description ||
+    (story.quote ? `<p>${story.quote}</p>` : "")
+    : "";
+
+  const safeStoryContent = DOMPurify.sanitize(storyContent, {
+    USE_PROFILES: { html: true },
+  });
 
   return (
     <>
@@ -63,8 +79,12 @@ export default function PatientStoryDetails() {
         ) : error || !story ? (
           <div className="hr-state hr-error">
             {error || "Patient story not found."}
+
             <div>
-              <Link to="/patient-stories" className="hr-outline-link">
+              <Link
+                to="/patient-stories"
+                className="hr-outline-link"
+              >
                 <FaArrowLeft /> Back to Patient Stories
               </Link>
             </div>
@@ -72,7 +92,6 @@ export default function PatientStoryDetails() {
         ) : (
           <article className="hr-detail">
             <div className="hr-container hr-detail-container">
-
               <Link
                 to="/patient-stories"
                 className="hr-back-link"
@@ -86,7 +105,8 @@ export default function PatientStoryDetails() {
               </span>
 
               <h1>
-                {story.title || `${story.name || "Patient"}'s story`}
+                {story.title ||
+                  `${story.name || "Patient"}'s story`}
               </h1>
 
               <p className="hr-detail-intro">
@@ -119,11 +139,7 @@ export default function PatientStoryDetails() {
               <div
                 className="hr-rich-content"
                 dangerouslySetInnerHTML={{
-                  __html:
-                    story.story ||
-                    story.content ||
-                    story.description ||
-                    `<p>${story.quote || ""}</p>`,
+                  __html: safeStoryContent,
                 }}
               />
 
@@ -134,7 +150,6 @@ export default function PatientStoryDetails() {
                 <FaArrowLeft />
                 Explore more patient stories
               </Link>
-
             </div>
           </article>
         )}

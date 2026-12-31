@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FaArrowLeft, FaClock } from "react-icons/fa6";
+import DOMPurify from "dompurify";
 
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
@@ -38,7 +38,9 @@ export default function HealthNoteDetails() {
           throw new Error("Article not found");
         }
 
-        if (active) setNote(article);
+        if (active) {
+          setNote(article);
+        }
       } catch (err) {
         console.error("Health Note Detail Error:", err);
 
@@ -46,7 +48,9 @@ export default function HealthNoteDetails() {
           setError("Unable to load this article. Please try again.");
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
@@ -56,6 +60,16 @@ export default function HealthNoteDetails() {
       active = false;
     };
   }, [id]);
+
+  const articleContent =
+    note?.content ||
+    note?.body ||
+    note?.description ||
+    "";
+
+  const safeArticleContent = DOMPurify.sanitize(articleContent, {
+    USE_PROFILES: { html: true },
+  });
 
   return (
     <>
@@ -67,6 +81,7 @@ export default function HealthNoteDetails() {
         ) : error || !note ? (
           <div className="hr-state hr-error">
             {error || "Article not found."}
+
             <p>
               <Link to="/health-notes">
                 Back to Health Notes
@@ -112,21 +127,17 @@ export default function HealthNoteDetails() {
               <img
                 className="hr-detail-image"
                 src={note.image || fallbackImage}
-                alt={note.title}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = fallbackImage;
+                alt={note.title || "Health note"}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = fallbackImage;
                 }}
               />
 
               <div
                 className="hr-rich-content"
                 dangerouslySetInnerHTML={{
-                  __html:
-                    note.content ||
-                    note.body ||
-                    note.description ||
-                    "",
+                  __html: safeArticleContent,
                 }}
               />
 

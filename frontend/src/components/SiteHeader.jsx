@@ -75,11 +75,14 @@ function SiteHeader() {
   const searchTriggerRef = useRef(null);
   const mobileToggleRef = useRef(null);
 
+  // Load website settings and update existing SEO metadata.
   useEffect(() => {
     let active = true;
 
-    getSiteSettings()
-      .then((data) => {
+    const loadSiteSettings = async () => {
+      try {
+        const data = await getSiteSettings();
+
         if (!active || !data) return;
 
         setSiteSettings(data);
@@ -89,20 +92,22 @@ function SiteHeader() {
         }
 
         if (data.seoDescription) {
-          let meta = document.querySelector('meta[name="description"]');
+          const meta = document.querySelector(
+            'meta[name="description"]'
+          );
 
-          if (!meta) {
-            meta = document.createElement("meta");
-            meta.name = "description";
-            document.head.appendChild(meta);
+          if (meta) {
+            meta.setAttribute("content", data.seoDescription);
           }
-
-          meta.setAttribute("content", data.seoDescription);
         }
-      })
-      .catch((error) => {
-        console.error("Unable to load site settings:", error);
-      });
+      } catch (error) {
+        if (active) {
+          console.error("Unable to load site settings:", error);
+        }
+      }
+    };
+
+    loadSiteSettings();
 
     return () => {
       active = false;
@@ -154,6 +159,7 @@ function SiteHeader() {
     navigate(`/search?q=${encodeURIComponent(query)}`);
   };
 
+  // Live website search.
   useEffect(() => {
     const query = searchQuery.trim();
 
@@ -166,6 +172,8 @@ function SiteHeader() {
     let active = true;
 
     const timer = window.setTimeout(async () => {
+      if (!active) return;
+
       setSearchLoading(true);
 
       try {
@@ -179,9 +187,13 @@ function SiteHeader() {
       } catch (error) {
         console.error("Live search failed:", error);
 
-        if (active) setSearchResults([]);
+        if (active) {
+          setSearchResults([]);
+        }
       } finally {
-        if (active) setSearchLoading(false);
+        if (active) {
+          setSearchLoading(false);
+        }
       }
     }, 350);
 
@@ -191,6 +203,7 @@ function SiteHeader() {
     };
   }, [searchQuery, searchOpen]);
 
+  // Header scroll state.
   useEffect(() => {
     const updateScrollState = () => {
       setIsScrolled(window.scrollY > 24);
@@ -207,19 +220,16 @@ function SiteHeader() {
     };
   }, []);
 
+  // Reset navigation when route changes.
   useEffect(() => {
     setOpenDropdown("");
     setMobileOpen(false);
     setSearchOpen(false);
     setSearchResults([]);
     setSearchQuery("");
-
-    window.scrollTo({
-      top: 0,
-      behavior: "instant",
-    });
   }, [location.pathname]);
 
+  // Prevent background scrolling while mobile navigation is open.
   useEffect(() => {
     if (!mobileOpen) return undefined;
 
@@ -231,6 +241,7 @@ function SiteHeader() {
     };
   }, [mobileOpen]);
 
+  // Outside click and Escape key handling.
   useEffect(() => {
     const handlePointerDown = (event) => {
       if (!interactionRef.current?.contains(event.target)) {
@@ -243,7 +254,9 @@ function SiteHeader() {
     const handleKeyDown = (event) => {
       if (event.key !== "Escape") return;
 
-      if (searchOpen) closeSearch(true);
+      if (searchOpen) {
+        closeSearch(true);
+      }
 
       if (mobileOpen) {
         setMobileOpen(false);
@@ -264,6 +277,7 @@ function SiteHeader() {
     };
   }, [searchOpen, mobileOpen, openDropdown]);
 
+  // Focus search input when search opens.
   useEffect(() => {
     if (!searchOpen) return undefined;
 
@@ -271,7 +285,9 @@ function SiteHeader() {
       searchInputRef.current?.focus();
     });
 
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
   }, [searchOpen]);
 
   const isActive = (item) => {
@@ -302,7 +318,7 @@ function SiteHeader() {
 
   const activeNavigation =
     Array.isArray(siteSettings?.headerNav) &&
-    siteSettings.headerNav.length > 0
+      siteSettings.headerNav.length > 0
       ? siteSettings.headerNav
       : navigation;
 
@@ -379,7 +395,7 @@ function SiteHeader() {
               />
             </Link>
 
-            {/* Mobile language selector between logo and menu */}
+            {/* Mobile language selector */}
             <div className="mobile-language-control">
               <GoogleTranslate />
             </div>
@@ -414,10 +430,13 @@ function SiteHeader() {
                 if (!item.children) {
                   return (
                     <Link
-                      className={`nav-link ${isActive(item) ? "is-active" : ""}`}
+                      className={`nav-link ${isActive(item) ? "is-active" : ""
+                        }`}
                       to={item.href}
                       key={item.label}
-                      aria-current={isActive(item) ? "page" : undefined}
+                      aria-current={
+                        isActive(item) ? "page" : undefined
+                      }
                       onClick={closeNavigation}
                     >
                       {t(item.label)}
@@ -426,6 +445,7 @@ function SiteHeader() {
                 }
 
                 const isOpen = openDropdown === item.label;
+
                 const panelId = `nav-${item.label
                   .toLowerCase()
                   .replace(/\s+/g, "-")}-menu`;
@@ -434,11 +454,13 @@ function SiteHeader() {
 
                 return (
                   <div
-                    className={`nav-dropdown ${isOpen ? "is-open" : ""}`}
+                    className={`nav-dropdown ${isOpen ? "is-open" : ""
+                      }`}
                     key={item.label}
                   >
                     <button
-                      className={`nav-dropdown-toggle ${childActive ? "is-active" : ""}`}
+                      className={`nav-dropdown-toggle ${childActive ? "is-active" : ""
+                        }`}
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={panelId}
@@ -458,8 +480,12 @@ function SiteHeader() {
                         <Link
                           to={child.href}
                           key={`${item.label}-${child.label}-${index}`}
-                          className={isActive(child) ? "is-active" : ""}
-                          aria-current={isActive(child) ? "page" : undefined}
+                          className={
+                            isActive(child) ? "is-active" : ""
+                          }
+                          aria-current={
+                            isActive(child) ? "page" : undefined
+                          }
                           onClick={closeNavigation}
                         >
                           <span>{t(child.label)}</span>
@@ -498,9 +524,12 @@ function SiteHeader() {
 
               <button
                 ref={searchTriggerRef}
-                className={`search-trigger ${searchOpen ? "is-active" : ""}`}
+                className={`search-trigger ${searchOpen ? "is-active" : ""
+                  }`}
                 type="button"
-                aria-label={searchOpen ? t("Close search") : t("Open search")}
+                aria-label={
+                  searchOpen ? t("Close search") : t("Open search")
+                }
                 aria-expanded={searchOpen}
                 aria-controls="site-search-panel"
                 onClick={() =>
@@ -531,7 +560,8 @@ function SiteHeader() {
           </div>
 
           <div
-            className={`search-panel ${searchOpen ? "is-open" : ""}`}
+            className={`search-panel ${searchOpen ? "is-open" : ""
+              }`}
             id="site-search-panel"
             aria-hidden={!searchOpen}
           >
