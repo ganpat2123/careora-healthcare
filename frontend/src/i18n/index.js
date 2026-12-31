@@ -4,13 +4,14 @@ import { initReactI18next } from "react-i18next";
 
 export const LANGUAGE_STORAGE_KEY = "bundelkhand-language";
 
+// Keep the user's selected language after page reload.
 const getInitialLanguage = () => {
   try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+    const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return savedLanguage === "hi" ? "hi" : "en";
   } catch {
-    // ignore storage errors
+    return "en";
   }
-  return "en";
 };
 
 const en = {
@@ -83,7 +84,7 @@ const en = {
   "Explore our services": "Explore our services",
   "Your Health, Our Priority.": "Your Health, Our Priority.",
   "Exceptional Healthcare. Compassionate Care.": "Exceptional Healthcare. Compassionate Care.",
-  "Exceptional Healthcare.Compassionate Care.": "Exceptional Healthcare. Compassionate Care.",
+  "Exceptional Healthcare.Compassionate Care.": "Exceptional Healthcare.Compassionate Care.",
   "Experience quality healthcare with dedicated medical professionals, advanced medical facilities and personalised attention. At Bundelkhand, we make your healthcare journey simpler, safer and more convenient.": "Experience quality healthcare with dedicated medical professionals, advanced medical facilities and personalised attention. At Bundelkhand, we make your healthcare journey simpler, safer and more convenient.",
   "Cardiology & Heart Care": "Cardiology & Heart Care",
   "24/7 Cath Lab, Echo & Interventional Cardiology": "24/7 Cath Lab, Echo & Interventional Cardiology",
@@ -389,7 +390,7 @@ i18n.on("languageChanged", (lang) => {
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, safeLang);
   } catch {
-    // Storage may be unavailable in private browsing.
+    // Ignore storage errors.
   }
 
   applyDocumentLanguage(safeLang);

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import "./GoogleTranslate.css";
 
@@ -16,46 +17,47 @@ const getLanguage = () => {
 function setGoogTransCookie(lang) {
   const value = lang === "hi" ? "/en/hi" : "/en/en";
   const host = window.location.hostname;
+
   document.cookie = `googtrans=${value}; path=/; SameSite=Lax`;
+
   if (host && host !== "localhost" && host !== "127.0.0.1") {
     document.cookie = `googtrans=${value}; path=/; domain=.${host}; SameSite=Lax`;
-    document.cookie = `googtrans=${value}; path=/; domain=${host}; SameSite=Lax`;
   }
 }
 
 function triggerCombo(lang) {
-  const combo = document.querySelector(`#${CONTAINER_ID} select.goog-te-combo`);
+  const combo = document.querySelector(
+    `#${CONTAINER_ID} select.goog-te-combo`
+  );
+
   if (!combo) return false;
-  const targetValue = lang === "hi" ? "hi" : "en";
-  combo.value = targetValue;
+
+  combo.value = lang;
   combo.dispatchEvent(new Event("change", { bubbles: true }));
   return true;
 }
 
 function TranslationEngine() {
   useEffect(() => {
-    const lang = getLanguage();
-    setGoogTransCookie(lang);
-
     let container = document.getElementById(CONTAINER_ID);
+
     if (!container) {
       container = document.createElement("div");
       container.id = CONTAINER_ID;
       container.style.position = "fixed";
       container.style.left = "-9999px";
       container.style.top = "0";
-      container.style.opacity = "0";
-      container.style.pointerEvents = "none";
       document.body.appendChild(container);
     }
 
-    const applyLanguage = (targetLang) => {
+    const applyLanguage = (lang) => {
       let attempts = 0;
-      const timer = setInterval(() => {
+
+      const timer = window.setInterval(() => {
         attempts += 1;
-        const ok = triggerCombo(targetLang);
-        if (ok || attempts >= 20) {
-          clearInterval(timer);
+
+        if (triggerCombo(lang) || attempts >= 30) {
+          window.clearInterval(timer);
         }
       }, 300);
     };
@@ -76,23 +78,27 @@ function TranslationEngine() {
         },
         CONTAINER_ID
       );
-      container.dataset.initialized = "true";
 
-      if (getLanguage() === "hi") {
-        applyLanguage("hi");
-      }
+      container.dataset.initialized = "true";
+      applyLanguage(getLanguage());
     };
 
     if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement("script");
+
       script.id = SCRIPT_ID;
       script.src =
         "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
       script.async = true;
+
       document.body.appendChild(script);
     } else if (window.google?.translate?.TranslateElement) {
       window.googleTranslateElementInit();
     }
+
+    return () => {
+      // Keep the Google Translate script available across React navigation.
+    };
   }, []);
 
   return null;
@@ -101,10 +107,15 @@ function TranslationEngine() {
 function GoogleTranslate({ engineOnly = false }) {
   const [language, setLanguage] = useState(getLanguage);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   if (engineOnly) return <TranslationEngine />;
 
   const handleChange = (event) => {
     const selected = event.target.value === "hi" ? "hi" : "en";
+
     if (selected === language) return;
 
     try {
@@ -113,14 +124,11 @@ function GoogleTranslate({ engineOnly = false }) {
       // Ignore storage errors
     }
 
-    setLanguage(selected);
     setGoogTransCookie(selected);
-    triggerCombo(selected);
+    setLanguage(selected);
 
-    // Reload cleanly so Google Translate translates the full page without React DOM conflicts
-    setTimeout(() => {
-      window.location.reload();
-    }, 150);
+    // Reload so Google Translate applies the language to the complete page.
+    window.location.reload();
   };
 
   return (
