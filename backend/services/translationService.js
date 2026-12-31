@@ -1,9 +1,10 @@
 
 const CACHE = new Map();
+
 const MAX_CACHE_SIZE = 5000;
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 20000;
 const MAX_TEXT_LENGTH = 4500;
-const MYMEMORY_CHUNK_SIZE = 450;
+const MYMEMORY_CHUNK_SIZE = 400;
 
 const shouldSkipTranslation = (value) => {
   if (typeof value !== "string") return true;
@@ -16,21 +17,13 @@ const shouldSkipTranslation = (value) => {
     return true;
   }
 
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
-    return true;
-  }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
 
-  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) {
-    return true;
-  }
+  if (/^[+\d\s().\-/:,%₹$]+$/.test(text)) return true;
 
-  if (/^[a-f0-9]{24}$/i.test(text)) {
-    return true;
-  }
+  if (/^[a-f0-9]{24}$/i.test(text)) return true;
 
-  if (/^\/[a-z0-9\-_/]*$/i.test(text)) {
-    return true;
-  }
+  if (/^\/[a-z0-9\-_/]*$/i.test(text)) return true;
 
   return false;
 };
@@ -47,7 +40,21 @@ const setCache = (key, value) => {
   CACHE.set(key, value);
 };
 
-async function fetchWithTimeout(url) {
+function cleanTranslation(value) {
+  if (typeof value !== "string") return "";
+
+  return value
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function fetchMyMemory(text, source, target) {
   const controller = new AbortController();
 
   const timer = setTimeout(
@@ -56,28 +63,21 @@ async function fetchWithTimeout(url) {
   );
 
   try {
-    return await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "CareoraHealthcare/1.0",
-        Accept: "application/json",
-      },
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// MyMemory - Primary provider
-async function fetchMyMemory(text, source, target) {
-  try {
     const params = new URLSearchParams({
-      q: text.slice(0, MYMEMORY_CHUNK_SIZE),
+      q: text,
       langpair: `${source}|${target}`,
     });
 
-    const response = await fetchWithTimeout(
-      `https://api.mymemory.translated.net/get?${params}`
+    const response = await fetch(
+      `https://api.mymemory.translated.net/get?${params.toString()}`,
+      {
+        method: "GET",
+        signal: controller.signal,
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "CareoraHealthcare/1.0",
+        },
+      }
     );
 
     if (!response.ok) {
@@ -87,70 +87,33 @@ async function fetchMyMemory(text, source, target) {
 
     const data = await response.json();
 
-    if (data?.responseStatus !== 200) {
-      console.error(
-        "MyMemory API error:",
-        data?.responseStatus,
-        data?.responseDetails
-      );
-      return null;
-    }
-
-    const translated =
-      data?.responseData?.translatedText?.trim();
-
-    if (!translated || translated === text) {
-      return null;
-    }
-
-    return translated;
-  } catch (error) {
-    console.error("MyMemory failed:", error.message);
-    return null;
-  }
-}
-
-// Google Translate - Fallback provider
-async function fetchGoogleTranslate(text, source, target) {
-  try {
-    const params = new URLSearchParams({
-      client: "gtx",
-      sl: source,
-      tl: target,
-      dt: "t",
-      q: text.slice(0, MAX_TEXT_LENGTH),
+    console.log("MyMemory response:", {
+      status: data?.responseStatus,
+      quotaFinished: data?.quotaFinished,
+      details: data?.responseDetails,
     });
 
-    const response = await fetchWithTimeout(
-      `https://translate.googleapis.com/translate_a/single?${params}`
-    );
-
-    if (!response.ok) {
-      console.error("Google HTTP error:", response.status);
+    if (Number(data?.responseStatus) !== 200) {
       return null;
     }
 
-    const data = await response.json();
+    const translated = cleanTranslation(
+      data?.responseData?.translatedText
+    );
 
-    const translated = Array.isArray(data?.[0])
-      ? data[0]
-        .map((item) => item?.[0] || "")
-        .join("")
-        .trim()
-      : "";
-
-    if (!translated || translated === text) {
+    if (!translated || translated === text.trim()) {
       return null;
     }
 
     return translated;
   } catch (error) {
-    console.error("Google fallback failed:", error.message);
+    console.error("MyMemory request failed:", error.message);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-// Split long content into manageable chunks.
 function splitText(text, maxLength = MYMEMORY_CHUNK_SIZE) {
   const chunks = [];
   let remaining = text;
@@ -163,7 +126,6 @@ function splitText(text, maxLength = MYMEMORY_CHUNK_SIZE) {
     }
 
     chunks.push(remaining.slice(0, splitAt).trim());
-
     remaining = remaining.slice(splitAt).trim();
   }
 
@@ -177,21 +139,14 @@ async function translateLongText(text, source, target) {
   const translatedChunks = [];
 
   for (const chunk of chunks) {
-    let translated = await fetchMyMemory(
+    const translated = await fetchMyMemory(
       chunk,
       source,
       target
     );
 
     if (!translated) {
-      translated = await fetchGoogleTranslate(
-        chunk,
-        source,
-        target
-      );
-    }
-
-    if (!translated) {
+      console.error("Chunk translation failed:", chunk);
       return null;
     }
 
@@ -201,7 +156,6 @@ async function translateLongText(text, source, target) {
   return translatedChunks.join(" ");
 }
 
-// Translate one text
 export async function translateText(
   text,
   target = "hi",
@@ -227,7 +181,6 @@ export async function translateText(
     return CACHE.get(key);
   }
 
-  // MyMemory first, Google only when needed.
   let translated;
 
   if (trimmed.length > MYMEMORY_CHUNK_SIZE) {
@@ -242,16 +195,6 @@ export async function translateText(
       source,
       target
     );
-
-    if (!translated) {
-      console.log("Trying Google fallback:", trimmed);
-
-      translated = await fetchGoogleTranslate(
-        trimmed,
-        source,
-        target
-      );
-    }
   }
 
   if (translated && translated !== trimmed) {
@@ -264,42 +207,36 @@ export async function translateText(
   return text;
 }
 
-// Translate multiple texts sequentially to reduce provider rate limits.
 export async function translateBatch(
   texts = [],
   target = "hi",
   source = "en"
 ) {
-  if (!Array.isArray(texts) || texts.length === 0) {
-    return [];
-  }
-
-  if (target === source) {
+  if (!Array.isArray(texts) || target === source) {
     return texts;
   }
 
-  const uniqueTexts = [
-    ...new Set(
-      texts
-        .filter(
-          (text) =>
-            typeof text === "string" &&
-            !shouldSkipTranslation(text)
-        )
-        .map((text) => text.trim())
-    ),
-  ];
-
   const results = new Map();
 
-  for (const item of uniqueTexts) {
+  for (const original of texts) {
+    if (
+      typeof original !== "string" ||
+      shouldSkipTranslation(original)
+    ) {
+      continue;
+    }
+
+    const trimmed = original.trim();
+
+    if (results.has(trimmed)) continue;
+
     const translated = await translateText(
-      item,
+      trimmed,
       target,
       source
     );
 
-    results.set(item, translated);
+    results.set(trimmed, translated);
   }
 
   return texts.map((original) => {

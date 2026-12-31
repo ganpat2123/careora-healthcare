@@ -47,8 +47,8 @@ export const translateTexts = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      target,
       source,
+      target,
       translatedCount,
       total: texts.length,
       translations,
