@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./GoogleTranslate.css";
 
 const STORAGE_KEY = "bundelkhand-language";
-const CONTAINER_ID = "bundelkhand-google-translate";
+const CONTAINER_ID = "google_translate_element";
 const SCRIPT_ID = "bundelkhand-google-translate-script";
 
 const getLanguage = () => {
@@ -35,8 +35,9 @@ function TranslationEngine() {
       container.style.position = "fixed";
       container.style.left = "-9999px";
       container.style.top = "0";
-      container.style.opacity = "0";
-      container.style.pointerEvents = "none";
+      container.style.width = "1px";
+      container.style.height = "1px";
+      container.style.overflow = "hidden";
       document.body.appendChild(container);
     }
 

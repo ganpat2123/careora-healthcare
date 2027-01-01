@@ -492,6 +492,10 @@ function SiteHeader() {
               />
             </Link>
 
+            <div className="mobile-language-control">
+              <GoogleTranslate />
+            </div>
+
             <button
               ref={mobileToggleRef}
               className="mobile-menu-toggle"

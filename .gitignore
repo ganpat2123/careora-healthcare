@@ -5,3 +5,7 @@
 !**/.env.example
 backend/uploads/
 *.log
+
+# Dependencies
+node_modules/
+**/node_modules/

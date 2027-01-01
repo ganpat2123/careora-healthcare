@@ -155,8 +155,8 @@ html[lang="hi"] body button {
   width: 1px !important;
   height: 1px !important;
   overflow: hidden !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+  position: fixed !important;
+  left: -9999px !important;
 }
 
 .goog-te-banner-frame.skiptranslate {
